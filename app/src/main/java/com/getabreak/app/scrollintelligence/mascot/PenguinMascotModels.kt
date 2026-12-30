@@ -1,8 +1,27 @@
 package com.getabreak.app.scrollintelligence.mascot
 
 /**
+ * Pip's 10 discrete mood/reaction states in `Pip_Moods`, matching `Pip_Penguin_Rive_Setup.md`.
+ */
+enum class PipMood(val id: Int) {
+    CALM(0),
+    HAPPY(1),
+    EXCITED(2),
+    SAD(3),
+    ANGRY(4),
+    SURPRISED(5),
+    LOVE(6),
+    SLEEPY(7),
+    CURIOUS(8),
+    NERVOUS(9);
+
+    companion object {
+        fun fromId(id: Int): PipMood = entries.firstOrNull { it.id == id } ?: CALM
+    }
+}
+
+/**
  * Visual landmarks along the continuous [0.0f, 1.2f] `moodProgress` axis.
- * These are continuous animation landmarks, not discrete static image swaps.
  */
 enum class PenguinMoodLandmark {
     RELAXED,      // 0% - 20%
@@ -30,25 +49,16 @@ enum class PenguinExpression(val priority: Int) {
 }
 
 /**
- * Exact Rive State Machine contract for `penguin_mascot.riv`.
+ * Reconciled Rive State Machine contract for Pip the Penguin (`penguin_mascot.riv`).
  */
 object PenguinRiveContract {
     const val RAW_RESOURCE_NAME = "penguin_mascot"
-    const val STATE_MACHINE_NAME = "PenguinStateMachine"
-    const val ARTBOARD_NAME = "Penguin"
+    const val ARTBOARD_NAME = "Pip"
+    const val STATE_MACHINE_NAME = "Pip_Moods"
 
-    // Core continuous & primary state inputs
-    const val INPUT_MOOD_PROGRESS = "moodProgress"       // Number: 0.0 .. 1.2
-    const val INPUT_IS_TAKING_BREAK = "isTakingBreak"    // Boolean
-    const val INPUT_IS_BLOCKED = "isBlocked"             // Boolean
-    const val INPUT_GOAL_COMPLETED = "goalCompleted"     // Boolean
-    const val INPUT_TRACKING_PAUSED = "trackingPaused"   // Boolean
-
-    // Extended contextual inputs
-    const val INPUT_IS_NO_SCROLLING = "isNoScrolling"    // Boolean
-    const val INPUT_PERMISSION_DISABLED = "isPermissionDisabled" // Boolean
-    const val INPUT_NEW_PERSONAL_BEST = "newPersonalBest" // Boolean
-    const val INPUT_STREAK_ACHIEVED = "streakAchieved"   // Boolean
+    // Pip_Moods state machine inputs
+    const val INPUT_MOOD = "mood"   // Number: 0..9 (PipMood.id)
+    const val INPUT_REACT = "react" // Trigger: one-shot reaction bounce
 
     const val MIN_MOOD_PROGRESS = 0.0f
     const val MAX_MOOD_PROGRESS = 1.2f
@@ -61,6 +71,8 @@ data class PenguinMascotState(
     val moodProgress: Float = 0.0f,
     val landmark: PenguinMoodLandmark = PenguinMoodLandmark.RELAXED,
     val activeExpression: PenguinExpression = PenguinExpression.NO_SCROLLING,
+    val pipMood: PipMood = PipMood.HAPPY,
+    val reactNonce: Long = 0L,
     val isTakingBreak: Boolean = false,
     val isBlocked: Boolean = false,
     val goalCompleted: Boolean = false,

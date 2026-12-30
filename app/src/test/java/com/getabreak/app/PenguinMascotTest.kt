@@ -7,6 +7,7 @@ import com.getabreak.app.scrollintelligence.mascot.PenguinExpression
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascotController
 import com.getabreak.app.scrollintelligence.mascot.PenguinMoodCalculator
 import com.getabreak.app.scrollintelligence.mascot.PenguinMoodLandmark
+import com.getabreak.app.scrollintelligence.mascot.PipMood
 import com.getabreak.app.scrollintelligence.mascot.RiveAssetLoader
 import com.getabreak.app.scrollintelligence.model.DetectionState
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
@@ -122,6 +123,22 @@ class PenguinMascotTest {
 
         assertEquals(0.65f, state.mascotState.moodProgress, 0.001f)
         assertEquals(PenguinMoodLandmark.ANGRY, state.mascotState.landmark)
+        assertEquals(PipMood.ANGRY, state.mascotState.pipMood)
         assertTrue(state.mascotState.reducedMotion)
+    }
+
+    @Test
+    fun `all ten Pip moods have sequential ids 0 to 9 and resolve from contextual states`() {
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9), PipMood.entries.map { it.id })
+        assertEquals(PipMood.SLEEPY, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.BREAK_SCREEN))
+        assertEquals(PipMood.ANGRY, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.BLOCKING_ACTIVE))
+        assertEquals(PipMood.CURIOUS, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.PERMISSION_DISABLED))
+        assertEquals(PipMood.LOVE, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.GOAL_ACHIEVED))
+        assertEquals(PipMood.EXCITED, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.STREAK_ACHIEVED))
+        assertEquals(PipMood.SURPRISED, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.NEW_PERSONAL_BEST))
+        assertEquals(PipMood.HAPPY, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.NO_SCROLLING))
+        assertEquals(PipMood.SAD, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.EXHAUSTED, PenguinExpression.NORMAL_MOOD))
+        assertEquals(PipMood.NERVOUS, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.TENSE, PenguinExpression.NORMAL_MOOD))
+        assertEquals(PipMood.CALM, PenguinMoodCalculator.resolvePipMood(PenguinMoodLandmark.RELAXED, PenguinExpression.TRACKING_PAUSED))
     }
 }

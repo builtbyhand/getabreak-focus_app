@@ -89,6 +89,32 @@ object PenguinMoodCalculator {
         return candidates.maxBy { it.priority }
     }
 
+    /**
+     * Maps the combination of continuous [landmark] and priority-resolved [expression]
+     * to one of Pip's 10 native moods (`0..9`) in `Pip_Moods`.
+     */
+    fun resolvePipMood(
+        landmark: PenguinMoodLandmark,
+        expression: PenguinExpression
+    ): PipMood = when (expression) {
+        PenguinExpression.PERMISSION_DISABLED -> PipMood.CURIOUS
+        PenguinExpression.BLOCKING_ACTIVE -> PipMood.ANGRY
+        PenguinExpression.BREAK_SCREEN -> PipMood.SLEEPY
+        PenguinExpression.TRACKING_PAUSED -> PipMood.CALM
+        PenguinExpression.NEW_PERSONAL_BEST -> PipMood.SURPRISED
+        PenguinExpression.STREAK_ACHIEVED -> PipMood.EXCITED
+        PenguinExpression.GOAL_ACHIEVED -> PipMood.LOVE
+        PenguinExpression.NO_SCROLLING -> PipMood.HAPPY
+        PenguinExpression.NORMAL_MOOD -> when (landmark) {
+            PenguinMoodLandmark.RELAXED -> PipMood.CALM
+            PenguinMoodLandmark.UNIMPRESSED -> PipMood.CURIOUS
+            PenguinMoodLandmark.TENSE -> PipMood.NERVOUS
+            PenguinMoodLandmark.ANGRY -> PipMood.ANGRY
+            PenguinMoodLandmark.EXHAUSTED -> PipMood.SAD
+            PenguinMoodLandmark.OVERWHELMED -> PipMood.SURPRISED
+        }
+    }
+
     fun buildState(
         combinedDailyCount: Int,
         dailyTarget: Int?,
@@ -99,9 +125,12 @@ object PenguinMoodCalculator {
         newPersonalBest: Boolean = false,
         streakAchieved: Boolean = false,
         goalCompleted: Boolean = false,
-        reducedMotion: Boolean = false
+        reducedMotion: Boolean = false,
+        pipMoodOverride: PipMood? = null,
+        reactNonce: Long = 0L
     ): PenguinMascotState {
         val progress = calculateMoodProgress(combinedDailyCount, dailyTarget)
+        val landmark = landmarkFor(progress)
         val expression = resolveExpression(
             combinedDailyCount = combinedDailyCount,
             isPermissionDisabled = isPermissionDisabled,
@@ -112,10 +141,13 @@ object PenguinMoodCalculator {
             streakAchieved = streakAchieved,
             goalCompleted = goalCompleted
         )
+        val resolvedMood = pipMoodOverride ?: resolvePipMood(landmark, expression)
         return PenguinMascotState(
             moodProgress = progress,
-            landmark = landmarkFor(progress),
+            landmark = landmark,
             activeExpression = expression,
+            pipMood = resolvedMood,
+            reactNonce = reactNonce,
             isTakingBreak = isTakingBreak,
             isBlocked = isBlocked,
             goalCompleted = goalCompleted,

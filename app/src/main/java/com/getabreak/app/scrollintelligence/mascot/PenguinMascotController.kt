@@ -53,7 +53,8 @@ class PenguinMascotController(
         newPersonalBest = isNewPersonalBestActive(),
         streakAchieved = isStreakAchievedActive(),
         goalCompleted = goalCompleted,
-        reducedMotion = reducedMotion
+        reducedMotion = reducedMotion,
+        reactNonce = _transientTick.value
     )
 
     companion object {
