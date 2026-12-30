@@ -67,7 +67,10 @@ import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(navViewModel: NavViewModel = NavViewModel.navViewModel()) {
+fun AboutScreen(
+    showBackButton: Boolean = true,
+    navViewModel: NavViewModel = NavViewModel.navViewModel()
+) {
     val uriHandler = LocalUriHandler.current
     val activity = LocalActivity.current
     val reportIssueLink = stringResource(id = R.string.about_reportIssue_link)
@@ -121,11 +124,13 @@ fun AboutScreen(navViewModel: NavViewModel = NavViewModel.navViewModel()) {
             TopAppBar(
                 title = { Text(stringResource(id = R.string.navigation_about)) },
                 navigationIcon = {
-                    IconButton(onClick = { navViewModel.onBackPress() }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.action_back)
-                        )
+                    if (showBackButton) {
+                        IconButton(onClick = { navViewModel.onBackPress() }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(id = R.string.action_back)
+                            )
+                        }
                     }
                 }
             )

@@ -18,6 +18,21 @@ sealed class NavigationRoutes : Parcelable {
     data object Home : NavigationRoutes()
 
     @Parcelize
+    data object ScrollIntelligence : NavigationRoutes()
+
+    @Parcelize
+    data object Blocking : NavigationRoutes()
+
+    @Parcelize
+    data object Progress : NavigationRoutes()
+
+    @Parcelize
+    data object Friends : NavigationRoutes()
+
+    @Parcelize
+    data object Settings : NavigationRoutes()
+
+    @Parcelize
     data object Onboarding : NavigationRoutes()
 
     /** The guided Shizuku setup, for what [goal] names. */

@@ -9,21 +9,44 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SlowMotionVideo
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.getabreak.app.ui.screens.about.AboutScreen
 import com.getabreak.app.ui.screens.app_exceptions.ManageAppExceptionsScreen
+import com.getabreak.app.ui.screens.blocking.BlockingScreen
 import com.getabreak.app.ui.screens.feature.FeatureScreen
+import com.getabreak.app.ui.screens.friends.FriendsScreen
 import com.getabreak.app.ui.screens.home.HomeScreen
 import com.getabreak.app.ui.screens.logs.LogViewerScreen
 import com.getabreak.app.ui.screens.onboarding.OnboardingScreen
 import com.getabreak.app.ui.screens.permissions_required.PermissionsRequiredScreen
 import com.getabreak.app.ui.screens.premium.PremiumSheetHost
+import com.getabreak.app.ui.screens.progress.ProgressScreen
 import com.getabreak.app.ui.screens.rule_groups.GroupBudgetScreen
 import com.getabreak.app.ui.screens.rule_groups.NewRuleGroupScreen
 import com.getabreak.app.ui.screens.rule_groups.RuleGroupScreen
 import com.getabreak.app.ui.screens.schedule.FeatureScheduleScreen
+import com.getabreak.app.ui.screens.scroll_intelligence.ScrollIntelligenceScreen
 import com.getabreak.app.ui.screens.shizuku_setup.ShizukuSetupScreen
 import com.getabreak.app.ui.screens.usage_stats.UsageStatsScreen
 import dev.olshevski.navigation.reimagined.AnimatedNavHost
@@ -54,6 +77,21 @@ private val ScreenTransitions = NavTransitionSpec<NavigationRoutes> { action, _,
     }
 }
 
+private data class TopLevelTab(
+    val route: NavigationRoutes,
+    val label: String,
+    val icon: ImageVector
+)
+
+private val TopLevelTabs = listOf(
+    TopLevelTab(NavigationRoutes.Home, "Home", Icons.Outlined.Home),
+    TopLevelTab(NavigationRoutes.ScrollIntelligence, "Scroll", Icons.Outlined.SlowMotionVideo),
+    TopLevelTab(NavigationRoutes.Blocking, "Blocking", Icons.Outlined.Block),
+    TopLevelTab(NavigationRoutes.Progress, "Progress", Icons.Outlined.Insights),
+    TopLevelTab(NavigationRoutes.Friends, "Friends", Icons.Outlined.Group),
+    TopLevelTab(NavigationRoutes.Settings, "Settings", Icons.Outlined.Settings),
+)
+
 /**
  * The navigation host for the app. It is responsible for routing to the correct screen based on
  * the current navigation state.
@@ -64,47 +102,92 @@ fun NavHostScreen(navViewModel: NavViewModel = viewModel(viewModelStoreOwner = L
         navViewModel.onBackPress()
     }
 
-    AnimatedNavHost(
-        backstack = navViewModel.backstack,
-        transitionSpec = ScreenTransitions
-    ) { route ->
-        when (route) {
-            is NavigationRoutes.Home -> HomeScreen()
+    val currentRoute = navViewModel.backstack.entries.lastOrNull()?.destination
+    val isTopLevelRoute = TopLevelTabs.any { it.route == currentRoute }
 
-            is NavigationRoutes.Onboarding -> OnboardingScreen()
+    Scaffold(
+        bottomBar = {
+            if (isTopLevelRoute) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                ) {
+                    TopLevelTabs.forEach { tab ->
+                        val selected = currentRoute == tab.route
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { navViewModel.switchTopLevelTab(tab.route) },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = {
+                                Text(
+                                    text = tab.label,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = if (isTopLevelRoute) innerPadding.calculateBottomPadding() else androidx.compose.ui.unit.Dp(0f))
+        ) {
+            AnimatedNavHost(
+                backstack = navViewModel.backstack,
+                transitionSpec = ScreenTransitions
+            ) { route ->
+                when (route) {
+                    is NavigationRoutes.Home -> HomeScreen()
 
-            is NavigationRoutes.ShizukuSetup -> ShizukuSetupScreen(goal = route.goal)
+                    is NavigationRoutes.ScrollIntelligence -> ScrollIntelligenceScreen()
 
-            is NavigationRoutes.ManageFeature -> FeatureScreen(
-                featureId = route.featureId
-            )
+                    is NavigationRoutes.Blocking -> BlockingScreen()
 
-            is NavigationRoutes.AppExceptions -> ManageAppExceptionsScreen(
-                featureId = route.featureId
-            )
+                    is NavigationRoutes.Progress -> ProgressScreen()
 
-            is NavigationRoutes.FeatureSchedule -> FeatureScheduleScreen(
-                featureId = route.featureId
-            )
+                    is NavigationRoutes.Friends -> FriendsScreen()
 
-            is NavigationRoutes.RuleGroup -> RuleGroupScreen(groupId = route.groupId)
+                    is NavigationRoutes.Settings -> AboutScreen(showBackButton = false)
 
-            is NavigationRoutes.GroupBudget -> GroupBudgetScreen(groupId = route.groupId)
+                    is NavigationRoutes.Onboarding -> OnboardingScreen()
 
-            is NavigationRoutes.NewRuleGroup -> NewRuleGroupScreen()
+                    is NavigationRoutes.ShizukuSetup -> ShizukuSetupScreen(goal = route.goal)
 
-            is NavigationRoutes.PermissionsRequired -> PermissionsRequiredScreen(
-                grantPermissionsCommand = route.grantPermissionsCommand
-            )
+                    is NavigationRoutes.ManageFeature -> FeatureScreen(
+                        featureId = route.featureId
+                    )
 
-            is NavigationRoutes.UsageStats -> UsageStatsScreen(
-                showExclusions = route.showExclusions,
-                openApp = route.openApp
-            )
+                    is NavigationRoutes.AppExceptions -> ManageAppExceptionsScreen(
+                        featureId = route.featureId
+                    )
 
-            is NavigationRoutes.About -> AboutScreen()
+                    is NavigationRoutes.FeatureSchedule -> FeatureScheduleScreen(
+                        featureId = route.featureId
+                    )
 
-            is NavigationRoutes.LogViewer -> LogViewerScreen()
+                    is NavigationRoutes.RuleGroup -> RuleGroupScreen(groupId = route.groupId)
+
+                    is NavigationRoutes.GroupBudget -> GroupBudgetScreen(groupId = route.groupId)
+
+                    is NavigationRoutes.NewRuleGroup -> NewRuleGroupScreen()
+
+                    is NavigationRoutes.PermissionsRequired -> PermissionsRequiredScreen(
+                        grantPermissionsCommand = route.grantPermissionsCommand
+                    )
+
+                    is NavigationRoutes.UsageStats -> UsageStatsScreen(
+                        showExclusions = route.showExclusions,
+                        openApp = route.openApp
+                    )
+
+                    is NavigationRoutes.About -> AboutScreen()
+
+                    is NavigationRoutes.LogViewer -> LogViewerScreen()
+                }
+            }
         }
     }
 

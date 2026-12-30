@@ -103,6 +103,26 @@ class NavViewModel @Inject constructor(private val savedStateHandle: SavedStateH
     }
 
     /**
+     * Switches between top-level navigation tabs without stacking duplicate tab entries.
+     */
+    fun switchTopLevelTab(route: NavigationRoutes) {
+        val current = navController.backstack.entries.lastOrNull()?.destination
+        if (current == route) return
+        if (route == NavigationRoutes.Home) {
+            if (!navController.popUpTo(inclusive = false) { it == NavigationRoutes.Home }) {
+                navController.replaceAll(NavigationRoutes.Home)
+            }
+            return
+        }
+        if (navController.backstack.entries.any { it.destination == NavigationRoutes.Home }) {
+            navController.popUpTo(inclusive = false) { it == NavigationRoutes.Home }
+            navController.navigate(route)
+        } else {
+            navController.replaceAll(listOf(NavigationRoutes.Home, route))
+        }
+    }
+
+    /**
      * Opens a route from the [NavigationRoutes] enum.
      */
     fun openRoute(route: NavigationRoutes) {
