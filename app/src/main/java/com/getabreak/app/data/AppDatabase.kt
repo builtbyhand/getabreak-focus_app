@@ -15,9 +15,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DailyWebsiteUsage::class,
         ReelEvent::class,
         ScrollingSession::class,
-        DailyGoal::class
+        DailyGoal::class,
+        FriendConnection::class,
+        AccountabilityChallenge::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 @TypeConverters(LocalDbTypeConverters::class)
@@ -30,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun reelEventDao(): ReelEventDao
     abstract fun scrollingSessionDao(): ScrollingSessionDao
     abstract fun dailyGoalDao(): DailyGoalDao
+    abstract fun socialDao(): SocialDao
 
     companion object {
         /** v2 adds the [DailyDeviceStats] table (persisted unlock counts and hour histograms). */
@@ -160,6 +163,52 @@ abstract class AppDatabase : RoomDatabase() {
                         "`isCompleted` INTEGER NOT NULL, " +
                         "`totalDetectedAtCompletion` INTEGER NOT NULL, " +
                         "PRIMARY KEY(`date`))"
+                )
+            }
+        }
+
+        /** v7 adds optional social accountability tables: [FriendConnection] and [AccountabilityChallenge]. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `friend_connections` (" +
+                        "`user_id` TEXT NOT NULL, " +
+                        "`username` TEXT NOT NULL, " +
+                        "`friendCode` TEXT NOT NULL, " +
+                        "`status` TEXT NOT NULL, " +
+                        "`requesterUserId` TEXT NOT NULL, " +
+                        "`recipientUserId` TEXT NOT NULL, " +
+                        "`sharedDailyGoalCompleted` INTEGER, " +
+                        "`sharedCurrentStreak` INTEGER, " +
+                        "`sharedWeeklyConsistency` INTEGER, " +
+                        "`sharedAchievementsJson` TEXT NOT NULL, " +
+                        "`lastEncouragementAtMs` INTEGER NOT NULL, " +
+                        "`reportReason` TEXT, " +
+                        "`updatedAtMs` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`user_id`))"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_friend_connections_username` " +
+                        "ON `friend_connections` (`username`)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_friend_connections_friendCode` " +
+                        "ON `friend_connections` (`friendCode`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_friend_connections_status` " +
+                        "ON `friend_connections` (`status`)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `accountability_challenges` (" +
+                        "`challenge_id` TEXT NOT NULL, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`description` TEXT NOT NULL, " +
+                        "`targetDays` INTEGER NOT NULL, " +
+                        "`isJoined` INTEGER NOT NULL, " +
+                        "`participantUserIdsJson` TEXT NOT NULL, " +
+                        "`createdAtMs` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`challenge_id`))"
                 )
             }
         }

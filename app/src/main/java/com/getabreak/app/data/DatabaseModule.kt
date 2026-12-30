@@ -20,7 +20,7 @@ object DatabaseModule {
             context, AppDatabase::class.java, "getabreak-stats"
         ).addMigrations(
             AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4,
-            AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6
+            AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7
         ).build()
     }
 
@@ -62,6 +62,17 @@ object DatabaseModule {
     @Provides
     fun provideDailyGoalDao(database: AppDatabase): DailyGoalDao {
         return database.dailyGoalDao()
+    }
+
+    @Provides
+    fun provideSocialDao(database: AppDatabase): SocialDao {
+        return database.socialDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideSocialSyncTransport(): com.getabreak.app.scrollintelligence.social.SocialSyncTransport {
+        return com.getabreak.app.scrollintelligence.social.OfflineOnlySocialSyncTransport()
     }
 
     @Provides
