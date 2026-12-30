@@ -395,6 +395,12 @@ class DetectionCoordinator(
         )
     }
 
+    @Synchronized
+    fun activeSessionDurationMs(): Long {
+        val session = activeSession ?: return 0L
+        return (nowMs() - session.startElapsedMs).coerceAtLeast(0L)
+    }
+
     fun getStrategyLimitations(): Map<String, String> =
         strategyMap.mapValues { it.value.limitationsNote }
 

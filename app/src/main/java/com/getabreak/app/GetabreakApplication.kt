@@ -101,6 +101,7 @@ class GetabreakApplication : Application(), Configuration.Provider {
         // the rules the features used to carry become groups, before anything reads either
         RuleGroupsMigration.runIfNeeded(this)
         ServiceReliabilityScheduler.schedule(this)
+        com.getabreak.app.scrollintelligence.notifications.ScrollNotificationScheduler.syncSchedules(this)
         restoreDisplayFiltersIfStopped()
         UsageStatsTracker.init(this)
         AppearanceSettings.preload()

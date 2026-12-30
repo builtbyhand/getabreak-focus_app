@@ -453,12 +453,34 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                             timestampMs = System.currentTimeMillis()
                         )
                     )
+                    val siState = detectionCoordinator.state.value
                     com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
                         .onScrollEvent(
                             this,
                             pkg,
                             viewIdResourceName,
-                            detectionCoordinator.state.value
+                            siState
+                        )
+                    val target = com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings
+                        .snapshot().combinedDailyTarget
+                    com.getabreak.app.scrollintelligence.notifications.ScrollNotificationDispatcher
+                        .notifyApproachingLimitIfNeeded(
+                            context = this,
+                            today = siState.localDate,
+                            todayCount = siState.combinedDailyCount,
+                            dailyTarget = target,
+                            isTrackingPaused = siState.isTrackingPaused,
+                            isGoalCompleted = false
+                        )
+                    val appLabel = com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+                        .findByPackage(pkg)?.displayName ?: pkg
+                    com.getabreak.app.scrollintelligence.notifications.ScrollNotificationDispatcher
+                        .notifyExtendedSessionIfNeeded(
+                            context = this,
+                            sessionId = siState.activeSessionId,
+                            sessionDurationMs = detectionCoordinator.activeSessionDurationMs(),
+                            appLabel = appLabel,
+                            isTrackingPaused = siState.isTrackingPaused
                         )
                 }
             }

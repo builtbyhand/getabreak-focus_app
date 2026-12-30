@@ -20,6 +20,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
                 Timber.i("BootCompletedReceiver: ${intent.action} -> re-arming watchdog")
                 ServiceReliabilityScheduler.schedule(context)
                 ServiceReliabilityScheduler.scheduleNextScheduleBoundary(context)
+                com.getabreak.app.scrollintelligence.notifications.ScrollNotificationScheduler
+                    .syncSchedules(context)
                 ServiceReliabilityScheduler.runCheckNow(context)
             }
         }
