@@ -21,6 +21,7 @@ interface ScrollIntelligenceSink {
     suspend fun recordReelEvent(event: ReelEvent)
     suspend fun upsertSession(session: ScrollingSession)
     suspend fun loadCountsForDate(date: LocalDate): Map<String, Int>
+    suspend fun loadConfirmedCountsForDate(date: LocalDate): Map<String, Int> = emptyMap()
 }
 
 @Singleton
@@ -42,6 +43,16 @@ class ScrollIntelligenceRepository @Inject constructor(
         return reelEventDao.getCountsByPackageForDate(date)
             .associate { it.packageName to it.count }
     }
+
+    override suspend fun loadConfirmedCountsForDate(date: LocalDate): Map<String, Int> {
+        return reelEventDao.getConfirmedCountsByPackageForDate(date)
+            .associate { it.packageName to it.count }
+    }
+
+    fun observeConfirmedPerPackageCountsForDate(date: LocalDate): Flow<Map<String, Int>> =
+        reelEventDao.observeConfirmedCountsByPackageForDate(date).map { list ->
+            list.associate { it.packageName to it.count }
+        }
 
     fun observeCombinedCountForDate(date: LocalDate): Flow<Int> =
         reelEventDao.observeCountForDate(date)

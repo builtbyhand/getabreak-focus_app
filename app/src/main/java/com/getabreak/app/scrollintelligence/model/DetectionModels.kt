@@ -63,9 +63,12 @@ data class DetectionState(
     val activeFeedVisibility: FeedVisibility = FeedVisibility.UNKNOWN,
     val activeSessionId: String? = null,
     val perAppCounts: Map<String, Int> = emptyMap(),
-    val combinedDailyCount: Int = 0
+    val combinedDailyCount: Int = 0,
+    val confirmedPerAppCounts: Map<String, Int> = emptyMap(),
+    val confirmedCombinedDailyCount: Int = 0
 ) {
     fun countFor(packageName: String): Int = perAppCounts[packageName] ?: 0
+    fun confirmedCountFor(packageName: String): Int = confirmedPerAppCounts[packageName] ?: 0
 }
 
 data class PackageDiagnostics(

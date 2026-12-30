@@ -44,6 +44,18 @@ interface ReelEventDao {
     suspend fun getCountsByPackageForDate(date: LocalDate): List<PackageReelCount>
 
     @Query(
+        "SELECT packageName, COUNT(*) AS count FROM reel_events " +
+            "WHERE localDate = :date AND confidence = 'CONFIRMED' GROUP BY packageName"
+    )
+    suspend fun getConfirmedCountsByPackageForDate(date: LocalDate): List<PackageReelCount>
+
+    @Query(
+        "SELECT packageName, COUNT(*) AS count FROM reel_events " +
+            "WHERE localDate = :date AND confidence = 'CONFIRMED' GROUP BY packageName"
+    )
+    fun observeConfirmedCountsByPackageForDate(date: LocalDate): Flow<List<PackageReelCount>>
+
+    @Query(
         "SELECT * FROM reel_events WHERE localDate BETWEEN :startDate AND :endDate " +
             "ORDER BY timestampMs DESC"
     )

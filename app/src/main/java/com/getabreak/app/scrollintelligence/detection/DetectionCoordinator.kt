@@ -60,6 +60,7 @@ class DetectionCoordinator(
 
     private var currentDate: LocalDate = todayProvider()
     private val perAppCounts = LinkedHashMap<String, Int>()
+    private val confirmedPerAppCounts = LinkedHashMap<String, Int>()
     private val feedVisibilityByPackage = HashMap<String, FeedVisibility>()
     private val diagnosticsByPackage = LinkedHashMap<String, PackageDiagnostics>()
 
@@ -106,11 +107,16 @@ class DetectionCoordinator(
             runCatching {
                 val today = todayProvider()
                 val persisted = currentSink.loadCountsForDate(today)
+                val persistedConfirmed = currentSink.loadConfirmedCountsForDate(today)
                 synchronized(this@DetectionCoordinator) {
                     rollOverDateIfNeededLocked(today)
                     for ((pkg, count) in persisted) {
                         val existing = perAppCounts[pkg] ?: 0
                         perAppCounts[pkg] = maxOf(existing, count)
+                    }
+                    for ((pkg, count) in persistedConfirmed) {
+                        val existing = confirmedPerAppCounts[pkg] ?: 0
+                        confirmedPerAppCounts[pkg] = maxOf(existing, count)
                     }
                     publishState()
                 }
@@ -278,6 +284,9 @@ class DetectionCoordinator(
         }
 
         perAppCounts[packageName] = (perAppCounts[packageName] ?: 0) + 1
+        if (result.confidence == DetectionConfidence.CONFIRMED) {
+            confirmedPerAppCounts[packageName] = (confirmedPerAppCounts[packageName] ?: 0) + 1
+        }
 
         updatePackageDiagnosticsLocked(packageName) { diag ->
             diag.copy(
@@ -334,6 +343,7 @@ class DetectionCoordinator(
         closeActiveSessionLocked(wallClockMs())
         currentDate = today
         perAppCounts.clear()
+        confirmedPerAppCounts.clear()
         shortVideoRuns.let { runs ->
             SupportedAppsRegistry.allPackageNames().forEach { runs.reset(it) }
         }
@@ -362,6 +372,7 @@ class DetectionCoordinator(
 
     private fun publishState() {
         val countsCopy = perAppCounts.toMap()
+        val confirmedCopy = confirmedPerAppCounts.toMap()
         val pkg = activePackage
         _state.value = DetectionState(
             localDate = currentDate,
@@ -370,7 +381,9 @@ class DetectionCoordinator(
             activeFeedVisibility = pkg?.let { feedVisibilityByPackage[it] } ?: FeedVisibility.UNKNOWN,
             activeSessionId = activeSession?.sessionId,
             perAppCounts = countsCopy,
-            combinedDailyCount = countsCopy.values.sum()
+            combinedDailyCount = countsCopy.values.sum(),
+            confirmedPerAppCounts = confirmedCopy,
+            confirmedCombinedDailyCount = confirmedCopy.values.sum()
         )
     }
 
