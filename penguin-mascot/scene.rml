@@ -140,112 +140,163 @@
         </StateMachine>
 
         <!-- Monochrome Grumpy Penguin Rig (front-to-back draw order) -->
-        <Node x="128" y="140" name="PenguinRoot" id="0:10">
+        <Node x="128" y="144" name="PenguinRoot" id="0:10">
             <!-- Head Group -->
             <Node x="0" y="-44" name="HeadGroup" id="0:20">
-                <!-- Eyebrows (topmost on face) -->
-                <Shape x="-22" y="-16" name="LeftEyebrow" id="0:21">
-                    <Rectangle width="24" height="6" cornerRadiusTL="3" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF141416" name="Color"/></Fill>
+                <!-- Eyebrows (expressive tapered brows) -->
+                <Shape x="-23" y="-19" rotation="0.14" name="LeftEyebrow" id="0:21">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-12" y="-2" radius="2"/>
+                        <StraightVertex x="12" y="-3.5" radius="2"/>
+                        <StraightVertex x="12" y="2.5" radius="2"/>
+                        <StraightVertex x="-12" y="2" radius="2"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FF141418" name="Color"/></Fill>
                 </Shape>
-                <Shape x="22" y="-16" name="RightEyebrow" id="0:22">
-                    <Rectangle width="24" height="6" cornerRadiusTL="3" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF141416" name="Color"/></Fill>
+                <Shape x="23" y="-19" rotation="-0.14" name="RightEyebrow" id="0:22">
+                    <PointsPath isClosed="true" name="Path">
+                        <StraightVertex x="-12" y="-3.5" radius="2"/>
+                        <StraightVertex x="12" y="-2" radius="2"/>
+                        <StraightVertex x="12" y="2" radius="2"/>
+                        <StraightVertex x="-12" y="2.5" radius="2"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FF141418" name="Color"/></Fill>
                 </Shape>
 
-                <!-- Eyelids (above pupils, anchor top) -->
-                <Shape x="-22" y="-11" scaleY="0.08" name="LeftEyelid" id="0:23">
-                    <Rectangle width="22" height="22" originY="0" cornerRadiusTL="6" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FFF4F4F6" name="Color"/></Fill>
+                <!-- Eyelids (half-lidded grumpy resting stare, anchored at top) -->
+                <Shape x="-23" y="-13" scaleY="0.24" name="LeftEyelid" id="0:23">
+                    <Rectangle width="24" height="24" originY="0" cornerRadiusTL="7" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFF5F5F7" name="Color"/></Fill>
                 </Shape>
-                <Shape x="22" y="-11" scaleY="0.08" name="RightEyelid" id="0:24">
-                    <Rectangle width="22" height="22" originY="0" cornerRadiusTL="6" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FFF4F4F6" name="Color"/></Fill>
+                <Shape x="23" y="-13" scaleY="0.24" name="RightEyelid" id="0:24">
+                    <Rectangle width="24" height="24" originY="0" cornerRadiusTL="7" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FFF5F5F7" name="Color"/></Fill>
                 </Shape>
 
-                <!-- Eye Highlights -->
-                <Shape x="-25" y="-4" name="EyeHighlightL" id="0:27">
-                    <Ellipse width="4" height="4" name="Path"/>
+                <!-- Eye Catchlights -->
+                <Shape x="-26" y="-5" name="EyeHighlightL" id="0:27">
+                    <Ellipse width="5" height="5" name="Path"/>
                     <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                 </Shape>
-                <Shape x="19" y="-4" name="EyeHighlightR" id="0:28">
-                    <Ellipse width="4" height="4" name="Path"/>
+                <Shape x="20" y="-5" name="EyeHighlightR" id="0:28">
+                    <Ellipse width="5" height="5" name="Path"/>
                     <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                 </Shape>
 
                 <!-- Pupils -->
-                <Shape x="-22" y="-1" name="LeftPupil" id="0:25">
-                    <Ellipse width="13" height="15" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF111113" name="Color"/></Fill>
+                <Shape x="-23" y="-2" name="LeftPupil" id="0:25">
+                    <Ellipse width="15" height="17" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF111115" name="Color"/></Fill>
                 </Shape>
-                <Shape x="22" y="-1" name="RightPupil" id="0:26">
-                    <Ellipse width="13" height="15" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF111113" name="Color"/></Fill>
-                </Shape>
-
-                <!-- Beak -->
-                <Shape x="0" y="13" rotation="3.14159" name="Beak" id="0:29">
-                    <Triangle width="22" height="14" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF38383E" name="Color"/></Fill>
-                    <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF111113" name="Color"/></Stroke>
+                <Shape x="23" y="-2" name="RightPupil" id="0:26">
+                    <Ellipse width="15" height="17" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF111115" name="Color"/></Fill>
                 </Shape>
 
-                <!-- White Face Mask -->
+                <!-- Beak (classic penguin shield beak + mouth line) -->
+                <Shape x="0" y="12" name="Beak" id="0:29">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="0" y="-6" inRotation="3.14159" inDistance="8" outRotation="0" outDistance="8"/>
+                        <CubicDetachedVertex x="15" y="-1" inRotation="-1.2" inDistance="3" outRotation="2.2" outDistance="5"/>
+                        <CubicDetachedVertex x="0" y="10" inRotation="0" inDistance="5" outRotation="3.14159" outDistance="5"/>
+                        <CubicDetachedVertex x="-15" y="-1" inRotation="0.94" inDistance="5" outRotation="-1.94" outDistance="3"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FF52525B" name="Color"/></Fill>
+                    <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF111115" name="Color"/></Stroke>
+                </Shape>
+
+                <!-- Classic M-shaped / Heart-shaped Penguin White Face Mask -->
                 <Shape x="0" y="-2" name="FacePatch" id="0:30">
-                    <Ellipse width="88" height="68" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FFF4F4F6" name="Color"/></Fill>
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicDetachedVertex x="0" y="-26" inRotation="2.5" inDistance="14" outRotation="0.64" outDistance="14"/>
+                        <CubicMirroredVertex x="26" y="-34" rotation="0" distance="14"/>
+                        <CubicMirroredVertex x="44" y="-6" rotation="1.5708" distance="18"/>
+                        <CubicMirroredVertex x="22" y="26" rotation="2.8" distance="14"/>
+                        <CubicMirroredVertex x="0" y="28" rotation="3.14159" distance="12"/>
+                        <CubicMirroredVertex x="-22" y="26" rotation="-2.8" distance="14"/>
+                        <CubicMirroredVertex x="-44" y="-6" rotation="-1.5708" distance="18"/>
+                        <CubicMirroredVertex x="-26" y="-34" rotation="0" distance="14"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FFF5F5F7" name="Color"/></Fill>
                 </Shape>
 
-                <!-- Dark Head Shell -->
-                <Shape x="0" y="-6" name="HeadShell" id="0:31">
-                    <Ellipse width="112" height="96" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF18181B" name="Color"/></Fill>
+                <!-- Head Outer Contour -->
+                <Shape x="0" y="-5" name="HeadShell" id="0:31">
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicMirroredVertex x="0" y="-46" rotation="0" distance="34"/>
+                        <CubicMirroredVertex x="54" y="-4" rotation="1.5708" distance="26"/>
+                        <CubicMirroredVertex x="0" y="38" rotation="3.14159" distance="36"/>
+                        <CubicMirroredVertex x="-54" y="-4" rotation="-1.5708" distance="26"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FF18181C" name="Color"/></Fill>
                     <Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF52525B" name="Color"/></Stroke>
                 </Shape>
             </Node>
 
-            <!-- Wings -->
-            <Shape x="-56" y="12" rotation="0.22" name="LeftWing" id="0:50">
-                <Ellipse width="24" height="64" originY="0.2" name="Path"/>
-                <Fill name="Fill"><SolidColor colorValue="FF18181B" name="Color"/></Fill>
+            <!-- Tapered Flipper Wings -->
+            <Shape x="-54" y="6" rotation="0.26" name="LeftWing" id="0:50">
+                <PointsPath isClosed="true" name="Path">
+                    <CubicMirroredVertex x="0" y="-8" rotation="0" distance="10"/>
+                    <CubicMirroredVertex x="11" y="24" rotation="1.5708" distance="20"/>
+                    <CubicMirroredVertex x="-4" y="56" rotation="3.14159" distance="8"/>
+                    <CubicMirroredVertex x="-14" y="20" rotation="-1.5708" distance="20"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FF18181C" name="Color"/></Fill>
                 <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF52525B" name="Color"/></Stroke>
             </Shape>
-            <Shape x="56" y="12" rotation="-0.22" name="RightWing" id="0:51">
-                <Ellipse width="24" height="64" originY="0.2" name="Path"/>
-                <Fill name="Fill"><SolidColor colorValue="FF18181B" name="Color"/></Fill>
+            <Shape x="54" y="6" rotation="-0.26" name="RightWing" id="0:51">
+                <PointsPath isClosed="true" name="Path">
+                    <CubicMirroredVertex x="0" y="-8" rotation="0" distance="10"/>
+                    <CubicMirroredVertex x="14" y="20" rotation="1.5708" distance="20"/>
+                    <CubicMirroredVertex x="4" y="56" rotation="3.14159" distance="8"/>
+                    <CubicMirroredVertex x="-11" y="24" rotation="-1.5708" distance="20"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FF18181C" name="Color"/></Fill>
                 <Stroke thickness="2.5" name="Stroke"><SolidColor colorValue="FF52525B" name="Color"/></Stroke>
             </Shape>
 
-            <!-- Body Group -->
+            <!-- Chubby Pear-Shaped Body -->
             <Node x="0" y="18" name="BodyGroup" id="0:40">
                 <Shape x="0" y="8" name="Belly" id="0:41">
-                    <Ellipse width="76" height="86" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FFF4F4F6" name="Color"/></Fill>
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicMirroredVertex x="0" y="-42" rotation="0" distance="26"/>
+                        <CubicMirroredVertex x="42" y="10" rotation="1.5708" distance="28"/>
+                        <CubicMirroredVertex x="0" y="48" rotation="3.14159" distance="30"/>
+                        <CubicMirroredVertex x="-42" y="10" rotation="-1.5708" distance="28"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FFF5F5F7" name="Color"/></Fill>
                 </Shape>
                 <Shape x="0" y="4" name="Torso" id="0:42">
-                    <Ellipse width="116" height="118" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF18181B" name="Color"/></Fill>
+                    <PointsPath isClosed="true" name="Path">
+                        <CubicMirroredVertex x="0" y="-54" rotation="0" distance="36"/>
+                        <CubicMirroredVertex x="60" y="12" rotation="1.5708" distance="36"/>
+                        <CubicMirroredVertex x="0" y="62" rotation="3.14159" distance="42"/>
+                        <CubicMirroredVertex x="-60" y="12" rotation="-1.5708" distance="36"/>
+                    </PointsPath>
+                    <Fill name="Fill"><SolidColor colorValue="FF18181C" name="Color"/></Fill>
                     <Stroke thickness="3" name="Stroke"><SolidColor colorValue="FF52525B" name="Color"/></Stroke>
                 </Shape>
             </Node>
 
-            <!-- Feet -->
-            <Node x="0" y="76" name="FeetGroup" id="0:60">
-                <Shape x="-22" y="0" name="LeftFoot" id="0:61">
-                    <Rectangle width="28" height="10" cornerRadiusTL="5" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF38383E" name="Color"/></Fill>
+            <!-- Grounded Feet -->
+            <Node x="0" y="84" name="FeetGroup" id="0:60">
+                <Shape x="-25" y="0" name="LeftFoot" id="0:61">
+                    <Rectangle width="34" height="12" cornerRadiusTL="6" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF52525B" name="Color"/></Fill>
+                    <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF111115" name="Color"/></Stroke>
                 </Shape>
-                <Shape x="22" y="0" name="RightFoot" id="0:62">
-                    <Rectangle width="28" height="10" cornerRadiusTL="5" name="Path"/>
-                    <Fill name="Fill"><SolidColor colorValue="FF38383E" name="Color"/></Fill>
+                <Shape x="25" y="0" name="RightFoot" id="0:62">
+                    <Rectangle width="34" height="12" cornerRadiusTL="6" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF52525B" name="Color"/></Fill>
+                    <Stroke thickness="2" name="Stroke"><SolidColor colorValue="FF111115" name="Color"/></Stroke>
                 </Shape>
             </Node>
         </Node>
 
-        <!-- Mood 0.0: Relaxed -->
+        <!-- Mood 0.0: Relaxed (slightly grumpy resting character) -->
         <LinearAnimation duration="60" name="Mood_00_Relaxed" id="0:301">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="140" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="144" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -253,20 +304,20 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-18" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-19" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.06" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-18" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-19" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.06" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
             </KeyedObject>
@@ -276,17 +327,17 @@
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.26" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:51">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.26" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
 
         <!-- Mood 0.2: Unimpressed -->
         <LinearAnimation duration="60" name="Mood_02_Unimpressed" id="0:302">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="141" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="145" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -294,20 +345,20 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.03" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-14" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.02" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-16" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.16" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-14" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.02" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-16" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.16" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-20" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-21" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.95" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="24" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="25" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.95" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
             </KeyedObject>
@@ -317,17 +368,17 @@
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.12" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.14" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:51">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.12" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.14" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
 
         <!-- Mood 0.4: Tense -->
         <LinearAnimation duration="60" name="Mood_04_Tense" id="0:303">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="142" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="146" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -335,40 +386,40 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.04" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-14" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.28" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-14" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.28" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.85" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.85" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:29">
                 <KeyedProperty propertyKey="14"><KeyFrameDouble value="14" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.8" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.85" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.08" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.06" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:51">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.08" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.06" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
 
         <!-- Mood 0.6: Angry -->
         <LinearAnimation duration="60" name="Mood_06_Angry" id="0:304">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="144" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="147" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.04" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -376,20 +427,20 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.08" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-10" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.42" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.44" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-10" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.42" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.44" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.85" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.8" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.85" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.8" frame="0"/></KeyedProperty>
             </KeyedObject>
@@ -399,17 +450,17 @@
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="1.1" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.55" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.58" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:51">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.55" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.58" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
 
         <!-- Mood 0.8: Exhausted -->
         <LinearAnimation duration="60" name="Mood_08_Exhausted" id="0:305">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="147" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="149" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.05" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -417,20 +468,20 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.1" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-14" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.25" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-14" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.25" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.55" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.55" frame="0"/></KeyedProperty>
             </KeyedObject>
@@ -450,7 +501,7 @@
         <!-- Mood 1.0: Exhausted / Limit Reached -->
         <LinearAnimation duration="60" name="Mood_10_Limit" id="0:306">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="149" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="150" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.08" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -458,20 +509,20 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.14" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-10" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.35" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-10" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-12" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.35" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.8" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.45" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="23" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.8" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.45" frame="0"/></KeyedProperty>
             </KeyedObject>
@@ -491,7 +542,7 @@
         <!-- Mood 1.2: Overwhelmed -->
         <LinearAnimation duration="60" name="Mood_12_Overwhelmed" id="0:307">
             <KeyedObject objectId="0:10">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="150" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="152" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.1" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:20">
@@ -499,20 +550,20 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.16" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-9" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-11" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.48" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-9" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-11" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.48" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-24" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="-25" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="1.2" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="1.2" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="13"><KeyFrameDouble value="20" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="13"><KeyFrameDouble value="21" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="16"><KeyFrameDouble value="0.7" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.7" frame="0"/></KeyedProperty>
             </KeyedObject>
@@ -535,11 +586,11 @@
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.16" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-20" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.2" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-13" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-15" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.05" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
@@ -547,18 +598,18 @@
         <!-- Contextual: Blocking Active (stern & determined) -->
         <LinearAnimation duration="60" name="PoseBlocked" id="0:309">
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-11" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-13" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.35" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-11" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-13" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.35" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.12" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:51">
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.12" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
 
@@ -566,9 +617,9 @@
         <LinearAnimation duration="120" loopValue="loop" name="PoseSleeping" id="0:310">
             <KeyedObject objectId="0:10">
                 <KeyedProperty propertyKey="14">
-                    <KeyFrameDouble value="142" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="145" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="142" frame="120"/>
+                    <KeyFrameDouble value="144" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="147" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="144" frame="120"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:23">
@@ -585,36 +636,42 @@
         <!-- Contextual: Tracking Paused (neutral) -->
         <LinearAnimation duration="60" name="PosePaused" id="0:311">
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-16" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-18" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-16" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-18" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:23">
-                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.3" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.35" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:24">
-                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.3" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.35" frame="0"/></KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
 
         <!-- Contextual: New Personal Best (surprised) -->
         <LinearAnimation duration="60" name="PoseSurprised" id="0:312">
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-24" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-22" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-24" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:23">
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.06" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:24">
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.06" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:25">
-                <KeyedProperty propertyKey="16"><KeyFrameDouble value="1.2" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="17"><KeyFrameDouble value="1.2" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="16"><KeyFrameDouble value="1.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="1.15" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:26">
-                <KeyedProperty propertyKey="16"><KeyFrameDouble value="1.2" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="17"><KeyFrameDouble value="1.2" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="16"><KeyFrameDouble value="1.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="1.15" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.9" frame="0"/></KeyedProperty>
@@ -628,9 +685,9 @@
         <LinearAnimation duration="60" loopValue="loop" name="PoseExcited" id="0:313">
             <KeyedObject objectId="0:10">
                 <KeyedProperty propertyKey="14">
-                    <KeyFrameDouble value="140" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="132" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="140" frame="60"/>
+                    <KeyFrameDouble value="144" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="136" frame="30" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="144" frame="60"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
@@ -644,12 +701,18 @@
         <!-- Contextual: Goal Completed (proud & relieved) -->
         <LinearAnimation duration="60" name="PoseGoalCompleted" id="0:314">
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-19" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-21" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.18" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-19" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-21" frame="0"/></KeyedProperty>
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.18" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:23">
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.08" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:24">
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.08" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.65" frame="0"/></KeyedProperty>
@@ -659,15 +722,21 @@
             </KeyedObject>
         </LinearAnimation>
 
-        <!-- Contextual: No Scrolling Today (happy) -->
+        <!-- Contextual: No Scrolling Today (happy & relaxed) -->
         <LinearAnimation duration="60" name="PoseHappy" id="0:315">
             <KeyedObject objectId="0:21">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-19" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-20" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="-0.14" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:22">
-                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-19" frame="0"/></KeyedProperty>
-                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.15" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="14"><KeyFrameDouble value="-20" frame="0"/></KeyedProperty>
+                <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.14" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:23">
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="0:24">
+                <KeyedProperty propertyKey="17"><KeyFrameDouble value="0.1" frame="0"/></KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:50">
                 <KeyedProperty propertyKey="15"><KeyFrameDouble value="0.35" frame="0"/></KeyedProperty>
@@ -681,20 +750,20 @@
         <LinearAnimation duration="180" loopValue="loop" name="AnimBlink" id="0:320">
             <KeyedObject objectId="0:23">
                 <KeyedProperty propertyKey="17">
-                    <KeyFrameDouble value="0.08" frame="0" interpolationType="hold"/>
-                    <KeyFrameDouble value="0.08" frame="150" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.22" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.22" frame="150" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
                     <KeyFrameDouble value="0.95" frame="160" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="0.08" frame="172" interpolationType="hold"/>
-                    <KeyFrameDouble value="0.08" frame="180"/>
+                    <KeyFrameDouble value="0.22" frame="172" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.22" frame="180"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:24">
                 <KeyedProperty propertyKey="17">
-                    <KeyFrameDouble value="0.08" frame="0" interpolationType="hold"/>
-                    <KeyFrameDouble value="0.08" frame="150" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.22" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.22" frame="150" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
                     <KeyFrameDouble value="0.95" frame="160" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
-                    <KeyFrameDouble value="0.08" frame="172" interpolationType="hold"/>
-                    <KeyFrameDouble value="0.08" frame="180"/>
+                    <KeyFrameDouble value="0.22" frame="172" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.22" frame="180"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>
