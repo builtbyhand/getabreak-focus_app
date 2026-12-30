@@ -73,7 +73,10 @@ object PenguinMoodCalculator {
         trackingPaused: Boolean = false,
         newPersonalBest: Boolean = false,
         streakAchieved: Boolean = false,
-        goalCompleted: Boolean = false
+        goalCompleted: Boolean = false,
+        approachingGoal: Boolean = false,
+        returningAfterMissedDay: Boolean = false,
+        makingConsistentProgress: Boolean = false
     ): PenguinExpression {
         val candidates = buildList {
             if (isPermissionDisabled) add(PenguinExpression.PERMISSION_DISABLED)
@@ -83,6 +86,9 @@ object PenguinMoodCalculator {
             if (newPersonalBest) add(PenguinExpression.NEW_PERSONAL_BEST)
             if (streakAchieved) add(PenguinExpression.STREAK_ACHIEVED)
             if (goalCompleted) add(PenguinExpression.GOAL_ACHIEVED)
+            if (approachingGoal) add(PenguinExpression.APPROACHING_GOAL)
+            if (returningAfterMissedDay) add(PenguinExpression.RETURNING_AFTER_MISSED_DAY)
+            if (makingConsistentProgress) add(PenguinExpression.CONSISTENT_PROGRESS)
             if (combinedDailyCount <= 0) add(PenguinExpression.NO_SCROLLING)
             add(PenguinExpression.NORMAL_MOOD)
         }
@@ -104,6 +110,9 @@ object PenguinMoodCalculator {
         PenguinExpression.NEW_PERSONAL_BEST -> PipMood.SURPRISED
         PenguinExpression.STREAK_ACHIEVED -> PipMood.EXCITED
         PenguinExpression.GOAL_ACHIEVED -> PipMood.LOVE
+        PenguinExpression.APPROACHING_GOAL -> PipMood.NERVOUS
+        PenguinExpression.RETURNING_AFTER_MISSED_DAY -> PipMood.CURIOUS
+        PenguinExpression.CONSISTENT_PROGRESS -> PipMood.HAPPY
         PenguinExpression.NO_SCROLLING -> PipMood.HAPPY
         PenguinExpression.NORMAL_MOOD -> when (landmark) {
             PenguinMoodLandmark.RELAXED -> PipMood.CALM
@@ -125,6 +134,9 @@ object PenguinMoodCalculator {
         newPersonalBest: Boolean = false,
         streakAchieved: Boolean = false,
         goalCompleted: Boolean = false,
+        approachingGoal: Boolean = false,
+        returningAfterMissedDay: Boolean = false,
+        makingConsistentProgress: Boolean = false,
         reducedMotion: Boolean = false,
         pipMoodOverride: PipMood? = null,
         reactNonce: Long = 0L
@@ -139,7 +151,10 @@ object PenguinMoodCalculator {
             trackingPaused = trackingPaused,
             newPersonalBest = newPersonalBest,
             streakAchieved = streakAchieved,
-            goalCompleted = goalCompleted
+            goalCompleted = goalCompleted,
+            approachingGoal = approachingGoal,
+            returningAfterMissedDay = returningAfterMissedDay,
+            makingConsistentProgress = makingConsistentProgress
         )
         val resolvedMood = pipMoodOverride ?: resolvePipMood(landmark, expression)
         return PenguinMascotState(

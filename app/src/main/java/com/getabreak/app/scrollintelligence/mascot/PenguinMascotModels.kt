@@ -44,6 +44,9 @@ enum class PenguinExpression(val priority: Int) {
     NEW_PERSONAL_BEST(priority = 60),
     STREAK_ACHIEVED(priority = 50),
     GOAL_ACHIEVED(priority = 40),
+    APPROACHING_GOAL(priority = 35),
+    RETURNING_AFTER_MISSED_DAY(priority = 30),
+    CONSISTENT_PROGRESS(priority = 25),
     NO_SCROLLING(priority = 20),
     NORMAL_MOOD(priority = 0)
 }

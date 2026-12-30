@@ -214,6 +214,8 @@ fun AboutScreen(
                     )
                 }
 
+                com.getabreak.app.scrollintelligence.notifications.ScrollNotificationSettingsSection()
+
                 SectionHeader(backupSection)
                 SettingsGroup {
                     ConfigBackupTiles()

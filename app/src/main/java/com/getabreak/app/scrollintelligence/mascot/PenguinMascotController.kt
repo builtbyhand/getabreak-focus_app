@@ -30,6 +30,10 @@ class PenguinMascotController(
         _transientTick.value = nowMs()
     }
 
+    fun triggerGoalCompleted() {
+        _transientTick.value = nowMs()
+    }
+
     fun isNewPersonalBestActive(): Boolean = nowMs() < personalBestUntilMs
 
     fun isStreakAchievedActive(): Boolean = nowMs() < streakAchievedUntilMs
@@ -42,6 +46,9 @@ class PenguinMascotController(
         isTakingBreak: Boolean = false,
         trackingPaused: Boolean = false,
         goalCompleted: Boolean = false,
+        approachingGoal: Boolean = false,
+        returningAfterMissedDay: Boolean = false,
+        makingConsistentProgress: Boolean = false,
         reducedMotion: Boolean = false
     ): PenguinMascotState = PenguinMoodCalculator.buildState(
         combinedDailyCount = combinedDailyCount,
@@ -53,6 +60,9 @@ class PenguinMascotController(
         newPersonalBest = isNewPersonalBestActive(),
         streakAchieved = isStreakAchievedActive(),
         goalCompleted = goalCompleted,
+        approachingGoal = approachingGoal,
+        returningAfterMissedDay = returningAfterMissedDay,
+        makingConsistentProgress = makingConsistentProgress,
         reducedMotion = reducedMotion,
         reactNonce = _transientTick.value
     )

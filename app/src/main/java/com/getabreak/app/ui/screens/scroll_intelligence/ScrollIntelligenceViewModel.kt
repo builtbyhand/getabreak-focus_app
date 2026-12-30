@@ -17,7 +17,9 @@ import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingMode
 import com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
 import com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEvaluator
 import com.getabreak.app.scrollintelligence.detection.DetectionCoordinator
+import com.getabreak.app.scrollintelligence.habits.HabitProgressCalculator
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascotController
+import com.getabreak.app.scrollintelligence.notifications.ScrollNotificationDispatcher
 import com.getabreak.app.scrollintelligence.model.DetectionConfidence
 import com.getabreak.app.scrollintelligence.model.DetectionDiagnostics
 import com.getabreak.app.scrollintelligence.model.DetectionState
@@ -301,6 +303,31 @@ class ScrollIntelligenceViewModel @Inject constructor(
                     totalDetectedAtCompletion = current.combinedTodayCount
                 )
             )
+            PenguinMascotController.shared.triggerGoalCompleted()
+            ScrollNotificationDispatcher.notifyGoalCompletedIfNeeded(
+                context = application,
+                today = today,
+                isGoalCompleted = true,
+                todayCount = current.combinedTodayCount,
+                dailyTarget = config.combinedDailyTarget
+            )
+            val goals = repository.getGoalsInRange(today.minusDays(60), today)
+            val totals = repository.getEventsInRange(today.minusDays(60), today)
+                .groupBy { it.localDate }
+                .map { (d, evs) -> com.getabreak.app.data.DailyReelTotal(d, evs.size) }
+            val summary = HabitProgressCalculator.evaluate(
+                today = today,
+                goals = goals,
+                dailyTotals = totals,
+                fallbackDailyTarget = config.combinedDailyTarget
+            )
+            if (summary.currentStreak in com.getabreak.app.scrollintelligence.notifications.ScrollNotificationPolicy.STREAK_MILESTONES) {
+                PenguinMascotController.shared.triggerStreakAchieved()
+                ScrollNotificationDispatcher.notifyStreakMilestoneIfNeeded(
+                    context = application,
+                    currentStreak = summary.currentStreak
+                )
+            }
         }
     }
 
