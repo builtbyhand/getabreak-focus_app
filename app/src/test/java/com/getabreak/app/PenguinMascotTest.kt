@@ -88,10 +88,12 @@ class PenguinMascotTest {
     }
 
     @Test
-    fun `missing Rive asset is handled gracefully without crashing`() {
+    fun `bundled Rive asset is present with valid RIVE header and invalid headers fail gracefully`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertFalse(RiveAssetLoader.isAssetAvailable(context))
-        assertEquals(0, RiveAssetLoader.resolveRawResId(context))
+        assertTrue(RiveAssetLoader.resolveRawResId(context) != 0)
+        assertTrue(RiveAssetLoader.isAssetAvailable(context))
+        assertFalse(RiveAssetLoader.isValidRiveHeader("FAKE".toByteArray()))
+        assertFalse(RiveAssetLoader.isValidRiveHeader(byteArrayOf(0x00, 0x01)))
     }
 
     @Test
