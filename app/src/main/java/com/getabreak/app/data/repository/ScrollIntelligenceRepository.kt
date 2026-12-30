@@ -2,6 +2,7 @@ package com.getabreak.app.data.repository
 
 import com.getabreak.app.data.DailyGoal
 import com.getabreak.app.data.DailyGoalDao
+import com.getabreak.app.data.DailyReelTotal
 import com.getabreak.app.data.ReelEvent
 import com.getabreak.app.data.ReelEventDao
 import com.getabreak.app.data.ScrollingSession
@@ -58,6 +59,12 @@ class ScrollIntelligenceRepository @Inject constructor(
 
     suspend fun getEventsInRange(startDate: LocalDate, endDate: LocalDate): List<ReelEvent> =
         reelEventDao.getEventsInRange(startDate, endDate)
+
+    fun observeDailyTotalsInRange(
+        startDate: LocalDate,
+        endDate: LocalDate
+    ): Flow<List<DailyReelTotal>> =
+        reelEventDao.observeDailyTotalsInRange(startDate, endDate)
 
     fun observeGoalForDate(date: LocalDate): Flow<DailyGoal?> =
         dailyGoalDao.observeGoalForDate(date)

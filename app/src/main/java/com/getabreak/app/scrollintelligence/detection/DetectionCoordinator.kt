@@ -38,7 +38,8 @@ class DetectionCoordinator(
     private val wallClockMs: () -> Long,
     private val todayProvider: () -> LocalDate,
     private val scope: CoroutineScope,
-    strategies: List<FeedDetectionStrategy> = defaultStrategies()
+    strategies: List<FeedDetectionStrategy> = defaultStrategies(),
+    private val isPackageTracked: (String) -> Boolean = { true }
 ) {
     @Inject
     constructor(sink: ScrollIntelligenceSink) : this(
@@ -47,7 +48,8 @@ class DetectionCoordinator(
         wallClockMs = { System.currentTimeMillis() },
         todayProvider = { LocalDate.now() },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-        strategies = defaultStrategies()
+        strategies = defaultStrategies(),
+        isPackageTracked = com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings::isPackageTracked
     )
 
     private val strategyMap: Map<String, FeedDetectionStrategy> =
@@ -177,6 +179,7 @@ class DetectionCoordinator(
     fun onScrollEvent(signal: ScrollSignal, estimatedDistancePx: Int = 0): StrategyResult? {
         rollOverDateIfNeededLocked(todayProvider())
         if (isTrackingPaused) return null
+        if (!isPackageTracked(signal.packageName)) return null
 
         val pkg = signal.packageName
         val strategy = strategyMap[pkg] ?: return null
