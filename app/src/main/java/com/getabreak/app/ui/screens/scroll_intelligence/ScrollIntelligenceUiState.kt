@@ -1,6 +1,8 @@
 package com.getabreak.app.ui.screens.scroll_intelligence
 
 import com.getabreak.app.data.ScrollingSession
+import com.getabreak.app.scrollintelligence.blocking.ScrollBlockDecision
+import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingConfig
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascotState
 import com.getabreak.app.scrollintelligence.model.PackageDiagnostics
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterConfig
@@ -80,6 +82,9 @@ data class ScrollIntelligenceUiState(
     val isTrackingPaused: Boolean = false,
     val hasOverlayPermission: Boolean = false,
     val floatingCounterConfig: FloatingCounterConfig = FloatingCounterConfig(),
+    val blockingConfig: ScrollBlockingConfig = ScrollBlockingConfig(),
+    val blockingDecision: ScrollBlockDecision = ScrollBlockDecision(),
+    val isCommitmentPasswordProtected: Boolean = false,
     val diagnostics: Map<String, PackageDiagnostics> = emptyMap(),
     val errorMessage: String? = null
 )

@@ -292,4 +292,29 @@ class ScrollIntelligenceBlockingEvaluatorTest {
         )
         assertFalse(afterRollover.isBlocked)
     }
+
+    @Test
+    fun `all six supported packages enforce independent limits and modes`() {
+        val allSix = listOf(ig, igLite, yt, fb, fbLite, snap)
+        val config = ScrollBlockingConfig(
+            isBlockingEnabled = true,
+            combinedLimitEnabled = false,
+            defaultMode = ScrollBlockingMode.REEL_ONLY,
+            perAppModes = mapOf(fbLite to ScrollBlockingMode.WHOLE_APP),
+            perAppLimits = allSix.associateWith { 5 }
+        )
+        val confirmed = mapOf(fbLite to 5)
+
+        allSix.forEach { pkg ->
+            val decision = ScrollIntelligenceBlockingEvaluator.evaluatePackage(
+                pkg, config, confirmed, confirmed, mondayNoon, 1_000L
+            )
+            if (pkg == fbLite) {
+                assertTrue(decision.isBlocked)
+                assertEquals(ScrollBlockingMode.WHOLE_APP, decision.effectiveMode)
+            } else {
+                assertFalse(decision.isBlocked)
+            }
+        }
+    }
 }

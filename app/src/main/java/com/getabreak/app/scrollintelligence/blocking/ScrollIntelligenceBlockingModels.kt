@@ -2,6 +2,8 @@ package com.getabreak.app.scrollintelligence.blocking
 
 import com.getabreak.app.feature_types.FeatureScheduleRule
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+import org.json.JSONArray
+import org.json.JSONObject
 import java.time.LocalDateTime
 
 enum class ScrollBlockingMode {
@@ -60,3 +62,79 @@ data class ScrollBlockDecision(
     val nextScheduledAt: LocalDateTime? = null,
     val summaryText: String = ""
 )
+
+object ScrollBlockingCodec {
+    fun parseModes(json: String?): Map<String, ScrollBlockingMode> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val obj = JSONObject(json)
+            buildMap {
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    val v = runCatching { ScrollBlockingMode.valueOf(obj.optString(k)) }.getOrNull()
+                    if (v != null) put(k, v)
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun encodeModes(modes: Map<String, ScrollBlockingMode>): String {
+        val obj = JSONObject()
+        modes.forEach { (k, v) -> obj.put(k, v.name) }
+        return obj.toString()
+    }
+
+    fun parseLongMap(json: String?): Map<String, Long> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val obj = JSONObject(json)
+            buildMap {
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    val v = obj.optLong(k, 0L)
+                    if (v > 0L) put(k, v)
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun encodeLongMap(map: Map<String, Long>): String {
+        val obj = JSONObject()
+        map.forEach { (k, v) -> if (v > 0L) obj.put(k, v) }
+        return obj.toString()
+    }
+
+    fun parsePerAppSchedules(json: String?): Map<String, Set<FeatureScheduleRule>> {
+        if (json.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val obj = JSONObject(json)
+            buildMap {
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val pkg = keys.next()
+                    val arr = obj.optJSONArray(pkg) ?: continue
+                    val rules = buildSet {
+                        for (i in 0 until arr.length()) {
+                            FeatureScheduleRule.fromString(arr.optString(i))?.let { add(it) }
+                        }
+                    }
+                    if (rules.isNotEmpty()) put(pkg, rules)
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun encodePerAppSchedules(map: Map<String, Set<FeatureScheduleRule>>): String {
+        val obj = JSONObject()
+        map.forEach { (pkg, rules) ->
+            if (rules.isNotEmpty()) {
+                val arr = JSONArray()
+                rules.forEach { arr.put(it.toString()) }
+                obj.put(pkg, arr)
+            }
+        }
+        return obj.toString()
+    }
+}

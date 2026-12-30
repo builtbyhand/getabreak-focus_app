@@ -8,13 +8,13 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.getabreak.app.data.DataStoreProperty
 import com.getabreak.app.data.DataStorePropertyTransformer
 import com.getabreak.app.feature_types.FeatureScheduleRule
+import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingCodec
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingConfig
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingMode
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.json.JSONArray
 import org.json.JSONObject
 
 data class ScrollIntelligenceConfig(
@@ -339,79 +339,23 @@ object ScrollIntelligenceSettings {
         publish()
     }
 
-    internal fun parseModes(json: String?): Map<String, ScrollBlockingMode> {
-        if (json.isNullOrBlank()) return emptyMap()
-        return runCatching {
-            val obj = JSONObject(json)
-            buildMap {
-                val keys = obj.keys()
-                while (keys.hasNext()) {
-                    val k = keys.next()
-                    val v = runCatching { ScrollBlockingMode.valueOf(obj.optString(k)) }.getOrNull()
-                    if (v != null) put(k, v)
-                }
-            }
-        }.getOrDefault(emptyMap())
-    }
+    internal fun parseModes(json: String?): Map<String, ScrollBlockingMode> =
+        ScrollBlockingCodec.parseModes(json)
 
-    internal fun encodeModes(modes: Map<String, ScrollBlockingMode>): String {
-        val obj = JSONObject()
-        modes.forEach { (k, v) -> obj.put(k, v.name) }
-        return obj.toString()
-    }
+    internal fun encodeModes(modes: Map<String, ScrollBlockingMode>): String =
+        ScrollBlockingCodec.encodeModes(modes)
 
-    internal fun parseLongMap(json: String?): Map<String, Long> {
-        if (json.isNullOrBlank()) return emptyMap()
-        return runCatching {
-            val obj = JSONObject(json)
-            buildMap {
-                val keys = obj.keys()
-                while (keys.hasNext()) {
-                    val k = keys.next()
-                    val v = obj.optLong(k, 0L)
-                    if (v > 0L) put(k, v)
-                }
-            }
-        }.getOrDefault(emptyMap())
-    }
+    internal fun parseLongMap(json: String?): Map<String, Long> =
+        ScrollBlockingCodec.parseLongMap(json)
 
-    internal fun encodeLongMap(map: Map<String, Long>): String {
-        val obj = JSONObject()
-        map.forEach { (k, v) -> if (v > 0L) obj.put(k, v) }
-        return obj.toString()
-    }
+    internal fun encodeLongMap(map: Map<String, Long>): String =
+        ScrollBlockingCodec.encodeLongMap(map)
 
-    internal fun parsePerAppSchedules(json: String?): Map<String, Set<FeatureScheduleRule>> {
-        if (json.isNullOrBlank()) return emptyMap()
-        return runCatching {
-            val obj = JSONObject(json)
-            buildMap {
-                val keys = obj.keys()
-                while (keys.hasNext()) {
-                    val pkg = keys.next()
-                    val arr = obj.optJSONArray(pkg) ?: continue
-                    val rules = buildSet {
-                        for (i in 0 until arr.length()) {
-                            FeatureScheduleRule.fromString(arr.optString(i))?.let { add(it) }
-                        }
-                    }
-                    if (rules.isNotEmpty()) put(pkg, rules)
-                }
-            }
-        }.getOrDefault(emptyMap())
-    }
+    internal fun parsePerAppSchedules(json: String?): Map<String, Set<FeatureScheduleRule>> =
+        ScrollBlockingCodec.parsePerAppSchedules(json)
 
-    internal fun encodePerAppSchedules(map: Map<String, Set<FeatureScheduleRule>>): String {
-        val obj = JSONObject()
-        map.forEach { (pkg, rules) ->
-            if (rules.isNotEmpty()) {
-                val arr = JSONArray()
-                rules.forEach { arr.put(it.toString()) }
-                obj.put(pkg, arr)
-            }
-        }
-        return obj.toString()
-    }
+    internal fun encodePerAppSchedules(map: Map<String, Set<FeatureScheduleRule>>): String =
+        ScrollBlockingCodec.encodePerAppSchedules(map)
 
     private fun publish() {
         _config.value = snapshot()

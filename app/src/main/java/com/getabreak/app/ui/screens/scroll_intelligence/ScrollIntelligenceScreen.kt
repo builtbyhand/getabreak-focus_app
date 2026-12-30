@@ -259,6 +259,11 @@ fun ScrollIntelligenceScreen(
                 }
             }
 
+            // 5b. Blocking & Limits
+            item {
+                ScrollIntelligenceBlockingSection(state = state, viewModel = viewModel)
+            }
+
             // 6. Diagnostics
             item {
                 SectionHeader(title = "Diagnostics")
