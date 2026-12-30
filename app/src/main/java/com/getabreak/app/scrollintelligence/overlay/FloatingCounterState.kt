@@ -1,5 +1,6 @@
 package com.getabreak.app.scrollintelligence.overlay
 
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascotState
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 
 /**
@@ -20,7 +21,8 @@ data class FloatingCounterState(
     val opacity: Float = 0.92f,
     val isServiceConnected: Boolean = false,
     val isTrackingPaused: Boolean = false,
-    val hasOverlayPermission: Boolean = true
+    val hasOverlayPermission: Boolean = true,
+    val mascotState: PenguinMascotState = PenguinMascotState()
 ) {
     val isSupportedAppActive: Boolean
         get() = activePackage != null && SupportedAppsRegistry.isSupported(activePackage)

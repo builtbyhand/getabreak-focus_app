@@ -1,6 +1,7 @@
 package com.getabreak.app.scrollintelligence.overlay
 
 import com.getabreak.app.data.DailyGoal
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascotController
 import com.getabreak.app.scrollintelligence.model.DetectionState
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import org.json.JSONObject
@@ -17,7 +18,9 @@ object FloatingCounterStateMapper {
         dailyGoal: DailyGoal?,
         config: FloatingCounterConfig,
         isServiceConnected: Boolean,
-        hasOverlayPermission: Boolean
+        hasOverlayPermission: Boolean,
+        reducedMotion: Boolean = false,
+        mascotController: PenguinMascotController = PenguinMascotController.shared
     ): FloatingCounterState {
         val activePkg = detectionState.activePackage
         val supportedApp = activePkg?.let { SupportedAppsRegistry.findByPackage(it) }
@@ -34,7 +37,18 @@ object FloatingCounterStateMapper {
         }
 
         val combinedCount = maxOf(persistedCombinedCount, detectionState.combinedDailyCount)
+        val combinedTarget = dailyGoal?.combinedTarget?.takeIf { it > 0 }
         val perAppTargets = parsePerAppTargets(dailyGoal?.perAppTargetsJson)
+        val mascotState = mascotController.computeState(
+            combinedDailyCount = combinedCount,
+            dailyTarget = combinedTarget,
+            isPermissionDisabled = !hasOverlayPermission || !isServiceConnected,
+            isBlocked = false,
+            isTakingBreak = false,
+            trackingPaused = detectionState.isTrackingPaused,
+            goalCompleted = dailyGoal?.isCompleted == true,
+            reducedMotion = reducedMotion
+        )
 
         return FloatingCounterState(
             activePackage = activePkg,
@@ -43,13 +57,14 @@ object FloatingCounterStateMapper {
             activeAppCount = activeAppCount,
             activeAppTarget = activePkg?.let { perAppTargets[it] },
             combinedDailyCount = combinedCount,
-            combinedDailyTarget = dailyGoal?.combinedTarget?.takeIf { it > 0 },
+            combinedDailyTarget = combinedTarget,
             isExpanded = config.isExpanded,
             showDailyTargetProgress = config.showDailyTargetProgress,
             opacity = config.opacity,
             isServiceConnected = isServiceConnected,
             isTrackingPaused = detectionState.isTrackingPaused,
-            hasOverlayPermission = hasOverlayPermission
+            hasOverlayPermission = hasOverlayPermission,
+            mascotState = mascotState
         )
     }
 

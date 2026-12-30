@@ -39,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
 import com.getabreak.app.ui.theme.GetabreakTheme
 
 /**
@@ -92,8 +93,9 @@ fun FloatingCounterOverlayContent(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.clickable(onClick = onToggleExpand)
                 ) {
-                    PenguinMascotPlaceholder(
-                        isPaused = state.isTrackingPaused || !state.isServiceConnected
+                    PenguinRiveMascot(
+                        state = state.mascotState,
+                        size = 28.dp
                     )
 
                     Column(modifier = Modifier.weight(1f, fill = false)) {
@@ -198,55 +200,6 @@ fun FloatingCounterOverlayContent(
                     }
                 }
             }
-        }
-    }
-}
-
-/**
- * Monochrome placeholder badge for the penguin mascot.
- * Will be replaced by the Rive-animated penguin in Phase 4.
- */
-@Composable
-private fun PenguinMascotPlaceholder(
-    isPaused: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val colors = MaterialTheme.colorScheme
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .background(if (isPaused) colors.surfaceVariant else colors.primaryContainer)
-            .border(1.dp, colors.outlineVariant, CircleShape)
-    ) {
-        // Minimalist geometric penguin head silhouette placeholder
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(3.dp)
-                        .clip(CircleShape)
-                        .background(colors.onPrimaryContainer)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(3.dp)
-                        .clip(CircleShape)
-                        .background(colors.onPrimaryContainer)
-                )
-            }
-            Spacer(modifier = Modifier.height(2.dp))
-            Box(
-                modifier = Modifier
-                    .width(6.dp)
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(1.dp))
-                    .background(colors.onPrimaryContainer.copy(alpha = 0.8f))
-            )
         }
     }
 }

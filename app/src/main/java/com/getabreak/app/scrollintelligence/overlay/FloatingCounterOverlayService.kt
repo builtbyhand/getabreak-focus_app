@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
 import com.getabreak.app.data.repository.ScrollIntelligenceRepository
 import com.getabreak.app.scrollintelligence.detection.DetectionCoordinator
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascotController
 import com.getabreak.app.system_integration.OverlayContent
 import com.getabreak.app.system_integration.OverlayService
 import dagger.hilt.EntryPoint
@@ -135,7 +136,8 @@ class FloatingCounterOverlayService :
                     dailyGoal = goal,
                     config = config,
                     isServiceConnected = diagnostics.isServiceConnected,
-                    hasOverlayPermission = Settings.canDrawOverlays(this@FloatingCounterOverlayService)
+                    hasOverlayPermission = Settings.canDrawOverlays(this@FloatingCounterOverlayService),
+                    reducedMotion = PenguinMascotController.isReducedMotionEnabled(this@FloatingCounterOverlayService)
                 )
             }.collect { mapped ->
                 _uiState.value = mapped
