@@ -19,6 +19,7 @@ class BootCompletedReceiver : BroadcastReceiver() {
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 Timber.i("BootCompletedReceiver: ${intent.action} -> re-arming watchdog")
                 ServiceReliabilityScheduler.schedule(context)
+                ServiceReliabilityScheduler.scheduleNextScheduleBoundary(context)
                 ServiceReliabilityScheduler.runCheckNow(context)
             }
         }

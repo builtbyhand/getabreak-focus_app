@@ -20,6 +20,7 @@ object FloatingCounterStateMapper {
         isServiceConnected: Boolean,
         hasOverlayPermission: Boolean,
         reducedMotion: Boolean = false,
+        isBlocked: Boolean = false,
         mascotController: PenguinMascotController = PenguinMascotController.shared
     ): FloatingCounterState {
         val activePkg = detectionState.activePackage
@@ -43,7 +44,7 @@ object FloatingCounterStateMapper {
             combinedDailyCount = combinedCount,
             dailyTarget = combinedTarget,
             isPermissionDisabled = !hasOverlayPermission || !isServiceConnected,
-            isBlocked = false,
+            isBlocked = isBlocked,
             isTakingBreak = false,
             trackingPaused = detectionState.isTrackingPaused,
             goalCompleted = dailyGoal?.isCompleted == true,

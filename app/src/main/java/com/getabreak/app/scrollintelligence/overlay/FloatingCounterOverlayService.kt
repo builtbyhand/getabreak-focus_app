@@ -129,6 +129,15 @@ class FloatingCounterOverlayService :
                 val goal = array[4] as com.getabreak.app.data.DailyGoal?
                 val config = array[5] as FloatingCounterConfig
 
+                val blockDecision = com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
+                    .let { enforcer ->
+                        val pkg = detectionState.activePackage
+                        if (pkg != null) enforcer.evaluateForPackage(pkg, detectionState)
+                        else enforcer.evaluateOverall(detectionState)
+                    }
+                val isBlocked = blockDecision.isBlocked ||
+                    com.getabreak.app.features.EmergencyBrakeFeature.isBraking()
+
                 FloatingCounterStateMapper.map(
                     detectionState = detectionState,
                     persistedPerAppCounts = perAppCounts,
@@ -137,7 +146,8 @@ class FloatingCounterOverlayService :
                     config = config,
                     isServiceConnected = diagnostics.isServiceConnected,
                     hasOverlayPermission = Settings.canDrawOverlays(this@FloatingCounterOverlayService),
-                    reducedMotion = PenguinMascotController.isReducedMotionEnabled(this@FloatingCounterOverlayService)
+                    reducedMotion = PenguinMascotController.isReducedMotionEnabled(this@FloatingCounterOverlayService),
+                    isBlocked = isBlocked
                 )
             }.collect { mapped ->
                 _uiState.value = mapped

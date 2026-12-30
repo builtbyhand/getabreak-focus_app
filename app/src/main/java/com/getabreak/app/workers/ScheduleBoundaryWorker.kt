@@ -31,6 +31,24 @@ class ScheduleBoundaryWorker @AssistedInject constructor(
             // transitions on its own
             val released = withContext(Dispatchers.Main) { EmergencyBrakeFeature.settle(appContext) }
             if (!released) FeaturesProvider.applyScheduleTransitions()
+            val trustedNow = com.getabreak.app.util.TrustedClock.now()
+            com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings
+                .pruneExpiredTemporaryBlocks(trustedNow)
+            val siBlocking = com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings.blockingSnapshot()
+            if (siBlocking.emergencyOverrideUntilTrustedMs in 1L..trustedNow) {
+                com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings.cancelEmergencyOverride()
+            }
+            com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
+                .reevaluateForeground(
+                    appContext,
+                    com.getabreak.app.system_integration.GetabreakAccessibilityService.instance
+                        ?.let {
+                            dagger.hilt.android.EntryPointAccessors.fromApplication(
+                                appContext,
+                                com.getabreak.app.system_integration.UsageStatsSnapshotEntryPoint::class.java
+                            ).detectionCoordinator().state.value
+                        } ?: com.getabreak.app.scrollintelligence.model.DetectionState()
+                )
             // a schedule opening or closing blocks apps or hands them back, which the launcher
             // widget shows
             withContext(Dispatchers.Main) { ScreenTimeSurfaces.invalidate(appContext) }

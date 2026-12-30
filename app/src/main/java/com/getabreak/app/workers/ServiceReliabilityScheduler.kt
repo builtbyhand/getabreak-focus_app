@@ -63,13 +63,27 @@ object ServiceReliabilityScheduler {
         val brakeEnd = EmergencyBrakeFeature.endsAtWallClock().takeIf { it > 0L }?.let {
             LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault())
         }
+        val siBlocking = com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings.blockingSnapshot()
+        val siRules = siBlocking.combinedSchedules + siBlocking.perAppSchedules.values.flatten()
+        val trustedNow = com.getabreak.app.util.TrustedClock.now()
+        val siTrustedExpiries = buildList {
+            if (siBlocking.emergencyOverrideUntilTrustedMs > trustedNow) {
+                add(siBlocking.emergencyOverrideUntilTrustedMs)
+            }
+            siBlocking.temporaryBlocksUntilTrustedMs.values.forEach { until ->
+                if (until > trustedNow) add(until)
+            }
+        }.map { untilTrusted ->
+            val wallExpiry = System.currentTimeMillis() + (untilTrusted - trustedNow)
+            LocalDateTime.ofInstant(Instant.ofEpochMilli(wallExpiry), ZoneId.systemDefault())
+        }
         val groups = RuleGroups.enabled()
         val rules = FeaturesProvider.featureList.filterIsInstance<SupportsScheduleFeature>()
-            .flatMap { it.scheduleRules } + groups.flatMap { it.scheduleRules }
+            .flatMap { it.scheduleRules } + groups.flatMap { it.scheduleRules } + siRules
         val budgetWindows = groups.filter { it.hasBudget }.mapNotNull {
             BudgetWindow.nextChangeAfter(it.scheduleRules, it.budgetPeriod, now)
         }
-        val next = (listOfNotNull(rules.nextTransitionAfter(now), brakeEnd) + budgetWindows)
+        val next = (listOfNotNull(rules.nextTransitionAfter(now), brakeEnd) + budgetWindows + siTrustedExpiries)
             .minOrNull()
         if (next == null || !AccessibilityServiceController.isEnabledInSettings(context)) {
             workManager.cancelUniqueWork(ScheduleBoundaryWorker.WORK_NAME)

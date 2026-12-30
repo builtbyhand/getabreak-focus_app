@@ -453,6 +453,13 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                             timestampMs = System.currentTimeMillis()
                         )
                     )
+                    com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
+                        .onScrollEvent(
+                            this,
+                            pkg,
+                            viewIdResourceName,
+                            detectionCoordinator.state.value
+                        )
                 }
             }
             // per-feature pause gating happens inside handleScrollEvent
@@ -581,6 +588,8 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         // a pause only suspends the interventions below. They count apps, never websites.
         UsageStatsTracker.onForegroundApp(packageName)
         detectionCoordinator.onForegroundApp(packageName)
+        com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
+            .onAppOpened(this, packageName, detectionCoordinator.state.value)
         com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
             this, packageName
         )
