@@ -184,7 +184,7 @@
                             <CubicDetachedVertex x="-6.2222" y="38" inRotation="-1.03038" inDistance="23.3238"/>
                         </PointsPath>
                         <Stroke thickness="4" cap="round" name="Stroke">
-                            <SolidColor colorValue="FF355466" name="Color"/>
+                            <SolidColor colorValue="FF2E2E34" name="Color"/>
                         </Stroke>
                     </Shape>
                     <Shape x="107.778" y="395" name="path">
@@ -193,7 +193,7 @@
                             <CubicDetachedVertex x="6.22223" y="38" inRotation="-2.11122" inDistance="23.3238"/>
                         </PointsPath>
                         <Stroke thickness="4" cap="round" name="Stroke">
-                            <SolidColor colorValue="FF355466" name="Color"/>
+                            <SolidColor colorValue="FF2E2E34" name="Color"/>
                         </Stroke>
                     </Shape>
                 </Node>
@@ -203,21 +203,21 @@
                     <!-- Eyebrows (hidden in calm, angled for moods) -->
                     <Shape x="218" y="198" opacity="0" name="Eyebrow_Left" id="0:511">
                         <Rectangle width="34" height="6" cornerRadiusTL="3" name="Path"/>
-                        <Fill name="Fill"><SolidColor colorValue="FF153142" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FF111115" name="Color"/></Fill>
                     </Shape>
                     <Shape x="294" y="198" opacity="0" name="Eyebrow_Right" id="0:512">
                         <Rectangle width="34" height="6" cornerRadiusTL="3" name="Path"/>
-                        <Fill name="Fill"><SolidColor colorValue="FF153142" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FF111115" name="Color"/></Fill>
                     </Shape>
 
-                    <!-- Eyelids (cream-white matching belly/face for blink & sleepy) -->
+                    <!-- Eyelids (crisp white matching belly/face for blink & sleepy) -->
                     <Shape x="218" y="204" scaleY="0.02" name="Eyelid_Left" id="0:513">
                         <Rectangle width="36" height="40" originY="0" cornerRadiusTL="10" name="Path"/>
-                        <Fill name="Fill"><SolidColor colorValue="FFF7F4EA" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                     </Shape>
                     <Shape x="294" y="204" scaleY="0.02" name="Eyelid_Right" id="0:514">
                         <Rectangle width="36" height="40" originY="0" cornerRadiusTL="10" name="Path"/>
-                        <Fill name="Fill"><SolidColor colorValue="FFF7F4EA" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                     </Shape>
 
                     <Shape x="321" y="259" opacity="0.43" name="Blush_Right" id="0:515">
@@ -353,11 +353,11 @@
                 <Node name="Belly" id="0:550">
                     <Shape x="319" y="382" name="ellipse">
                         <Ellipse originX="0.5" originY="0.5" width="36" height="60" name="Path"/>
-                        <Fill name="Fill"><SolidColor colorValue="FFF7F4EA" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                     </Shape>
                     <Shape x="193" y="382" name="ellipse">
                         <Ellipse originX="0.5" originY="0.5" width="36" height="60" name="Path"/>
-                        <Fill name="Fill"><SolidColor colorValue="FFF7F4EA" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                     </Shape>
                     <Shape x="256" y="338" name="path">
                         <PointsPath isClosed="true" name="Path">
@@ -368,7 +368,7 @@
                             <CubicMirroredVertex x="0" y="187" rotation="3.14159" distance="58"/>
                             <CubicDetachedVertex x="-97" y="68" inRotation="1.5708" inDistance="76"/>
                         </PointsPath>
-                        <Fill name="Fill"><SolidColor colorValue="FFF7F4EA" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
                     </Shape>
                 </Node>
 
@@ -382,7 +382,7 @@
                             <CubicDetachedVertex x="-37.1414" y="30.3576" inRotation="1.73071" inDistance="31.4006"/>
                             <StraightVertex x="-29.1414" y="-89.6424"/>
                         </PointsPath>
-                        <Fill name="Fill"><SolidColor colorValue="FF203B4B" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FF141418" name="Color"/></Fill>
                     </Shape>
                     <Shape x="114.859" y="377.642" name="Left_Wing" id="0:562">
                         <PointsPath isClosed="true" name="Path">
@@ -392,7 +392,7 @@
                             <CubicDetachedVertex x="37.1414" y="30.3576" inRotation="1.41088" inDistance="31.4006"/>
                             <StraightVertex x="29.1414" y="-89.6424"/>
                         </PointsPath>
-                        <Fill name="Fill"><SolidColor colorValue="FF203B4B" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FF141418" name="Color"/></Fill>
                     </Shape>
                     <Shape x="256" y="324.5" name="Body_Silhouette" id="0:563">
                         <PointsPath isClosed="true" name="Path">
@@ -403,7 +403,7 @@
                             <CubicMirroredVertex x="0" y="233.5" rotation="3.14159" distance="81"/>
                             <CubicDetachedVertex x="-139" y="90.5" inRotation="1.5708" inDistance="91"/>
                         </PointsPath>
-                        <Fill name="Fill"><SolidColor colorValue="FF203B4B" name="Color"/></Fill>
+                        <Fill name="Fill"><SolidColor colorValue="FF141418" name="Color"/></Fill>
                     </Shape>
                 </Node>
             </Node>
@@ -413,7 +413,7 @@
         <Node name="Shadow" id="0:570">
             <Shape x="256" y="555" opacity="0.12" name="ellipse">
                 <Ellipse originX="0.5" originY="0.5" width="278" height="44" name="Path"/>
-                <Fill name="Fill"><SolidColor colorValue="FF162B3A" name="Color"/></Fill>
+                <Fill name="Fill"><SolidColor colorValue="FF000000" name="Color"/></Fill>
             </Shape>
         </Node>
 
