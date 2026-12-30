@@ -46,10 +46,16 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
     private lateinit var savedStateRegistryController: SavedStateRegistryController
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateRegistryController.savedStateRegistry
-    private lateinit var contentView: View
+    protected lateinit var contentView: View
+        private set
+    protected lateinit var windowLayoutParams: WindowManager.LayoutParams
+        private set
 
     /** Guards against a second dismiss (e.g. double tap) removing an already-removed view. */
     private var dismissed = false
+
+    /** Whether the overlay fills the entire screen (true for intervention screens) or wraps content. */
+    protected open val isFullscreenOverlay: Boolean = true
 
     /**
      * The package name of the app that was in the foreground when the overlay was requested, or
@@ -78,7 +84,7 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
             setViewTreeLifecycleOwner(this@OverlayService)
             setContent {
                 Box(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = if (isFullscreenOverlay) Modifier.fillMaxSize() else Modifier
                 ) {
                     overlayContent.content()
                 }
@@ -86,9 +92,22 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
             animate().alpha(1f).duration = 250
         }
 
-        // add ComposeView to window; the layout flags make the overlay truly edge-to-edge, so it
-        // also covers the status/navigation bar areas instead of stopping above them
         val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        windowLayoutParams = createLayoutParams()
+        // addView throws (BadTokenException) if the overlay permission was revoked after the
+        // feature was activated — degrade to not showing the overlay instead of crashing
+        kotlin.runCatching { windowManager.addView(contentView, windowLayoutParams) }.onFailure {
+            Timber.e(it, "Could not attach overlay window")
+            dismissed = true
+            stopSelf()
+        }
+    }
+
+    /**
+     * Builds the [WindowManager.LayoutParams] for this overlay. Subclasses such as a draggable
+     * floating counter can override this to use `WRAP_CONTENT` and `FLAG_NOT_TOUCH_MODAL`.
+     */
+    protected open fun createLayoutParams(): WindowManager.LayoutParams {
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -103,13 +122,21 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         params.gravity = Gravity.RIGHT or Gravity.TOP
-        // addView throws (BadTokenException) if the overlay permission was revoked after the
-        // feature was activated — degrade to not showing the overlay instead of crashing
-        kotlin.runCatching { windowManager.addView(contentView, params) }.onFailure {
-            Timber.e(it, "Could not attach overlay window")
-            dismissed = true
-            stopSelf()
-        }
+        return params
+    }
+
+    /** Returns the current measured width and height of [contentView], or `(0, 0)` if not ready. */
+    protected fun overlayViewDimensions(): Pair<Int, Int> =
+        if (::contentView.isInitialized) contentView.width to contentView.height else 0 to 0
+
+    /** Updates the overlay window position safely without recreating the window. */
+    protected fun updateWindowPosition(x: Int, y: Int) {
+        if (dismissed || !::contentView.isInitialized || !::windowLayoutParams.isInitialized) return
+        windowLayoutParams.x = x
+        windowLayoutParams.y = y
+        val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        kotlin.runCatching { windowManager.updateViewLayout(contentView, windowLayoutParams) }
+            .onFailure { Timber.w(it, "Failed to update overlay window position") }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

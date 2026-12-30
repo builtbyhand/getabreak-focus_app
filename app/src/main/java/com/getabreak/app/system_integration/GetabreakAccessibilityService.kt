@@ -255,6 +255,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         dispatchedSubject = null
         updateWebsiteEvents(false)
         detectionCoordinator.onScreenOff()
+        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.hide(this)
     }
 
     /**
@@ -391,6 +392,9 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         Timber.i("GetabreakAccessibilityService: onServiceConnected")
         super.onServiceConnected()
         detectionCoordinator.setServiceConnected(true)
+        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
+            this, currentForegroundPackage.ifEmpty { null }
+        )
 
         updateKeyEventFiltering()
         updateForegroundNotification()
@@ -577,6 +581,9 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         // a pause only suspends the interventions below. They count apps, never websites.
         UsageStatsTracker.onForegroundApp(packageName)
         detectionCoordinator.onForegroundApp(packageName)
+        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
+            this, packageName
+        )
         // the app that was left has its time booked now, and going home is when the widget is seen
         ScreenTimeSurfaces.requestRefresh(this)
         strandedPages.onAppSwitch(packageName, SystemClock.elapsedRealtime())
@@ -743,6 +750,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
 
         UsageStatsTracker.shutdown()
         detectionCoordinator.setServiceConnected(false)
+        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.hide(this)
         ForceStopRecovery.recordRunning(this, false)
 
         mainHandler.removeCallbacks(settleForegroundApp)

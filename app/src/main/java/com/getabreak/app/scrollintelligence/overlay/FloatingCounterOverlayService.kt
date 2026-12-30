@@ -1,0 +1,197 @@
+package com.getabreak.app.scrollintelligence.overlay
+
+import android.content.Intent
+import android.graphics.PixelFormat
+import android.os.Build
+import android.provider.Settings
+import android.view.Gravity
+import android.view.WindowManager
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.lifecycleScope
+import com.getabreak.app.data.repository.ScrollIntelligenceRepository
+import com.getabreak.app.scrollintelligence.detection.DetectionCoordinator
+import com.getabreak.app.system_integration.OverlayContent
+import com.getabreak.app.system_integration.OverlayService
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import kotlin.math.roundToInt
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface FloatingCounterEntryPoint {
+    fun scrollIntelligenceRepository(): ScrollIntelligenceRepository
+    fun detectionCoordinator(): DetectionCoordinator
+}
+
+/**
+ * Floating counter overlay reusing [OverlayService] infrastructure.
+ *
+ * Uses `WRAP_CONTENT` and `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL` so it never intercepts
+ * scrolling or touches in the underlying application.
+ */
+class FloatingCounterOverlayService :
+    OverlayService(OverlayContent { FloatingCounterOverlayHost() }) {
+
+    companion object {
+        @Volatile
+        var instance: FloatingCounterOverlayService? = null
+            private set
+    }
+
+    override val isFullscreenOverlay: Boolean = false
+
+    private val entryPoint by lazy {
+        EntryPointAccessors.fromApplication(
+            applicationContext,
+            FloatingCounterEntryPoint::class.java
+        )
+    }
+
+    private val _uiState = MutableStateFlow(FloatingCounterState())
+    val uiState: StateFlow<FloatingCounterState> = _uiState.asStateFlow()
+
+    private var currentX: Int = FloatingCounterSettings.snapshot().positionX
+    private var currentY: Int = FloatingCounterSettings.snapshot().positionY
+
+    override fun createLayoutParams(): WindowManager.LayoutParams {
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            params.layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        params.gravity = Gravity.TOP or Gravity.START
+        params.x = currentX
+        params.y = currentY
+        return params
+    }
+
+    override fun onCreate() {
+        if (instance != null && instance !== this) {
+            // Prevent duplicate overlay windows if startService is called concurrently
+            stopSelf()
+            return
+        }
+        instance = this
+        super.onCreate()
+        observeLiveCounters()
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Re-sync position if updated from settings
+        val config = FloatingCounterSettings.snapshot()
+        if (currentX != config.positionX || currentY != config.positionY) {
+            currentX = config.positionX
+            currentY = config.positionY
+            updateWindowPosition(currentX, currentY)
+        }
+        return super.onStartCommand(intent, flags, startId)
+    }
+
+    private fun observeLiveCounters() {
+        val repository = entryPoint.scrollIntelligenceRepository()
+        val coordinator = entryPoint.detectionCoordinator()
+        val today = LocalDate.now()
+
+        lifecycleScope.launch {
+            combine(
+                coordinator.state,
+                coordinator.diagnostics,
+                repository.observePerPackageCountsForDate(today),
+                repository.observeCombinedCountForDate(today),
+                repository.observeGoalForDate(today),
+                FloatingCounterSettings.config
+            ) { array ->
+                val detectionState = array[0] as com.getabreak.app.scrollintelligence.model.DetectionState
+                val diagnostics = array[1] as com.getabreak.app.scrollintelligence.model.DetectionDiagnostics
+                @Suppress("UNCHECKED_CAST")
+                val perAppCounts = array[2] as Map<String, Int>
+                val combinedCount = array[3] as Int
+                val goal = array[4] as com.getabreak.app.data.DailyGoal?
+                val config = array[5] as FloatingCounterConfig
+
+                FloatingCounterStateMapper.map(
+                    detectionState = detectionState,
+                    persistedPerAppCounts = perAppCounts,
+                    persistedCombinedCount = combinedCount,
+                    dailyGoal = goal,
+                    config = config,
+                    isServiceConnected = diagnostics.isServiceConnected,
+                    hasOverlayPermission = Settings.canDrawOverlays(this@FloatingCounterOverlayService)
+                )
+            }.collect { mapped ->
+                _uiState.value = mapped
+            }
+        }
+    }
+
+    fun onDragDelta(dx: Float, dy: Float) {
+        val metrics = resources.displayMetrics
+        val (measuredW, measuredH) = overlayViewDimensions()
+        val viewWidth = if (measuredW > 0) measuredW else 240
+        val viewHeight = if (measuredH > 0) measuredH else 120
+        val (clampedX, clampedY) = FloatingCounterStateMapper.clampPosition(
+            x = (currentX + dx).roundToInt(),
+            y = (currentY + dy).roundToInt(),
+            screenWidthPx = metrics.widthPixels,
+            screenHeightPx = metrics.heightPixels,
+            overlayWidthPx = viewWidth,
+            overlayHeightPx = viewHeight
+        )
+        currentX = clampedX
+        currentY = clampedY
+        updateWindowPosition(currentX, currentY)
+    }
+
+    fun onDragEnd() {
+        val metrics = resources.displayMetrics
+        FloatingCounterSettings.updatePosition(
+            x = currentX,
+            y = currentY,
+            maxWidthPx = metrics.widthPixels,
+            maxHeightPx = metrics.heightPixels
+        )
+    }
+
+    override fun onDestroy() {
+        if (instance === this) {
+            instance = null
+        }
+        super.onDestroy()
+    }
+}
+
+@Composable
+private fun FloatingCounterOverlayHost() {
+    val service = LocalContext.current as? FloatingCounterOverlayService ?: return
+    val state by service.uiState.collectAsState()
+
+    FloatingCounterOverlayContent(
+        state = state,
+        onToggleExpand = { FloatingCounterSettings.toggleExpanded() },
+        onHide = {
+            FloatingCounterSettings.updateVisible(false)
+            service.dismissOverlay()
+        },
+        onDragDelta = { dx, dy -> service.onDragDelta(dx, dy) },
+        onDragEnd = { service.onDragEnd() }
+    )
+}

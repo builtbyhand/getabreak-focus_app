@@ -153,6 +153,9 @@
         <service android:name=".ui.screens.feature.break_doom_scrolling.BreakDoomScrollingOverlayService" />
         <service android:name=".ui.screens.feature.disable_apps.AppDisabledOverlayService" />
         <service android:name=".ui.screens.feature.commitment_password.CommitmentPasswordTamperWarningOverlayService" />
+        <service
+            android:name=".scrollintelligence.overlay.FloatingCounterOverlayService"
+            android:exported="false" />
 
         <receiver
             android:name="com.getabreak.app.system_integration.GetabreakDeviceAdminReceiver"

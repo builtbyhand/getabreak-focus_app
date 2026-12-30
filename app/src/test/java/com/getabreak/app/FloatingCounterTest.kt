@@ -1,0 +1,179 @@
+package com.getabreak.app
+
+import com.getabreak.app.data.DailyGoal
+import com.getabreak.app.scrollintelligence.model.DetectionState
+import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+import com.getabreak.app.scrollintelligence.overlay.FloatingCounterConfig
+import com.getabreak.app.scrollintelligence.overlay.FloatingCounterStateMapper
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+class FloatingCounterTest {
+
+    @Test
+    fun `switching between supported apps displays independent package counts and preserves combined total`() {
+        val persistedCounts = mapOf(
+            SupportedAppsRegistry.INSTAGRAM to 82,
+            SupportedAppsRegistry.INSTAGRAM_LITE to 24,
+            SupportedAppsRegistry.YOUTUBE to 45
+        )
+        val combinedTotal = 151
+        val goal = DailyGoal(
+            date = LocalDate.now(),
+            combinedTarget = 200,
+            perAppTargetsJson = """{"com.instagram.android":100,"com.google.android.youtube":60}""",
+            isCompleted = false,
+            totalDetectedAtCompletion = 0
+        )
+        val config = FloatingCounterConfig(isEnabled = true, isExpanded = true)
+
+        // Instagram active -> 82 / 100, combined = 151 / 200
+        val igState = FloatingCounterStateMapper.map(
+            detectionState = DetectionState(
+                activePackage = SupportedAppsRegistry.INSTAGRAM,
+                perAppCounts = persistedCounts,
+                combinedDailyCount = combinedTotal
+            ),
+            persistedPerAppCounts = persistedCounts,
+            persistedCombinedCount = combinedTotal,
+            dailyGoal = goal,
+            config = config,
+            isServiceConnected = true,
+            hasOverlayPermission = true
+        )
+        assertEquals("Instagram", igState.activeAppName)
+        assertEquals(82, igState.activeAppCount)
+        assertEquals(100, igState.activeAppTarget)
+        assertEquals(151, igState.combinedDailyCount)
+        assertEquals(200, igState.combinedDailyTarget)
+        assertTrue(igState.isExpanded)
+
+        // Switch to Instagram Lite -> 24 (never shares Instagram's 82 or target 100)
+        val igLiteState = FloatingCounterStateMapper.map(
+            detectionState = DetectionState(
+                activePackage = SupportedAppsRegistry.INSTAGRAM_LITE,
+                perAppCounts = persistedCounts,
+                combinedDailyCount = combinedTotal
+            ),
+            persistedPerAppCounts = persistedCounts,
+            persistedCombinedCount = combinedTotal,
+            dailyGoal = goal,
+            config = config,
+            isServiceConnected = true,
+            hasOverlayPermission = true
+        )
+        assertEquals("Instagram Lite", igLiteState.activeAppName)
+        assertEquals(24, igLiteState.activeAppCount)
+        assertEquals(null, igLiteState.activeAppTarget)
+        assertEquals(151, igLiteState.combinedDailyCount)
+
+        // Switch to YouTube -> 45 / 60, combined still 151
+        val ytState = FloatingCounterStateMapper.map(
+            detectionState = DetectionState(
+                activePackage = SupportedAppsRegistry.YOUTUBE,
+                perAppCounts = persistedCounts,
+                combinedDailyCount = combinedTotal
+            ),
+            persistedPerAppCounts = persistedCounts,
+            persistedCombinedCount = combinedTotal,
+            dailyGoal = goal,
+            config = config,
+            isServiceConnected = true,
+            hasOverlayPermission = true
+        )
+        assertEquals("YouTube", ytState.activeAppName)
+        assertEquals(45, ytState.activeAppCount)
+        assertEquals(60, ytState.activeAppTarget)
+        assertEquals(151, ytState.combinedDailyCount)
+    }
+
+    @Test
+    fun `overlay visibility respects permission, service connection, and unsupported app rules`() {
+        val enabledConfig = FloatingCounterConfig(
+            isEnabled = true,
+            isVisible = true,
+            hideOnUnsupportedApps = true
+        )
+
+        // Permission denied -> must not show
+        assertFalse(
+            FloatingCounterStateMapper.shouldShowOverlay(
+                config = enabledConfig,
+                activePackage = SupportedAppsRegistry.INSTAGRAM,
+                isServiceConnected = true,
+                hasOverlayPermission = false
+            )
+        )
+
+        // Service disconnected -> must not show
+        assertFalse(
+            FloatingCounterStateMapper.shouldShowOverlay(
+                config = enabledConfig,
+                activePackage = SupportedAppsRegistry.INSTAGRAM,
+                isServiceConnected = false,
+                hasOverlayPermission = true
+            )
+        )
+
+        // Unsupported app when hideOnUnsupportedApps = true -> hidden
+        assertFalse(
+            FloatingCounterStateMapper.shouldShowOverlay(
+                config = enabledConfig,
+                activePackage = "com.android.settings",
+                isServiceConnected = true,
+                hasOverlayPermission = true
+            )
+        )
+
+        // Supported app with permission + service connected -> shown
+        assertTrue(
+            FloatingCounterStateMapper.shouldShowOverlay(
+                config = enabledConfig,
+                activePackage = SupportedAppsRegistry.YOUTUBE,
+                isServiceConnected = true,
+                hasOverlayPermission = true
+            )
+        )
+
+        // Unsupported app when hideOnUnsupportedApps = false -> shown
+        assertTrue(
+            FloatingCounterStateMapper.shouldShowOverlay(
+                config = enabledConfig.copy(hideOnUnsupportedApps = false),
+                activePackage = "com.android.settings",
+                isServiceConnected = true,
+                hasOverlayPermission = true
+            )
+        )
+    }
+
+    @Test
+    fun `dragging position clamps cleanly within screen bounds`() {
+        val (x1, y1) = FloatingCounterStateMapper.clampPosition(
+            x = -50,
+            y = 3000,
+            screenWidthPx = 1080,
+            screenHeightPx = 2400,
+            overlayWidthPx = 240,
+            overlayHeightPx = 120
+        )
+        assertEquals(0, x1)
+        assertEquals(2280, y1)
+
+        val (x2, y2) = FloatingCounterStateMapper.clampPosition(
+            x = 900,
+            y = 500,
+            screenWidthPx = 1080,
+            screenHeightPx = 2400,
+            overlayWidthPx = 240,
+            overlayHeightPx = 120
+        )
+        assertEquals(840, x2)
+        assertEquals(500, y2)
+    }
+}
