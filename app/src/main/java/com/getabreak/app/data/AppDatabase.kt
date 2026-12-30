@@ -12,9 +12,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DailyGrayscaleStats::class,
         DailyDeviceStats::class,
         SelfMeasuredAppUsage::class,
-        DailyWebsiteUsage::class
+        DailyWebsiteUsage::class,
+        ReelEvent::class,
+        ScrollingSession::class,
+        DailyGoal::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 @TypeConverters(LocalDbTypeConverters::class)
@@ -24,6 +27,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun dailyDeviceStatsDao(): DailyDeviceStatsDao
     abstract fun selfMeasuredAppUsageDao(): SelfMeasuredAppUsageDao
     abstract fun dailyWebsiteUsageDao(): DailyWebsiteUsageDao
+    abstract fun reelEventDao(): ReelEventDao
+    abstract fun scrollingSessionDao(): ScrollingSessionDao
+    abstract fun dailyGoalDao(): DailyGoalDao
 
     companion object {
         /** v2 adds the [DailyDeviceStats] table (persisted unlock counts and hour histograms). */
@@ -84,6 +90,76 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_daily_website_usage_date` " +
                         "ON `daily_website_usage` (`date`)"
+                )
+            }
+        }
+
+        /** v6 adds Scroll Intelligence tables: [ReelEvent], [ScrollingSession], and [DailyGoal]. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reel_events` (" +
+                        "`event_id` TEXT NOT NULL, " +
+                        "`packageName` TEXT NOT NULL, " +
+                        "`timestampMs` INTEGER NOT NULL, " +
+                        "`localDate` TEXT NOT NULL, " +
+                        "`sessionId` TEXT NOT NULL, " +
+                        "`confidence` TEXT NOT NULL, " +
+                        "`sourceType` TEXT NOT NULL, " +
+                        "PRIMARY KEY(`event_id`))"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reel_events_packageName_localDate` " +
+                        "ON `reel_events` (`packageName`, `localDate`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reel_events_localDate` " +
+                        "ON `reel_events` (`localDate`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reel_events_timestampMs` " +
+                        "ON `reel_events` (`timestampMs`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reel_events_sessionId` " +
+                        "ON `reel_events` (`sessionId`)"
+                )
+
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `scrolling_sessions` (" +
+                        "`session_id` TEXT NOT NULL, " +
+                        "`packageName` TEXT NOT NULL, " +
+                        "`localDate` TEXT NOT NULL, " +
+                        "`startTimestampMs` INTEGER NOT NULL, " +
+                        "`endTimestampMs` INTEGER NOT NULL, " +
+                        "`videosDetected` INTEGER NOT NULL, " +
+                        "`confirmedVideos` INTEGER NOT NULL, " +
+                        "`estimatedVideos` INTEGER NOT NULL, " +
+                        "`durationMs` INTEGER NOT NULL, " +
+                        "`isFeedConfirmed` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`session_id`))"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_scrolling_sessions_packageName_localDate` " +
+                        "ON `scrolling_sessions` (`packageName`, `localDate`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_scrolling_sessions_localDate` " +
+                        "ON `scrolling_sessions` (`localDate`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_scrolling_sessions_startTimestampMs` " +
+                        "ON `scrolling_sessions` (`startTimestampMs`)"
+                )
+
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `daily_goals` (" +
+                        "`date` TEXT NOT NULL, " +
+                        "`combinedTarget` INTEGER NOT NULL, " +
+                        "`perAppTargetsJson` TEXT NOT NULL, " +
+                        "`isCompleted` INTEGER NOT NULL, " +
+                        "`totalDetectedAtCompletion` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`date`))"
                 )
             }
         }

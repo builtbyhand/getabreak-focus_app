@@ -1,0 +1,395 @@
+package com.getabreak.app.scrollintelligence.detection
+
+import com.getabreak.app.data.ReelEvent
+import com.getabreak.app.data.ScrollingSession
+import com.getabreak.app.data.repository.ScrollIntelligenceSink
+import com.getabreak.app.scrollintelligence.model.DetectionConfidence
+import com.getabreak.app.scrollintelligence.model.DetectionDiagnostics
+import com.getabreak.app.scrollintelligence.model.DetectionState
+import com.getabreak.app.scrollintelligence.model.FeedVisibility
+import com.getabreak.app.scrollintelligence.model.PackageDiagnostics
+import com.getabreak.app.scrollintelligence.model.ScrollSignal
+import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+import com.getabreak.app.util.ScrollSessionMonitor
+import com.getabreak.app.util.ShortVideoRuns
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import java.time.LocalDate
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Central coordinator for Scroll Intelligence detection, per-package counting,
+ * combined daily counting, session attribution, and diagnostics.
+ *
+ * Operates completely independently of app blocking, rules, and feature pause states.
+ */
+@Singleton
+class DetectionCoordinator(
+    private val sink: ScrollIntelligenceSink?,
+    private val nowMs: () -> Long,
+    private val wallClockMs: () -> Long,
+    private val todayProvider: () -> LocalDate,
+    private val scope: CoroutineScope,
+    strategies: List<FeedDetectionStrategy> = defaultStrategies()
+) {
+    @Inject
+    constructor(sink: ScrollIntelligenceSink) : this(
+        sink = sink,
+        nowMs = { android.os.SystemClock.elapsedRealtime() },
+        wallClockMs = { System.currentTimeMillis() },
+        todayProvider = { LocalDate.now() },
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        strategies = defaultStrategies()
+    )
+
+    private val strategyMap: Map<String, FeedDetectionStrategy> =
+        strategies.associateBy { it.packageName }
+
+    private val shortVideoRuns = ShortVideoRuns(nowMs = nowMs)
+    private val scrollSessionMonitor = ScrollSessionMonitor(screenHeightPx = 1080, nowMs = nowMs)
+
+    private var currentDate: LocalDate = todayProvider()
+    private val perAppCounts = LinkedHashMap<String, Int>()
+    private val feedVisibilityByPackage = HashMap<String, FeedVisibility>()
+    private val diagnosticsByPackage = LinkedHashMap<String, PackageDiagnostics>()
+
+    private var activePackage: String? = null
+    private var activeSession: ActiveSession? = null
+    private var isServiceConnected: Boolean = false
+    private var isTrackingPaused: Boolean = false
+
+    private val _state = MutableStateFlow(DetectionState(localDate = currentDate))
+    val state: StateFlow<DetectionState> = _state.asStateFlow()
+
+    private val _diagnostics = MutableStateFlow(DetectionDiagnostics())
+    val diagnostics: StateFlow<DetectionDiagnostics> = _diagnostics.asStateFlow()
+
+    private data class ActiveSession(
+        val sessionId: String,
+        val packageName: String,
+        val localDate: LocalDate,
+        val startWallMs: Long,
+        val startElapsedMs: Long,
+        var lastActivityWallMs: Long,
+        var lastActivityElapsedMs: Long,
+        var videosDetected: Int = 0,
+        var confirmedVideos: Int = 0,
+        var estimatedVideos: Int = 0,
+        var isFeedConfirmed: Boolean = false
+    )
+
+    init {
+        SupportedAppsRegistry.allPackageNames().forEach { pkg ->
+            diagnosticsByPackage[pkg] = PackageDiagnostics(packageName = pkg)
+        }
+        publishState()
+        publishDiagnostics()
+    }
+
+    /**
+     * Restores today's persisted per-package counts from Room so counts survive
+     * process restarts and device reboots.
+     */
+    fun restoreTodayCounts() {
+        val currentSink = sink ?: return
+        scope.launch {
+            runCatching {
+                val today = todayProvider()
+                val persisted = currentSink.loadCountsForDate(today)
+                synchronized(this@DetectionCoordinator) {
+                    rollOverDateIfNeededLocked(today)
+                    for ((pkg, count) in persisted) {
+                        val existing = perAppCounts[pkg] ?: 0
+                        perAppCounts[pkg] = maxOf(existing, count)
+                    }
+                    publishState()
+                }
+            }.onFailure { Timber.w(it, "Failed to restore Scroll Intelligence counts") }
+        }
+    }
+
+    @Synchronized
+    fun setServiceConnected(connected: Boolean) {
+        isServiceConnected = connected
+        if (!connected) {
+            closeActiveSessionLocked(wallClockMs())
+            activePackage = null
+        }
+        publishState()
+        publishDiagnostics()
+    }
+
+    @Synchronized
+    fun setTrackingPaused(paused: Boolean) {
+        isTrackingPaused = paused
+        if (paused) {
+            closeActiveSessionLocked(wallClockMs())
+        }
+        publishState()
+        publishDiagnostics()
+    }
+
+    @Synchronized
+    fun onForegroundApp(packageName: String, className: String = "") {
+        rollOverDateIfNeededLocked(todayProvider())
+        if (packageName.isEmpty()) return
+
+        if (activePackage != null && activePackage != packageName) {
+            closeActiveSessionLocked(wallClockMs())
+        }
+        activePackage = packageName
+
+        val strategy = strategyMap[packageName]
+        if (strategy != null && className.isNotEmpty()) {
+            val prev = feedVisibilityByPackage[packageName] ?: FeedVisibility.UNKNOWN
+            val updated = strategy.evaluateWindowChange(className, prev)
+            feedVisibilityByPackage[packageName] = updated
+            updatePackageDiagnosticsLocked(packageName) { it.copy(lastFeedVisibility = updated) }
+            if (updated == FeedVisibility.NOT_IN_SHORT_FEED) {
+                closeActiveSessionLocked(wallClockMs())
+            }
+        }
+        publishState()
+        publishDiagnostics()
+    }
+
+    @Synchronized
+    fun onScreenOff() {
+        closeActiveSessionLocked(wallClockMs())
+        activePackage = null
+        feedVisibilityByPackage.clear()
+        publishState()
+    }
+
+    /**
+     * Processes a scroll signal for a package. Returns the [StrategyResult] if the package
+     * is supported and tracking is active, or null otherwise.
+     */
+    @Synchronized
+    fun onScrollEvent(signal: ScrollSignal, estimatedDistancePx: Int = 0): StrategyResult? {
+        rollOverDateIfNeededLocked(todayProvider())
+        if (isTrackingPaused) return null
+
+        val pkg = signal.packageName
+        val strategy = strategyMap[pkg] ?: return null
+
+        // Keep ScrollSessionMonitor in sync for scroll-intensity telemetry
+        scrollSessionMonitor.onScrollEvent(pkg, estimatedDistancePx, signal.isForward)
+
+        // Close stale session if inactivity gap exceeded
+        val elapsedNow = nowMs()
+        activeSession?.let { session ->
+            if (session.packageName != pkg ||
+                elapsedNow - session.lastActivityElapsedMs > ScrollSessionMonitor.SESSION_GAP_MS
+            ) {
+                closeActiveSessionLocked(wallClockMs())
+            }
+        }
+        activePackage = pkg
+
+        updatePackageDiagnosticsLocked(pkg) { it.copy(eventsReceived = it.eventsReceived + 1) }
+
+        val prevVisibility = feedVisibilityByPackage[pkg] ?: FeedVisibility.UNKNOWN
+        val result = strategy.evaluateScroll(signal, shortVideoRuns, prevVisibility)
+        feedVisibilityByPackage[pkg] = result.feedVisibility
+
+        when (result) {
+            is StrategyResult.VideoDetected -> {
+                if (result.confidence == DetectionConfidence.UNCERTAIN) {
+                    updatePackageDiagnosticsLocked(pkg) {
+                        it.copy(
+                            uncertainSuppressed = it.uncertainSuppressed + 1,
+                            lastFeedVisibility = result.feedVisibility
+                        )
+                    }
+                } else {
+                    handleDetectedVideoLocked(pkg, result)
+                }
+            }
+
+            is StrategyResult.DuplicateOrMomentumSuppressed -> {
+                activeSession?.takeIf { it.packageName == pkg }?.let { session ->
+                    session.lastActivityWallMs = wallClockMs()
+                    session.lastActivityElapsedMs = elapsedNow
+                }
+                updatePackageDiagnosticsLocked(pkg) {
+                    it.copy(
+                        duplicatesSuppressed = it.duplicatesSuppressed + 1,
+                        lastFeedVisibility = result.feedVisibility
+                    )
+                }
+            }
+
+            is StrategyResult.UncertainOrNonShortFeed -> {
+                if (result.feedVisibility == FeedVisibility.NOT_IN_SHORT_FEED) {
+                    closeActiveSessionLocked(wallClockMs())
+                }
+                updatePackageDiagnosticsLocked(pkg) {
+                    it.copy(
+                        uncertainSuppressed = it.uncertainSuppressed + 1,
+                        lastFeedVisibility = result.feedVisibility
+                    )
+                }
+            }
+        }
+
+        publishState()
+        publishDiagnostics()
+        return result
+    }
+
+    private fun handleDetectedVideoLocked(
+        packageName: String,
+        result: StrategyResult.VideoDetected
+    ) {
+        val wallNow = wallClockMs()
+        val elapsedNow = nowMs()
+        val session = activeSession?.takeIf { it.packageName == packageName }
+            ?: ActiveSession(
+                sessionId = UUID.randomUUID().toString(),
+                packageName = packageName,
+                localDate = currentDate,
+                startWallMs = wallNow,
+                startElapsedMs = elapsedNow,
+                lastActivityWallMs = wallNow,
+                lastActivityElapsedMs = elapsedNow,
+                isFeedConfirmed = result.confidence == DetectionConfidence.CONFIRMED
+            ).also { activeSession = it }
+
+        session.lastActivityWallMs = wallNow
+        session.lastActivityElapsedMs = elapsedNow
+        session.videosDetected += 1
+        if (result.confidence == DetectionConfidence.CONFIRMED) {
+            session.confirmedVideos += 1
+            session.isFeedConfirmed = true
+        } else {
+            session.estimatedVideos += 1
+        }
+
+        perAppCounts[packageName] = (perAppCounts[packageName] ?: 0) + 1
+
+        updatePackageDiagnosticsLocked(packageName) { diag ->
+            diag.copy(
+                confirmedDetections = if (result.confidence == DetectionConfidence.CONFIRMED) {
+                    diag.confirmedDetections + 1
+                } else diag.confirmedDetections,
+                estimatedDetections = if (result.confidence == DetectionConfidence.ESTIMATED) {
+                    diag.estimatedDetections + 1
+                } else diag.estimatedDetections,
+                lastDetectionTimestampMs = wallNow,
+                lastConfidence = result.confidence,
+                lastFeedVisibility = result.feedVisibility
+            )
+        }
+
+        val event = ReelEvent(
+            eventId = UUID.randomUUID().toString(),
+            packageName = packageName,
+            timestampMs = wallNow,
+            localDate = currentDate,
+            sessionId = session.sessionId,
+            confidence = result.confidence.name,
+            sourceType = result.source.name
+        )
+        val sessionSnapshot = session.toEntity()
+
+        sink?.let { s ->
+            scope.launch {
+                runCatching {
+                    s.recordReelEvent(event)
+                    s.upsertSession(sessionSnapshot)
+                }.onFailure { Timber.w(it, "Failed to persist ReelEvent/ScrollingSession") }
+            }
+        }
+    }
+
+    private fun closeActiveSessionLocked(endWallMs: Long) {
+        val session = activeSession ?: return
+        activeSession = null
+        if (session.videosDetected <= 0) return
+
+        session.lastActivityWallMs = maxOf(session.lastActivityWallMs, endWallMs)
+        val entity = session.toEntity()
+        sink?.let { s ->
+            scope.launch {
+                runCatching { s.upsertSession(entity) }
+                    .onFailure { Timber.w(it, "Failed to finalize ScrollingSession") }
+            }
+        }
+    }
+
+    private fun rollOverDateIfNeededLocked(today: LocalDate) {
+        if (today == currentDate) return
+        closeActiveSessionLocked(wallClockMs())
+        currentDate = today
+        perAppCounts.clear()
+        shortVideoRuns.let { runs ->
+            SupportedAppsRegistry.allPackageNames().forEach { runs.reset(it) }
+        }
+    }
+
+    private fun updatePackageDiagnosticsLocked(
+        packageName: String,
+        transform: (PackageDiagnostics) -> PackageDiagnostics
+    ) {
+        val current = diagnosticsByPackage[packageName] ?: PackageDiagnostics(packageName)
+        diagnosticsByPackage[packageName] = transform(current)
+    }
+
+    private fun ActiveSession.toEntity(): ScrollingSession = ScrollingSession(
+        sessionId = sessionId,
+        packageName = packageName,
+        localDate = localDate,
+        startTimestampMs = startWallMs,
+        endTimestampMs = lastActivityWallMs,
+        videosDetected = videosDetected,
+        confirmedVideos = confirmedVideos,
+        estimatedVideos = estimatedVideos,
+        durationMs = (lastActivityWallMs - startWallMs).coerceAtLeast(0L),
+        isFeedConfirmed = isFeedConfirmed
+    )
+
+    private fun publishState() {
+        val countsCopy = perAppCounts.toMap()
+        val pkg = activePackage
+        _state.value = DetectionState(
+            localDate = currentDate,
+            isTrackingPaused = isTrackingPaused,
+            activePackage = pkg,
+            activeFeedVisibility = pkg?.let { feedVisibilityByPackage[it] } ?: FeedVisibility.UNKNOWN,
+            activeSessionId = activeSession?.sessionId,
+            perAppCounts = countsCopy,
+            combinedDailyCount = countsCopy.values.sum()
+        )
+    }
+
+    private fun publishDiagnostics() {
+        _diagnostics.value = DetectionDiagnostics(
+            isServiceConnected = isServiceConnected,
+            isTrackingPaused = isTrackingPaused,
+            perPackage = diagnosticsByPackage.toMap()
+        )
+    }
+
+    fun getStrategyLimitations(): Map<String, String> =
+        strategyMap.mapValues { it.value.limitationsNote }
+
+    companion object {
+        fun defaultStrategies(): List<FeedDetectionStrategy> = listOf(
+            InstagramDetectionStrategy(),
+            InstagramLiteDetectionStrategy(),
+            YouTubeDetectionStrategy(),
+            FacebookDetectionStrategy(),
+            FacebookLiteDetectionStrategy(),
+            SnapchatDetectionStrategy()
+        )
+    }
+}

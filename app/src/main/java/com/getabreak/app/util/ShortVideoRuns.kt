@@ -17,8 +17,14 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
     /**
      * How long the run has been going and how many videos were swiped past in it.
      * @param fresh whether this event started the run
+     * @param newVideos how many new videos this single event added (0 or 1)
      */
-    data class Snapshot(val durationMs: Long, val videos: Int, val fresh: Boolean)
+    data class Snapshot(
+        val durationMs: Long,
+        val videos: Int,
+        val fresh: Boolean,
+        val newVideos: Int = 0
+    )
 
     private class Run(val surfaceId: String, val startMs: Long) {
         var lastEventMs = startMs
@@ -52,6 +58,7 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
             runs[packageName] = run
         }
         run.lastEventMs = now
+        val beforeVideos = run.videos
         if (fromIndex >= 0) {
             if (run.lastIndex >= 0 && fromIndex > run.lastIndex) run.videos++
             run.lastIndex = fromIndex
@@ -59,7 +66,7 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
             run.lastSwipeMs = now
             run.videos++
         }
-        return Snapshot(now - run.startMs, run.videos, fresh)
+        return Snapshot(now - run.startMs, run.videos, fresh, newVideos = run.videos - beforeVideos)
     }
 
     /** Forgets the app's run, after a break fired on it. */

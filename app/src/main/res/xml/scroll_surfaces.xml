@@ -13,10 +13,13 @@
      with a debug build and read the log: a run on a recognised pager is logged when it starts. -->
 <surfaces>
     <app package="com.instagram.android"><shortVideos id="id/clips_viewer_view_pager" /></app>
+    <app package="com.instagram.lite"><shortVideos id="id/clips_viewer_view_pager" /><shortVideos id="id/reel_viewer_view_pager" /></app>
     <app package="com.myinsta.android"><shortVideos id="id/clips_viewer_view_pager" /></app>
     <app package="com.google.android.youtube"><shortVideos id="id/reel_recycler" /></app>
     <app package="app.revanced.android.youtube"><shortVideos id="id/reel_recycler" /></app>
     <app package="app.morphe.android.youtube"><shortVideos id="id/reel_recycler" /></app>
+    <app package="com.facebook.katana"><shortVideos id="id/reels_viewer_pager" /><shortVideos id="id/fb_shorts_viewer_pager" /></app>
+    <app package="com.facebook.lite"><shortVideos id="id/reels_viewer_pager" /></app>
     <app package="com.zhiliaoapp.musically"><shortVideos id="id/view_pager_layout_wrapper" /></app>
     <app package="com.ss.android.ugc.trill"><shortVideos id="id/view_pager_layout_wrapper" /></app>
     <app package="com.snapchat.android"><shortVideos id="id/spotlight_container" /></app>

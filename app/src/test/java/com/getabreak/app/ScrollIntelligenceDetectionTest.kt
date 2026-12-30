@@ -1,0 +1,229 @@
+package com.getabreak.app
+
+import com.getabreak.app.data.ReelEvent
+import com.getabreak.app.data.ScrollingSession
+import com.getabreak.app.data.repository.ScrollIntelligenceSink
+import com.getabreak.app.scrollintelligence.detection.DetectionCoordinator
+import com.getabreak.app.scrollintelligence.detection.StrategyResult
+import com.getabreak.app.scrollintelligence.model.DetectionConfidence
+import com.getabreak.app.scrollintelligence.model.ScrollSignal
+import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class ScrollIntelligenceDetectionTest {
+
+    private class FakeSink : ScrollIntelligenceSink {
+        val events = mutableListOf<ReelEvent>()
+        val sessions = linkedMapOf<String, ScrollingSession>()
+
+        override suspend fun recordReelEvent(event: ReelEvent) {
+            events += event
+        }
+
+        override suspend fun upsertSession(session: ScrollingSession) {
+            sessions[session.sessionId] = session
+        }
+
+        override suspend fun loadCountsForDate(date: LocalDate): Map<String, Int> {
+            return events.filter { it.localDate == date }
+                .groupingBy { it.packageName }
+                .eachCount()
+        }
+    }
+
+    private var elapsedMs = 1_000L
+    private var wallMs = 1_700_000_000_000L
+    private var today = LocalDate.of(2026, 12, 30)
+
+    private fun createCoordinator(sink: FakeSink = FakeSink()): Pair<DetectionCoordinator, FakeSink> {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        val coordinator = DetectionCoordinator(
+            sink = sink,
+            nowMs = { elapsedMs },
+            wallClockMs = { wallMs },
+            todayProvider = { today },
+            scope = scope
+        )
+        return coordinator to sink
+    }
+
+    private fun signal(
+        pkg: String,
+        viewId: String? = null,
+        className: String = "androidx.viewpager2.widget.ViewPager2",
+        fromIndex: Int = 0,
+        toIndex: Int = 0,
+        itemCount: Int = 10,
+        forward: Boolean = true
+    ): ScrollSignal = ScrollSignal(
+        packageName = pkg,
+        className = className,
+        viewIdResourceName = viewId,
+        fromIndex = fromIndex,
+        toIndex = toIndex,
+        itemCount = itemCount,
+        scrollDeltaY = if (forward) 500 else -500,
+        isForward = forward,
+        timestampMs = wallMs
+    )
+
+    @Test
+    fun `instagram and instagram lite and all six packages maintain strictly separate counters`() {
+        val (coordinator, _) = createCoordinator()
+
+        // Instagram: 3 Reels
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM, "ClipsActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager", fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager", fromIndex = 1))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager", fromIndex = 2))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager", fromIndex = 3))
+
+        // Instagram Lite: 2 Reels
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM_LITE, "ClipsViewerActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM_LITE, null, fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM_LITE, null, fromIndex = 1))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM_LITE, null, fromIndex = 2))
+
+        // YouTube Shorts: 1 Short
+        coordinator.onForegroundApp(SupportedAppsRegistry.YOUTUBE, "ShortsActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, "${SupportedAppsRegistry.YOUTUBE}:id/reel_recycler", fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, "${SupportedAppsRegistry.YOUTUBE}:id/reel_recycler", fromIndex = 1))
+
+        // Facebook: 1 Reel
+        coordinator.onForegroundApp(SupportedAppsRegistry.FACEBOOK, "ReelsActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK, "${SupportedAppsRegistry.FACEBOOK}:id/reels_viewer_pager", fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK, "${SupportedAppsRegistry.FACEBOOK}:id/reels_viewer_pager", fromIndex = 1))
+
+        // Facebook Lite: 1 Reel
+        coordinator.onForegroundApp(SupportedAppsRegistry.FACEBOOK_LITE, "ReelsActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK_LITE, null, fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK_LITE, null, fromIndex = 1))
+
+        // Snapchat Spotlight: 1 Spotlight
+        coordinator.onForegroundApp(SupportedAppsRegistry.SNAPCHAT, "SpotlightActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.SNAPCHAT, "${SupportedAppsRegistry.SNAPCHAT}:id/spotlight_container", fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.SNAPCHAT, "${SupportedAppsRegistry.SNAPCHAT}:id/spotlight_container", fromIndex = 1))
+
+        val state = coordinator.state.value
+        assertEquals(3, state.countFor(SupportedAppsRegistry.INSTAGRAM))
+        assertEquals(2, state.countFor(SupportedAppsRegistry.INSTAGRAM_LITE))
+        assertEquals(1, state.countFor(SupportedAppsRegistry.YOUTUBE))
+        assertEquals(1, state.countFor(SupportedAppsRegistry.FACEBOOK))
+        assertEquals(1, state.countFor(SupportedAppsRegistry.FACEBOOK_LITE))
+        assertEquals(1, state.countFor(SupportedAppsRegistry.SNAPCHAT))
+        assertEquals(9, state.combinedDailyCount)
+    }
+
+    @Test
+    fun `duplicate momentum events and backward swipes do not double count`() {
+        val (coordinator, _) = createCoordinator()
+        val ytPager = "${SupportedAppsRegistry.YOUTUBE}:id/reel_recycler"
+
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 0))
+        // Momentum events on index 1
+        elapsedMs += 50
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 1))
+        elapsedMs += 50
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 1))
+        elapsedMs += 50
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 1))
+        // Swipe back to index 0
+        elapsedMs += 5_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 0, forward = false))
+
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+        assertEquals(1, coordinator.state.value.combinedDailyCount)
+    }
+
+    @Test
+    fun `uncertain or non-short-feed scrolls are never counted and confidence is distinguished`() {
+        val (coordinator, sink) = createCoordinator()
+
+        // Instagram home feed (not Reels)
+        val homeResult = coordinator.onScrollEvent(
+            signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/recycler_view", fromIndex = 0)
+        )
+        assertTrue(homeResult is StrategyResult.UncertainOrNonShortFeed)
+
+        // YouTube watch list
+        val ytWatch = coordinator.onScrollEvent(
+            signal(SupportedAppsRegistry.YOUTUBE, "${SupportedAppsRegistry.YOUTUBE}:id/watch_list", fromIndex = 1)
+        )
+        assertTrue(ytWatch is StrategyResult.UncertainOrNonShortFeed)
+
+        // Confirmed Instagram Reel
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager", fromIndex = 0))
+        elapsedMs += 2_000
+        val confirmed = coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager", fromIndex = 1))
+        assertTrue(confirmed is StrategyResult.VideoDetected && confirmed.confidence == DetectionConfidence.CONFIRMED)
+
+        // Estimated Instagram Lite Reel
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM_LITE, "ClipsActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM_LITE, null, fromIndex = 0))
+        elapsedMs += 2_000
+        val estimated = coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM_LITE, null, fromIndex = 1))
+        assertTrue(estimated is StrategyResult.VideoDetected && estimated.confidence == DetectionConfidence.ESTIMATED)
+
+        assertEquals(2, coordinator.state.value.combinedDailyCount)
+        assertEquals(2, sink.events.size)
+        assertEquals(DetectionConfidence.CONFIRMED.name, sink.events[0].confidence)
+        assertEquals(DetectionConfidence.ESTIMATED.name, sink.events[1].confidence)
+    }
+
+    @Test
+    fun `date rollover resets active daily counters while preserving historical events`() {
+        val (coordinator, sink) = createCoordinator()
+        val igPager = "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager"
+
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, igPager, fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, igPager, fromIndex = 1))
+        assertEquals(1, coordinator.state.value.combinedDailyCount)
+
+        // Advance to next local calendar day
+        today = today.plusDays(1)
+        wallMs += 86_400_000L
+        elapsedMs += 10_000L
+
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM, "ClipsActivity")
+        assertEquals(0, coordinator.state.value.combinedDailyCount)
+        assertEquals(0, coordinator.state.value.countFor(SupportedAppsRegistry.INSTAGRAM))
+
+        // Historical event from previous day is preserved
+        assertEquals(1, runBlocking { sink.loadCountsForDate(LocalDate.of(2026, 12, 30))[SupportedAppsRegistry.INSTAGRAM] })
+    }
+
+    @Test
+    fun `tracking pause stops counting until resumed`() {
+        val (coordinator, _) = createCoordinator()
+        val ytPager = "${SupportedAppsRegistry.YOUTUBE}:id/reel_recycler"
+
+        coordinator.setTrackingPaused(true)
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 1))
+        assertEquals(0, coordinator.state.value.combinedDailyCount)
+
+        coordinator.setTrackingPaused(false)
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 0))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 1))
+        assertEquals(1, coordinator.state.value.combinedDailyCount)
+    }
+}

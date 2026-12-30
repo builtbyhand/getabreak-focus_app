@@ -57,6 +57,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @InstallIn(SingletonComponent::class)
 interface UsageStatsSnapshotEntryPoint {
     fun repository(): UsageStatsRepository
+    fun detectionCoordinator(): com.getabreak.app.scrollintelligence.detection.DetectionCoordinator
 }
 
 enum class GetabreakState {
@@ -136,6 +137,13 @@ open class GetabreakAccessibilityService : AccessibilityService() {
     private val foregroundAppMonitor by lazy { ForegroundAppMonitor(packageName) }
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    private val detectionCoordinator by lazy {
+        dagger.hilt.android.EntryPointAccessors.fromApplication(
+            applicationContext,
+            UsageStatsSnapshotEntryPoint::class.java
+        ).detectionCoordinator()
+    }
 
     /**
      * Publishes a switch that had to wait out the settle window, unless something has cancelled it
@@ -246,6 +254,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         websiteMonitor.reset()
         dispatchedSubject = null
         updateWebsiteEvents(false)
+        detectionCoordinator.onScreenOff()
     }
 
     /**
@@ -375,11 +384,13 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         updateState()
 
         UsageStatsTracker.init(this)
+        detectionCoordinator.restoreTodayCounts()
     }
 
     override fun onServiceConnected() {
         Timber.i("GetabreakAccessibilityService: onServiceConnected")
         super.onServiceConnected()
+        detectionCoordinator.setServiceConnected(true)
 
         updateKeyEventFiltering()
         updateForegroundNotification()
@@ -413,15 +424,32 @@ open class GetabreakAccessibilityService : AccessibilityService() {
             // the short-video pager a known app scrolls inside of counts as the surface, where
             // there is one, so a break on it is scoped to it (see ScrollSurfaces). Only looked
             // for while a group breaks up scrolling at all: the look costs calls into the app.
+            val pkg = accessibilityEvent.packageName?.toString()
             val viewIdResourceName = ScrollSurfaces.surfaceOf(
-                this, accessibilityEvent.packageName?.toString(), source,
-                climb = BreakDoomScrollingFeature in FeaturesProvider.activeFeatures
+                this, pkg, source,
+                climb = BreakDoomScrollingFeature in FeaturesProvider.activeFeatures ||
+                    (pkg != null && com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(pkg))
             )
             source.recycle()
-            // usage statistics are pure measurement and keep counting during a pause —
-            // a pause only suspends the interventions below
-            if (accessibilityEvent.packageName != null) {
+            // usage statistics and Scroll Intelligence are pure measurement and keep counting
+            // independently of blocking or pause states
+            if (pkg != null) {
                 UsageStatsTracker.onScrollEvent(accessibilityEvent)
+                if (com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(pkg)) {
+                    detectionCoordinator.onScrollEvent(
+                        com.getabreak.app.scrollintelligence.model.ScrollSignal(
+                            packageName = pkg,
+                            className = accessibilityEvent.className?.toString().orEmpty(),
+                            viewIdResourceName = viewIdResourceName,
+                            fromIndex = accessibilityEvent.fromIndex,
+                            toIndex = accessibilityEvent.toIndex,
+                            itemCount = accessibilityEvent.itemCount,
+                            scrollDeltaY = AccessibilityEventUtil.getScrollDeltaY(accessibilityEvent),
+                            isForward = AccessibilityEventUtil.isDownScrollEvent(accessibilityEvent),
+                            timestampMs = System.currentTimeMillis()
+                        )
+                    )
+                }
             }
             // per-feature pause gating happens inside handleScrollEvent
             handleScrollEvent(accessibilityEvent, viewIdResourceName)
@@ -429,6 +457,11 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         }
 
         if (accessibilityEvent.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            val eventPkg = accessibilityEvent.packageName?.toString().orEmpty()
+            val eventCls = accessibilityEvent.className?.toString().orEmpty()
+            if (com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(eventPkg)) {
+                detectionCoordinator.onForegroundApp(eventPkg, eventCls)
+            }
             // the tamper guard stays disabled during a pause, as before; per-feature pause gating
             // for the interventions happens inside handleAppOpenedEvent
             if (!PauseButtonFeature.isPausing() &&
@@ -543,6 +576,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         // usage statistics are pure measurement and keep counting during a pause —
         // a pause only suspends the interventions below. They count apps, never websites.
         UsageStatsTracker.onForegroundApp(packageName)
+        detectionCoordinator.onForegroundApp(packageName)
         // the app that was left has its time booked now, and going home is when the widget is seen
         ScreenTimeSurfaces.requestRefresh(this)
         strandedPages.onAppSwitch(packageName, SystemClock.elapsedRealtime())
@@ -708,6 +742,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         super.onDestroy()
 
         UsageStatsTracker.shutdown()
+        detectionCoordinator.setServiceConnected(false)
         ForceStopRecovery.recordRunning(this, false)
 
         mainHandler.removeCallbacks(settleForegroundApp)

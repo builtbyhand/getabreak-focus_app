@@ -20,7 +20,7 @@ object DatabaseModule {
             context, AppDatabase::class.java, "getabreak-stats"
         ).addMigrations(
             AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4,
-            AppDatabase.MIGRATION_4_5
+            AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6
         ).build()
     }
 
@@ -47,5 +47,28 @@ object DatabaseModule {
     @Provides
     fun provideDailyWebsiteUsageDao(database: AppDatabase): DailyWebsiteUsageDao {
         return database.dailyWebsiteUsageDao()
+    }
+
+    @Provides
+    fun provideReelEventDao(database: AppDatabase): ReelEventDao {
+        return database.reelEventDao()
+    }
+
+    @Provides
+    fun provideScrollingSessionDao(database: AppDatabase): ScrollingSessionDao {
+        return database.scrollingSessionDao()
+    }
+
+    @Provides
+    fun provideDailyGoalDao(database: AppDatabase): DailyGoalDao {
+        return database.dailyGoalDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideScrollIntelligenceSink(
+        repository: com.getabreak.app.data.repository.ScrollIntelligenceRepository
+    ): com.getabreak.app.data.repository.ScrollIntelligenceSink {
+        return repository
     }
 }
