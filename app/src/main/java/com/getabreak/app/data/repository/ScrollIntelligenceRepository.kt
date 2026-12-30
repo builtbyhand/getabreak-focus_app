@@ -80,6 +80,15 @@ class ScrollIntelligenceRepository @Inject constructor(
     fun observeGoalForDate(date: LocalDate): Flow<DailyGoal?> =
         dailyGoalDao.observeGoalForDate(date)
 
+    fun observeRecentGoals(limit: Int = 60): Flow<List<DailyGoal>> =
+        dailyGoalDao.observeRecentGoals(limit)
+
+    suspend fun getGoalsInRange(startDate: LocalDate, endDate: LocalDate): List<DailyGoal> =
+        dailyGoalDao.getGoalsInRange(startDate, endDate)
+
+    suspend fun getAllGoals(): List<DailyGoal> =
+        dailyGoalDao.getAllGoals()
+
     suspend fun upsertGoal(goal: DailyGoal) {
         dailyGoalDao.upsert(goal)
     }
