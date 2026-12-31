@@ -153,6 +153,9 @@ class DetectionCoordinator(
         if (activePackage != null && activePackage != packageName) {
             closeActiveSessionLocked(wallClockMs())
         }
+        if (activePackage != packageName) {
+            feedVisibilityByPackage[packageName] = FeedVisibility.UNKNOWN
+        }
         activePackage = packageName
 
         val strategy = strategyMap[packageName]

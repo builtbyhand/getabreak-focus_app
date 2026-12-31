@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -243,5 +244,28 @@ class ScrollIntelligenceDetectionTest {
 
         coordinator.onForegroundApp("com.android.launcher", "Launcher")
         assertEquals(0, sink.rolloverGoals[LocalDate.of(2026, 12, 30)])
+    }
+
+    @Test
+    fun `re-entering app resets stale short-form surface state until a new confirming signal`() {
+        val (coordinator, _) = createCoordinator()
+        val igPager = "${SupportedAppsRegistry.INSTAGRAM}:id/clips_viewer_view_pager"
+
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM, "MainActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, igPager, fromIndex = 0))
+        assertTrue(coordinator.state.value.isShortFormSurfaceActive)
+
+        // Switch away to launcher, then reopen Instagram on a non-Reels screen
+        coordinator.onForegroundApp("com.android.launcher", "Launcher")
+        assertFalse(coordinator.state.value.isShortFormSurfaceActive)
+
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM, "MainActivity")
+        // Second dispatchAppOpened call without className must not break or resurrect state
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM)
+        assertFalse(coordinator.state.value.isShortFormSurfaceActive)
+
+        // Confirming signal re-activates short-form surface
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, igPager, fromIndex = 1))
+        assertTrue(coordinator.state.value.isShortFormSurfaceActive)
     }
 }
