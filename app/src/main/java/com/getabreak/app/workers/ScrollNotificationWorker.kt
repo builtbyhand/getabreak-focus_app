@@ -49,6 +49,10 @@ class ScrollNotificationWorker @AssistedInject constructor(
                     )
                 }
                 KIND_SUMMARY -> {
+                    val isCompletedToday = todayCount <= target
+                    if (isCompletedToday || todayGoal == null) {
+                        repository.recordDailyRolloverGoal(today, todayCount)
+                    }
                     val goals = repository.getGoalsInRange(today.minusDays(30), today)
                     val totals = repository.observeDailyTotalsInRange(today.minusDays(30), today).first()
                     val habitSummary = HabitProgressCalculator.evaluate(
@@ -57,6 +61,19 @@ class ScrollNotificationWorker @AssistedInject constructor(
                         dailyTotals = totals,
                         fallbackDailyTarget = config.combinedDailyTarget
                     )
+                    ScrollNotificationDispatcher.notifyGoalCompletedIfNeeded(
+                        context = appContext,
+                        today = today,
+                        isGoalCompleted = isCompletedToday,
+                        todayCount = todayCount,
+                        dailyTarget = target
+                    )
+                    if (habitSummary.currentStreak in com.getabreak.app.scrollintelligence.notifications.ScrollNotificationPolicy.STREAK_MILESTONES) {
+                        ScrollNotificationDispatcher.notifyStreakMilestoneIfNeeded(
+                            context = appContext,
+                            currentStreak = habitSummary.currentStreak
+                        )
+                    }
                     ScrollNotificationDispatcher.notifyDailySummaryIfNeeded(
                         context = appContext,
                         today = today,

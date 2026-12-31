@@ -7,6 +7,7 @@ import com.getabreak.app.data.ReelEvent
 import com.getabreak.app.data.ReelEventDao
 import com.getabreak.app.data.ScrollingSession
 import com.getabreak.app.data.ScrollingSessionDao
+import com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -22,6 +23,7 @@ interface ScrollIntelligenceSink {
     suspend fun upsertSession(session: ScrollingSession)
     suspend fun loadCountsForDate(date: LocalDate): Map<String, Int>
     suspend fun loadConfirmedCountsForDate(date: LocalDate): Map<String, Int> = emptyMap()
+    suspend fun recordDailyRolloverGoal(date: LocalDate, totalDetected: Int) {}
 }
 
 @Singleton
@@ -91,5 +93,26 @@ class ScrollIntelligenceRepository @Inject constructor(
 
     suspend fun upsertGoal(goal: DailyGoal) {
         dailyGoalDao.upsert(goal)
+    }
+
+    override suspend fun recordDailyRolloverGoal(date: LocalDate, totalDetected: Int) {
+        val existing = dailyGoalDao.getGoalForDate(date)
+        val config = ScrollIntelligenceSettings.snapshot()
+        val target = existing?.combinedTarget ?: config.combinedDailyTarget
+        val completed = existing?.isCompleted ?: (totalDetected <= target)
+        dailyGoalDao.upsert(
+            DailyGoal(
+                date = date,
+                combinedTarget = target,
+                perAppTargetsJson = existing?.perAppTargetsJson
+                    ?: ScrollIntelligenceSettings.perAppLimitsAsJson(),
+                isCompleted = completed,
+                totalDetectedAtCompletion = if (completed) {
+                    existing?.totalDetectedAtCompletion ?: totalDetected
+                } else {
+                    existing?.totalDetectedAtCompletion ?: totalDetected
+                }
+            )
+        )
     }
 }

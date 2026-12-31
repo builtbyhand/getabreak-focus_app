@@ -22,6 +22,7 @@ class ScrollIntelligenceDetectionTest {
     private class FakeSink : ScrollIntelligenceSink {
         val events = mutableListOf<ReelEvent>()
         val sessions = linkedMapOf<String, ScrollingSession>()
+        val rolloverGoals = linkedMapOf<LocalDate, Int>()
 
         override suspend fun recordReelEvent(event: ReelEvent) {
             events += event
@@ -35,6 +36,10 @@ class ScrollIntelligenceDetectionTest {
             return events.filter { it.localDate == date }
                 .groupingBy { it.packageName }
                 .eachCount()
+        }
+
+        override suspend fun recordDailyRolloverGoal(date: LocalDate, totalDetected: Int) {
+            rolloverGoals[date] = totalDetected
         }
     }
 
@@ -225,5 +230,18 @@ class ScrollIntelligenceDetectionTest {
         elapsedMs += 2_000
         coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, ytPager, fromIndex = 1))
         assertEquals(1, coordinator.state.value.combinedDailyCount)
+    }
+
+    @Test
+    fun `midnight rollover records daily goal even with zero reels when service is connected`() {
+        val (coordinator, sink) = createCoordinator()
+        coordinator.setServiceConnected(true)
+
+        today = today.plusDays(1)
+        wallMs += 86_400_000L
+        elapsedMs += 10_000L
+
+        coordinator.onForegroundApp("com.android.launcher", "Launcher")
+        assertEquals(0, sink.rolloverGoals[LocalDate.of(2026, 12, 30)])
     }
 }

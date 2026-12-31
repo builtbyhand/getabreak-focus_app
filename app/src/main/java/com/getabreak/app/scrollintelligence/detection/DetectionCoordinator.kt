@@ -342,12 +342,23 @@ class DetectionCoordinator(
 
     private fun rollOverDateIfNeededLocked(today: LocalDate) {
         if (today == currentDate) return
+        val previousDate = currentDate
+        val previousTotal = perAppCounts.values.sum()
+        val wasConnected = isServiceConnected
         closeActiveSessionLocked(wallClockMs())
         currentDate = today
         perAppCounts.clear()
         confirmedPerAppCounts.clear()
         shortVideoRuns.let { runs ->
             SupportedAppsRegistry.allPackageNames().forEach { runs.reset(it) }
+        }
+        if (wasConnected) {
+            sink?.let { s ->
+                scope.launch {
+                    runCatching { s.recordDailyRolloverGoal(previousDate, previousTotal) }
+                        .onFailure { Timber.w(it, "Failed to record rollover DailyGoal for $previousDate") }
+                }
+            }
         }
     }
 
