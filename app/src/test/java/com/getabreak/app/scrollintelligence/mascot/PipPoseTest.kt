@@ -7,7 +7,7 @@ class PipPoseTest {
 
     @Test
     fun `every PipMood maps to a pose matching the RML table`() {
-        assertEquals(10, PipMood.entries.size)
+        assertEquals(9, PipMood.entries.size)
 
         val calm = PipPoses.forMood(PipMood.CALM)
         assertEquals(0f, calm.bodyRotationRad, 0.0001f)
@@ -49,12 +49,6 @@ class PipPoseTest {
         assertEquals(1.15f, surprised.beakScaleY, 0.0001f)
         assertEquals(1.25f, surprised.leftEyeScaleX, 0.0001f)
         assertEquals(PipDeco.SPARKLES, surprised.deco)
-
-        val love = PipPoses.forMood(PipMood.LOVE)
-        assertEquals(0.05f, love.bodyRotationRad, 0.0001f)
-        assertEquals(0.85f, love.blushAlpha, 0.0001f)
-        assertEquals(1.1f, love.leftEyeScaleX, 0.0001f)
-        assertEquals(PipDeco.HEARTS, love.deco)
 
         val sleepy = PipPoses.forMood(PipMood.SLEEPY)
         assertEquals(0.06f, sleepy.bodyRotationRad, 0.0001f)

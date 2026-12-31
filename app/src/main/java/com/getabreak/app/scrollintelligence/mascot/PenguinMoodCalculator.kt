@@ -100,7 +100,7 @@ object PenguinMoodCalculator {
 
     /**
      * Maps the combination of continuous [landmark] and priority-resolved [expression]
-     * to one of Pip's 10 native moods (`0..9`) in `Pip_Moods`.
+     * to one of Pip's 9 reachable moods (`0..8`).
      */
     fun resolvePipMood(
         landmark: PenguinMoodLandmark,
@@ -109,12 +109,12 @@ object PenguinMoodCalculator {
         PenguinExpression.PERMISSION_DISABLED -> PipMood.CURIOUS
         PenguinExpression.BLOCKING_ACTIVE -> PipMood.ANGRY
         PenguinExpression.BREAK_SCREEN -> PipMood.SLEEPY
-        PenguinExpression.TRACKING_PAUSED -> PipMood.CALM
+        PenguinExpression.TRACKING_PAUSED -> PipMood.SLEEPY
         PenguinExpression.NEW_PERSONAL_BEST -> PipMood.SURPRISED
         PenguinExpression.STREAK_ACHIEVED -> PipMood.EXCITED
-        PenguinExpression.GOAL_ACHIEVED -> PipMood.LOVE
+        PenguinExpression.GOAL_ACHIEVED -> PipMood.EXCITED
         PenguinExpression.APPROACHING_GOAL -> PipMood.NERVOUS
-        PenguinExpression.RETURNING_AFTER_MISSED_DAY -> PipMood.CURIOUS
+        PenguinExpression.RETURNING_AFTER_MISSED_DAY -> PipMood.SAD
         PenguinExpression.CONSISTENT_PROGRESS -> PipMood.HAPPY
         PenguinExpression.NO_SCROLLING -> PipMood.HAPPY
         PenguinExpression.NORMAL_MOOD -> when (landmark) {
@@ -123,7 +123,7 @@ object PenguinMoodCalculator {
             PenguinMoodLandmark.TENSE -> PipMood.NERVOUS
             PenguinMoodLandmark.ANGRY -> PipMood.ANGRY
             PenguinMoodLandmark.EXHAUSTED -> PipMood.SAD
-            PenguinMoodLandmark.OVERWHELMED -> PipMood.SURPRISED
+            PenguinMoodLandmark.OVERWHELMED -> PipMood.ANGRY
         }
     }
 

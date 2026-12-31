@@ -570,10 +570,6 @@ private fun DrawScope.drawDeco(deco: PipDeco, paths: PipPaths) {
             drawPath(paths.sparkleLeft, color = PipSparkleGold)
             drawPath(paths.sparkleRight, color = PipSparkleGold)
         }
-        PipDeco.HEARTS -> {
-            drawOval(PipHeartRose, topLeft = Offset(148f - 8f, 205f - 8f), size = Size(16f, 16f))
-            drawOval(PipHeartRose, topLeft = Offset(360f - 10f, 180f - 10f), size = Size(20f, 20f))
-        }
         PipDeco.TEAR -> {
             drawOval(PipDropBlue, topLeft = Offset(206f - 7f, 256f - 10f), size = Size(14f, 20f))
         }

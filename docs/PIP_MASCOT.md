@@ -4,7 +4,7 @@ Pip is GetaBreak's original penguin companion, rendered natively in Jetpack Comp
 
 ## Components
 
-- `PipPose` / `PipPoses` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PipPose.kt`): immutable pose table for all 10 `PipMood` states.
+- `PipPose` / `PipPoses` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PipPose.kt`): immutable pose table for all 9 `PipMood` states.
 - `PipCanvas` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PipCanvas.kt`): cached `Path` vector renderer with `zoomFace` crop centered around artboard `(256, 225)` and mood-tinted face patch (`lerp(White, faceTint, 0.16f)`).
 - `PenguinMascot` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PenguinMascot.kt`): animates all pose properties and mood colors (`moodBackdropColor`, `moodAccentColor`) with `tween(350ms, FastOutSlowInEasing)`.
 
@@ -18,10 +18,9 @@ Pip is GetaBreak's original penguin companion, rendered natively in Jetpack Comp
 | 3 | `SAD` | `-0.04` | `1`, `196`, `-0.25 / +0.25` | `0.2` | `0.9, 0.8` | `0.88x0.82`, `0.88x0.82` | `+0.14, -0.14` | `TEAR` |
 | 4 | `ANGRY` | `0.04` | `1`, `202`, `+0.36 / -0.36` | `0.55` | `1.05, 0.78` | `0.9x0.72`, `0.9x0.72` | `-0.22, +0.22` | `ANGRY_MARKS` |
 | 5 | `SURPRISED` | `0` | `1`, `184`, `-0.15 / +0.15` | `0.3` | `0.65, 1.15` | `1.25, 1.25` | `-0.4, +0.4` | `SPARKLES` |
-| 6 | `LOVE` | `0.05` | `1`, `194`, `-0.12 / +0.12` | `0.85` | `1.05, 0.95` | `1.1, 1.1` | `-0.25, +0.25` | `HEARTS` |
-| 7 | `SLEEPY` | `0.06` | `1`, `202`, `0 / 0` (eyelid `0.88`) | `0.2` | `0.9, 0.7` | `1, 1` | `+0.05, -0.05` | `SLEEP` |
-| 8 | `CURIOUS` | `0.1` | L `188/-0.2`, R `198/+0.06` | `0.25` | `0.95, 0.95` | L `1.1`, R `0.9` | `-0.1, -0.05` | `CURIOUS` |
-| 9 | `NERVOUS` | `±0.03` loop | `1`, `194`, `-0.22 / +0.22` | `0.35` | `0.85, 0.75` | `1.15, 1.15` | `+0.08, -0.08` | `SWEAT` |
+| 6 | `SLEEPY` | `0.06` | `1`, `202`, `0 / 0` (eyelid `0.88`) | `0.2` | `0.9, 0.7` | `1, 1` | `+0.05, -0.05` | `SLEEP` |
+| 7 | `CURIOUS` | `0.1` | L `188/-0.2`, R `198/+0.06` | `0.25` | `0.95, 0.95` | L `1.1`, R `0.9` | `-0.1, -0.05` | `CURIOUS` |
+| 8 | `NERVOUS` | `±0.03` loop | `1`, `194`, `-0.22 / +0.22` | `0.35` | `0.85, 0.75` | `1.15, 1.15` | `+0.08, -0.08` | `SWEAT` |
 
 ## Animation Rules
 

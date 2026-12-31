@@ -21,7 +21,7 @@ class PenguinMoodCalculatorHabitsTest {
             returningAfterMissedDay = true
         )
         assertEquals(PenguinExpression.RETURNING_AFTER_MISSED_DAY, returning.activeExpression)
-        assertEquals(PipMood.CURIOUS, returning.pipMood)
+        assertEquals(PipMood.SAD, returning.pipMood)
 
         val consistent = PenguinMoodCalculator.buildState(
             combinedDailyCount = 20,
@@ -38,6 +38,6 @@ class PenguinMoodCalculatorHabitsTest {
             goalCompleted = true
         )
         assertEquals(PenguinExpression.GOAL_ACHIEVED, goalCompletedOverridesApproaching.activeExpression)
-        assertEquals(PipMood.LOVE, goalCompletedOverridesApproaching.pipMood)
+        assertEquals(PipMood.EXCITED, goalCompletedOverridesApproaching.pipMood)
     }
 }

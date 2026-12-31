@@ -6,7 +6,6 @@ package com.getabreak.app.scrollintelligence.mascot
 enum class PipDeco {
     NONE,
     SPARKLES,
-    HEARTS,
     TEAR,
     ANGRY_MARKS,
     SLEEP,
@@ -169,27 +168,6 @@ object PipPoses {
             rightWingRotationRad = -0.4f,
             leftWingRotationRad = 0.4f,
             deco = PipDeco.SPARKLES
-        )
-
-        PipMood.LOVE -> PipPose(
-            bodyRotationRad = 0.05f,
-            leftBrowOpacity = 1f,
-            leftBrowY = 194f,
-            leftBrowRotationRad = -0.12f,
-            rightBrowOpacity = 1f,
-            rightBrowY = 194f,
-            rightBrowRotationRad = 0.12f,
-            blushAlpha = 0.85f,
-            beakScaleX = 1.05f,
-            beakScaleY = 0.95f,
-            leftEyeScaleX = 1.1f,
-            leftEyeScaleY = 1.1f,
-            rightEyeScaleX = 1.1f,
-            rightEyeScaleY = 1.1f,
-            eyelidScaleY = 0.02f,
-            rightWingRotationRad = -0.25f,
-            leftWingRotationRad = 0.25f,
-            deco = PipDeco.HEARTS
         )
 
         PipMood.SLEEPY -> PipPose(

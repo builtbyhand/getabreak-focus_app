@@ -1,7 +1,7 @@
 package com.getabreak.app.scrollintelligence.mascot
 
 /**
- * Pip's 10 discrete mood/reaction states.
+ * Pip's 9 reachable discrete mood/reaction states.
  */
 enum class PipMood(val id: Int) {
     CALM(0),
@@ -10,10 +10,9 @@ enum class PipMood(val id: Int) {
     SAD(3),
     ANGRY(4),
     SURPRISED(5),
-    LOVE(6),
-    SLEEPY(7),
-    CURIOUS(8),
-    NERVOUS(9);
+    SLEEPY(6),
+    CURIOUS(7),
+    NERVOUS(8);
 
     companion object {
         fun fromId(id: Int): PipMood = entries.firstOrNull { it.id == id } ?: CALM
