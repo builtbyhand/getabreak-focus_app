@@ -47,6 +47,8 @@ private const val FACE_CENTER_Y = 180f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
 internal val PipCharcoalBody = Color(0xFF332F2E)
+internal val PipFlipperCharcoal = Color(0xFF474240)
+internal val PipRimHighlight = Color(0xFF635D5A)
 internal val PipOutlineDark = Color(0xFF221F1E)
 internal val PipCreamFace = Color(0xFFFFF8EA)
 internal val PipCreamBelly = Color(0xFFFFF8EA)
@@ -86,21 +88,31 @@ private class PipPaths {
         close()
     }
 
-    // Long, flat, tapered flippers attached at the shoulder joint below the head
+    // Short, thick, rounded paddle flippers (~55% length), attached ~35% below head line at (144, 318)
     val leftWing = Path().apply {
-        moveTo(160f, 286f)
-        cubicTo(132f, 316f, 102f, 366f, 98f, 400f)
-        cubicTo(96f, 414f, 114f, 416f, 128f, 400f)
-        cubicTo(144f, 382f, 158f, 342f, 164f, 306f)
+        moveTo(148f, 310f)
+        cubicTo(124f, 324f, 108f, 356f, 114f, 378f)
+        cubicTo(118f, 392f, 136f, 392f, 146f, 374f)
+        cubicTo(154f, 358f, 156f, 330f, 148f, 310f)
         close()
     }
 
+    val leftWingRim = Path().apply {
+        moveTo(142f, 318f)
+        cubicTo(124f, 330f, 114f, 356f, 118f, 374f)
+    }
+
     val rightWing = Path().apply {
-        moveTo(352f, 286f)
-        cubicTo(380f, 316f, 410f, 366f, 414f, 400f)
-        cubicTo(416f, 414f, 398f, 416f, 384f, 400f)
-        cubicTo(368f, 382f, 354f, 342f, 348f, 306f)
+        moveTo(364f, 310f)
+        cubicTo(388f, 324f, 404f, 356f, 398f, 378f)
+        cubicTo(394f, 392f, 376f, 392f, 366f, 374f)
+        cubicTo(358f, 358f, 356f, 330f, 364f, 310f)
         close()
+    }
+
+    val rightWingRim = Path().apply {
+        moveTo(370f, 318f)
+        cubicTo(388f, 330f, 398f, 356f, 394f, 374f)
     }
 
     // Wide orange feet with flat bottom and outward-pointing toe area
@@ -314,10 +326,11 @@ fun PipCanvas(
                     )
                 }
 
-                // Shoulder-mounted flippers
+                // Shoulder-mounted paddle flippers (~35% below head line)
                 drawWing(
                     path = paths.leftWing,
-                    pivot = Offset(158f, 290f),
+                    rimPath = paths.leftWingRim,
+                    pivot = Offset(144f, 318f),
                     raiseY = pose.leftWingRaiseY,
                     rotationRad = pose.leftWingRotationRad,
                     outlineStroke = outlineStroke,
@@ -325,7 +338,8 @@ fun PipCanvas(
                 )
                 drawWing(
                     path = paths.rightWing,
-                    pivot = Offset(354f, 290f),
+                    rimPath = paths.rightWingRim,
+                    pivot = Offset(368f, 318f),
                     raiseY = pose.rightWingRaiseY,
                     rotationRad = pose.rightWingRotationRad,
                     outlineStroke = outlineStroke,
@@ -468,6 +482,7 @@ fun PipCanvas(
 
 private fun DrawScope.drawWing(
     path: Path,
+    rimPath: Path,
     pivot: Offset,
     raiseY: Float,
     rotationRad: Float,
@@ -478,7 +493,14 @@ private fun DrawScope.drawWing(
         translate(left = 0f, top = raiseY)
         rotate(degrees = rotationRad * RAD_TO_DEG, pivot = pivot)
     }) {
-        drawPath(path, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
+        drawPath(path, color = if (silhouetteOnly) Color.Black else PipFlipperCharcoal)
+        if (!silhouetteOnly) {
+            drawPath(
+                rimPath,
+                color = PipRimHighlight,
+                style = Stroke(width = 4.5f, cap = StrokeCap.Round)
+            )
+        }
         drawPath(path, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
     }
 }
