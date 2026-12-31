@@ -142,7 +142,7 @@ object ScrollIntelligenceBlockingEnforcer {
     fun reevaluateForeground(context: Context, detectionState: DetectionState) {
         val run = {
             val activePkg = detectionState.activePackage
-                ?: GetabreakAccessibilityService.instance?.let { null }
+                ?: GetabreakAccessibilityService.instance?.currentForegroundPackage?.ifEmpty { null }
             if (activePkg != null && SupportedAppsRegistry.isSupported(activePkg)) {
                 onAppOpened(context, activePkg, detectionState)
             } else if (lastBlockedWholeAppPackage != null) {
