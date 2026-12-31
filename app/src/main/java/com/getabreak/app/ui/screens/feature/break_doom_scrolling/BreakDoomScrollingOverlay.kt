@@ -1,7 +1,9 @@
 package com.getabreak.app.ui.screens.feature.break_doom_scrolling
 
+import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.WavingHand
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.getabreak.app.R
 import com.getabreak.app.features.BreakDoomScrollingFeature
 import com.getabreak.app.features.EmergencyBrakeFeature
+import com.getabreak.app.system_integration.GetabreakAccessibilityService
 import com.getabreak.app.system_integration.OverlayContent
 import com.getabreak.app.system_integration.OverlayService
 import com.getabreak.app.ui.widgets.DrainingBar
@@ -37,6 +40,9 @@ enum class BreakScreenMode {
 
     /** The finish-grace is over: announce the exit and go to the home screen automatically. */
     GUIDE_OUT,
+
+    /** A Scroll Intelligence Reel-only limit was reached: leave the Reels surface without closing the whole app. */
+    REEL_LIMIT,
 }
 
 /**
@@ -84,17 +90,28 @@ class BreakDoomScrollingOverlayService :
 fun BreakDoomScrollingOverlay() {
     val context = LocalContext.current
     val overlayService = context as? BreakDoomScrollingOverlayService
+    val mode = overlayService?.mode ?: BreakScreenMode.WARNING
     BreakDoomScrollingOverlayContent(
-        mode = overlayService?.mode ?: BreakScreenMode.WARNING,
+        mode = mode,
         contextText = overlayService?.contextText,
         canFinishFirst = !EmergencyBrakeFeature.covers(BreakDoomScrollingFeature),
-        brakeOffer = if (EmergencyBrakeFeature.isActivated && !EmergencyBrakeFeature.isBraking()) {
+        brakeOffer = if (mode != BreakScreenMode.REEL_LIMIT && EmergencyBrakeFeature.isActivated && !EmergencyBrakeFeature.isBraking()) {
             formatDurationMsCompact(context, EmergencyBrakeFeature.lastDuration)
         } else null,
         onExitApp = {
-            // best-effort: kill the doom-scrolling app so it also disappears from recents
-            // (works when Shizuku is set up; otherwise degrades gracefully, never crashes)
-            overlayService?.leave(forceStop = true)
+            if (mode == BreakScreenMode.REEL_LIMIT) {
+                val navigatedBack = GetabreakAccessibilityService.instance
+                    ?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK) == true
+                if (!navigatedBack) {
+                    overlayService?.leave(forceStop = false)
+                } else {
+                    overlayService?.dismissOverlay()
+                }
+            } else {
+                // best-effort: kill the doom-scrolling app so it also disappears from recents
+                // (works when Shizuku is set up; otherwise degrades gracefully, never crashes)
+                overlayService?.leave(forceStop = true)
+            }
         },
         onPullBrake = {
             overlayService?.let { service ->
@@ -137,21 +154,20 @@ fun BreakDoomScrollingOverlayContent(
             BreakScreenMode.WARNING -> painterResource(id = R.drawable.ic_scroll)
             BreakScreenMode.COOLDOWN -> rememberVectorPainter(Icons.Default.SelfImprovement)
             BreakScreenMode.GUIDE_OUT -> rememberVectorPainter(Icons.Default.WavingHand)
+            BreakScreenMode.REEL_LIMIT -> rememberVectorPainter(Icons.Default.Block)
         },
-        title = stringResource(
-            id = when (mode) {
-                BreakScreenMode.WARNING -> R.string.feature_doomScrolling_warning_title
-                BreakScreenMode.COOLDOWN -> R.string.feature_doomScrolling_cooldown_title
-                BreakScreenMode.GUIDE_OUT -> R.string.feature_doomScrolling_guideOut_title
-            }
-        ),
-        message = stringResource(
-            id = when (mode) {
-                BreakScreenMode.WARNING -> R.string.feature_doomScrolling_warning_message
-                BreakScreenMode.COOLDOWN -> R.string.feature_doomScrolling_cooldown_message
-                BreakScreenMode.GUIDE_OUT -> R.string.feature_doomScrolling_guideOut_message
-            }
-        ),
+        title = when (mode) {
+            BreakScreenMode.WARNING -> stringResource(id = R.string.feature_doomScrolling_warning_title)
+            BreakScreenMode.COOLDOWN -> stringResource(id = R.string.feature_doomScrolling_cooldown_title)
+            BreakScreenMode.GUIDE_OUT -> stringResource(id = R.string.feature_doomScrolling_guideOut_title)
+            BreakScreenMode.REEL_LIMIT -> "Reels limit reached"
+        },
+        message = when (mode) {
+            BreakScreenMode.WARNING -> stringResource(id = R.string.feature_doomScrolling_warning_message)
+            BreakScreenMode.COOLDOWN -> stringResource(id = R.string.feature_doomScrolling_cooldown_message)
+            BreakScreenMode.GUIDE_OUT -> stringResource(id = R.string.feature_doomScrolling_guideOut_message)
+            BreakScreenMode.REEL_LIMIT -> "You've reached your short-video limit. Step back from Reels — the rest of the app stays open."
+        },
         contextText = contextText,
     ) {
         if (mode == BreakScreenMode.GUIDE_OUT) {
@@ -161,7 +177,11 @@ fun BreakDoomScrollingOverlayContent(
             )
         }
         InterventionPrimaryButton(
-            text = stringResource(id = R.string.feature_doomScrolling_warning_exit),
+            text = if (mode == BreakScreenMode.REEL_LIMIT) {
+                "Leave Reels"
+            } else {
+                stringResource(id = R.string.feature_doomScrolling_warning_exit)
+            },
             onClick = onExitApp
         )
         if (mode == BreakScreenMode.WARNING && canFinishFirst) {

@@ -186,7 +186,7 @@ object ScrollIntelligenceBlockingEnforcer {
         runCatching {
             context.startService(Intent(context, BreakDoomScrollingOverlayService::class.java).apply {
                 putExtra(OverlayService.EXTRA_RUNNING_APP_PACKAGE_NAME, packageName)
-                putExtra(BreakDoomScrollingOverlayService.EXTRA_MODE, BreakScreenMode.COOLDOWN.name)
+                putExtra(BreakDoomScrollingOverlayService.EXTRA_MODE, BreakScreenMode.REEL_LIMIT.name)
                 putExtra(BreakDoomScrollingOverlayService.EXTRA_CONTEXT_TEXT, message)
             })
         }.onFailure { Timber.w(it, "Could not start BreakDoomScrollingOverlayService for $packageName") }
