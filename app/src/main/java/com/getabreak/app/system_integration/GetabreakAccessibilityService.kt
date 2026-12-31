@@ -160,6 +160,8 @@ open class GetabreakAccessibilityService : AccessibilityService() {
      */
     val currentForegroundPackage: String get() = foregroundAppMonitor.currentPackage
 
+    fun currentScrollDetectionState() = detectionCoordinator.state.value
+
     /**
      * The page of the browser in front, for the features that have websites in their lists.
      */

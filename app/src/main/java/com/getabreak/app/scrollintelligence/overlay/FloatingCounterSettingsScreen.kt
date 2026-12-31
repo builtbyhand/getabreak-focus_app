@@ -92,15 +92,41 @@ fun FloatingCounterSettingsScreen(
                                 onCheckedChange = { enabled ->
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     FloatingCounterSettings.updateEnabled(enabled)
+                                    val det = com.getabreak.app.system_integration.GetabreakAccessibilityService.instance
+                                        ?.currentScrollDetectionState()
                                     FloatingCounterController.syncVisibility(
                                         context = context,
-                                        activePackage = null,
-                                        isShortFormSurfaceActive = false
+                                        activePackage = det?.activePackage,
+                                        isShortFormSurfaceActive = det?.isShortFormSurfaceActive == true
                                     )
                                 }
                             )
                         }
                     )
+
+                    if (config.isEnabled) {
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        ListItem(
+                            headlineContent = { Text("Show counter") },
+                            supportingContent = { Text("Turns off when you tap ✕ on the counter") },
+                            trailingContent = {
+                                Switch(
+                                    checked = config.isVisible,
+                                    onCheckedChange = { visible ->
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        FloatingCounterSettings.updateVisible(visible)
+                                        val det = com.getabreak.app.system_integration.GetabreakAccessibilityService.instance
+                                            ?.currentScrollDetectionState()
+                                        FloatingCounterController.syncVisibility(
+                                            context = context,
+                                            activePackage = det?.activePackage,
+                                            isShortFormSurfaceActive = det?.isShortFormSurfaceActive == true
+                                        )
+                                    }
+                                )
+                            }
+                        )
+                    }
 
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
