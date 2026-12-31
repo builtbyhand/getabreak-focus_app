@@ -11,7 +11,7 @@
     <string name="app_quickSettingsTile_paused">getabreak has been paused for %d minutes.</string>
     <string name="app_quickSettingsTile_noPause">Take another pause in %d minutes.</string>
     <string name="app_brakeTile_until">Until %s</string>
-    <string name="app_accessibilityService_name">getabreak Accessibility Service</string>
+    <string name="app_accessibilityService_name">GetaBreak</string>
     <string name="app_accessibilityService_description">Applies your getabreak rules in real time based on the app you are using.</string>
     <string name="app_notification_action_pause">Pause</string>
     <string name="app_notification_action_resume">Resume</string>

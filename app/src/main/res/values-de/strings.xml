@@ -7,7 +7,7 @@
     <string name="app_quickSettingsTile_paused">getabreak ist für %d Minuten pausiert.</string>
     <string name="app_quickSettingsTile_noPause">Nächste Pause erst in %d Minuten.</string>
     <string name="app_brakeTile_until">Bis %s</string>
-    <string name="app_accessibilityService_name">getabreak-Bedienungshilfe</string>
+    <string name="app_accessibilityService_name">GetaBreak</string>
     <string name="app_accessibilityService_description">Setzt deine Regeln in Echtzeit um, je nachdem, welche App gerade offen ist.</string>
     <string name="app_notification_action_pause">Pause</string>
     <string name="app_notification_action_resume">Fortsetzen</string>
