@@ -19,8 +19,13 @@ import timber.log.Timber
 object FloatingCounterController {
 
     private const val HIDE_DEBOUNCE_MS = 2_000L
+
+    // Tab switches inside single-Activity apps (e.g., Instagram/YouTube bottom tabs) may not emit
+    // TYPE_WINDOW_STATE_CHANGED; hide after 8s of no short-form scroll events and re-show on the next one.
+    private const val IDLE_HIDE_TIMEOUT_MS = 8_000L
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private var pendingHideRunnable: Runnable? = null
+    private var pendingIdleHideRunnable: Runnable? = null
 
     private val _missingOverlayPermission = MutableStateFlow(false)
     val missingOverlayPermission: StateFlow<Boolean> = _missingOverlayPermission.asStateFlow()
@@ -62,7 +67,9 @@ object FloatingCounterController {
         if (shouldShow) {
             cancelPendingHide()
             show(context)
+            scheduleIdleHide(context)
         } else {
+            cancelIdleHide()
             val stopPermanently = !config.isEnabled || !hasPerm || !serviceConnected
             if (stopPermanently) {
                 cancelPendingHide()
@@ -76,6 +83,22 @@ object FloatingCounterController {
     private fun cancelPendingHide() {
         pendingHideRunnable?.let { mainHandler.removeCallbacks(it) }
         pendingHideRunnable = null
+    }
+
+    private fun cancelIdleHide() {
+        pendingIdleHideRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingIdleHideRunnable = null
+    }
+
+    private fun scheduleIdleHide(context: Context) {
+        cancelIdleHide()
+        val appContext = context.applicationContext
+        val runnable = Runnable {
+            pendingIdleHideRunnable = null
+            hide(appContext, stopService = false)
+        }
+        pendingIdleHideRunnable = runnable
+        mainHandler.postDelayed(runnable, IDLE_HIDE_TIMEOUT_MS)
     }
 
     private fun scheduleDebouncedHide(context: Context) {

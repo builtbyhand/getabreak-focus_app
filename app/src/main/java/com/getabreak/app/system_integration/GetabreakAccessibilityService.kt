@@ -527,6 +527,11 @@ open class GetabreakAccessibilityService : AccessibilityService() {
             val eventCls = accessibilityEvent.className?.toString().orEmpty()
             if (com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(eventPkg)) {
                 detectionCoordinator.onForegroundApp(eventPkg, eventCls)
+                com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
+                    this,
+                    eventPkg,
+                    detectionCoordinator.state.value.isShortFormSurfaceActive
+                )
             }
             // the tamper guard stays disabled during a pause, as before; per-feature pause gating
             // for the interventions happens inside handleAppOpenedEvent
