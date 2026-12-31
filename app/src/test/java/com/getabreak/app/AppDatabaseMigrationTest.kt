@@ -80,9 +80,9 @@ class AppDatabaseMigrationTest {
         )
         helper.writableDatabase.close()
 
-        // Open with Room at v7 using MIGRATION_5_6 + MIGRATION_6_7 (Room validates schema on open)
+        // Open with Room at v8 using MIGRATION_5_6 + MIGRATION_6_7 + MIGRATION_7_8 (Room validates schema on open)
         val roomDb = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
-            .addMigrations(AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7)
+            .addMigrations(AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8)
             .allowMainThreadQueries()
             .build()
 
@@ -124,21 +124,14 @@ class AppDatabaseMigrationTest {
                     )
                 )
 
-                roomDb.socialDao().upsertConnection(
-                    com.getabreak.app.data.FriendConnection(
-                        userId = "u1",
-                        username = "peer_one",
-                        friendCode = "PIP-1234-ABCD",
-                        status = "ACCEPTED",
-                        requesterUserId = "me",
-                        recipientUserId = "u1"
-                    )
-                )
-
                 assertEquals(1, roomDb.reelEventDao().getTotalCountForDate(today))
                 assertNotNull(roomDb.scrollingSessionDao().getById("sess-1"))
                 assertEquals(100, roomDb.dailyGoalDao().getGoalForDate(today)?.combinedTarget)
-                assertEquals("peer_one", roomDb.socialDao().getByUserId("u1")?.username)
+                roomDb.openHelper.writableDatabase.query(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('friend_connections','accountability_challenges')"
+                ).use { cursor ->
+                    assertEquals(0, cursor.count)
+                }
             }
         } finally {
             roomDb.close()

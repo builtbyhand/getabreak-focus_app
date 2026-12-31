@@ -15,11 +15,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         DailyWebsiteUsage::class,
         ReelEvent::class,
         ScrollingSession::class,
-        DailyGoal::class,
-        FriendConnection::class,
-        AccountabilityChallenge::class
+        DailyGoal::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = false
 )
 @TypeConverters(LocalDbTypeConverters::class)
@@ -32,7 +30,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun reelEventDao(): ReelEventDao
     abstract fun scrollingSessionDao(): ScrollingSessionDao
     abstract fun dailyGoalDao(): DailyGoalDao
-    abstract fun socialDao(): SocialDao
 
     companion object {
         /** v2 adds the [DailyDeviceStats] table (persisted unlock counts and hour histograms). */
@@ -210,6 +207,14 @@ abstract class AppDatabase : RoomDatabase() {
                         "`createdAtMs` INTEGER NOT NULL, " +
                         "PRIMARY KEY(`challenge_id`))"
                 )
+            }
+        }
+
+        /** v8 drops the removed Friends/social tables. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `friend_connections`")
+                db.execSQL("DROP TABLE IF EXISTS `accountability_challenges`")
             }
         }
     }
