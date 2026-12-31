@@ -121,6 +121,7 @@ fun PenguinRiveMascot(
 
             AndroidView(
                 factory = { ctx ->
+                    RiveAssetLoader.ensureRiveInitialized(ctx)
                     RiveAnimationView(ctx).apply {
                         val loadedNamed = runCatching {
                             setRiveResource(

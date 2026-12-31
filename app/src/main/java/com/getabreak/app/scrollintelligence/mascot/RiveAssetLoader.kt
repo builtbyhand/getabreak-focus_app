@@ -1,6 +1,7 @@
 package com.getabreak.app.scrollintelligence.mascot
 
 import android.content.Context
+import app.rive.runtime.kotlin.core.Rive
 import timber.log.Timber
 
 /**
@@ -8,6 +9,23 @@ import timber.log.Timber
  * if the file has not yet been authored/supplied or is invalid.
  */
 object RiveAssetLoader {
+
+    @Volatile
+    private var riveInitialized = false
+
+    fun ensureRiveInitialized(context: Context): Boolean {
+        if (riveInitialized) return true
+        return synchronized(this) {
+            if (riveInitialized) return@synchronized true
+            runCatching {
+                Rive.init(context.applicationContext)
+                riveInitialized = true
+                true
+            }.onFailure {
+                Timber.e(it, "Failed to initialize Rive native runtime")
+            }.getOrDefault(false)
+        }
+    }
 
     fun resolveRawResId(context: Context): Int {
         return runCatching {
