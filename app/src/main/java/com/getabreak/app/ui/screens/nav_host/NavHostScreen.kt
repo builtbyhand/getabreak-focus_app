@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.getabreak.app.scrollintelligence.overlay.FloatingCounterSettingsScreen
 import com.getabreak.app.ui.screens.about.AboutScreen
 import com.getabreak.app.ui.screens.app_exceptions.ManageAppExceptionsScreen
 import com.getabreak.app.ui.screens.blocking.BlockingScreen
@@ -45,6 +46,7 @@ import com.getabreak.app.ui.screens.rule_groups.NewRuleGroupScreen
 import com.getabreak.app.ui.screens.rule_groups.RuleGroupScreen
 import com.getabreak.app.ui.screens.schedule.FeatureScheduleScreen
 import com.getabreak.app.ui.screens.scroll_intelligence.ScrollIntelligenceScreen
+import com.getabreak.app.ui.screens.settings.MoreToolsScreen
 import com.getabreak.app.ui.screens.shizuku_setup.ShizukuSetupScreen
 import com.getabreak.app.ui.screens.usage_stats.UsageStatsScreen
 import dev.olshevski.navigation.reimagined.AnimatedNavHost
@@ -82,9 +84,8 @@ private data class TopLevelTab(
 )
 
 private val TopLevelTabs = listOf(
-    TopLevelTab(NavigationRoutes.Home, "Home", Icons.Outlined.Home),
-    TopLevelTab(NavigationRoutes.ScrollIntelligence, "Scroll", Icons.Outlined.SlowMotionVideo),
-    TopLevelTab(NavigationRoutes.Blocking, "Blocking", Icons.Outlined.Block),
+    TopLevelTab(NavigationRoutes.Home, "Today", Icons.Outlined.Home),
+    TopLevelTab(NavigationRoutes.Blocking, "Limits", Icons.Outlined.Block),
     TopLevelTab(NavigationRoutes.Progress, "Progress", Icons.Outlined.Insights),
     TopLevelTab(NavigationRoutes.Settings, "Settings", Icons.Outlined.Settings),
 )
@@ -146,6 +147,10 @@ fun NavHostScreen(navViewModel: NavViewModel = viewModel(viewModelStoreOwner = L
                     is NavigationRoutes.Progress -> ProgressScreen()
 
                     is NavigationRoutes.Settings -> AboutScreen(showBackButton = false)
+
+                    is NavigationRoutes.FloatingCounterSettings -> FloatingCounterSettingsScreen()
+
+                    is NavigationRoutes.MoreTools -> MoreToolsScreen()
 
                     is NavigationRoutes.Onboarding -> OnboardingScreen()
 

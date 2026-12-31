@@ -30,6 +30,12 @@ sealed class NavigationRoutes : Parcelable {
     data object Settings : NavigationRoutes()
 
     @Parcelize
+    data object FloatingCounterSettings : NavigationRoutes()
+
+    @Parcelize
+    data object MoreTools : NavigationRoutes()
+
+    @Parcelize
     data object Onboarding : NavigationRoutes()
 
     /** The guided Shizuku setup, for what [goal] names. */
