@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -37,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,8 +80,7 @@ fun FloatingCounterOverlayContent(
             "${state.activeAppCount}"
         }
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Layout(
             modifier = modifier
                 .alpha(state.opacity.coerceIn(0.45f, 1.0f))
                 .pointerInput(Unit) {
@@ -92,8 +91,8 @@ fun FloatingCounterOverlayContent(
                         change.consume()
                         onDragDelta(dragAmount.x, dragAmount.y)
                     }
-                }
-        ) {
+                },
+            content = {
             if (state.size == FloatingCounterSize.LARGE) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -115,10 +114,6 @@ fun FloatingCounterOverlayContent(
 
             Surface(
                 modifier = Modifier
-                    .then(
-                        if (state.size == FloatingCounterSize.LARGE) Modifier.offset(y = (-12).dp)
-                        else Modifier
-                    )
                     .widthIn(min = 84.dp, max = 216.dp)
                     .clickable(onClick = onToggleExpand),
                 shape = RoundedCornerShape(24.dp),
@@ -218,6 +213,27 @@ fun FloatingCounterOverlayContent(
                             }
                         }
                     }
+                }
+            }
+            }
+        ) { measurables, constraints ->
+            val overlapPx = if (state.size == FloatingCounterSize.LARGE) 12.dp.roundToPx() else 0
+            val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+            val width = placeables.maxOfOrNull { it.width } ?: 0
+            val totalHeight = if (placeables.size == 2) {
+                (placeables[0].height + placeables[1].height - overlapPx).coerceAtLeast(0)
+            } else {
+                placeables.sumOf { it.height }
+            }
+            layout(width, totalHeight) {
+                if (placeables.size == 2) {
+                    val circle = placeables[0]
+                    val pill = placeables[1]
+                    circle.placeRelative((width - circle.width) / 2, 0)
+                    pill.placeRelative((width - pill.width) / 2, (circle.height - overlapPx).coerceAtLeast(0))
+                } else if (placeables.size == 1) {
+                    val pill = placeables[0]
+                    pill.placeRelative((width - pill.width) / 2, 0)
                 }
             }
         }
