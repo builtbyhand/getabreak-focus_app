@@ -46,10 +46,10 @@ private const val FACE_CENTER_X = 256f
 private const val FACE_CENTER_Y = 185f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
-internal val PipCharcoalBody = Color(0xFF3A3A3E)
-internal val PipOutlineDark = Color(0xFF232326)
-internal val PipCreamFace = Color(0xFFFFF6E3)
-internal val PipCreamBelly = Color(0xFFFFFAEE)
+internal val PipCharcoalBody = Color(0xFF332F2E)
+internal val PipOutlineDark = Color(0xFF221F1E)
+internal val PipCreamFace = Color(0xFFFFF8EA)
+internal val PipCreamBelly = Color(0xFFFFF8EA)
 internal val PipBlushPink = Color(0xFFF7A9A0)
 internal val PipBeakOrange = Color(0xFFF5A33B)
 internal val PipBeakHighlight = Color(0xFFFFD08A)
@@ -64,72 +64,69 @@ internal val PipShadowColor = Color(0x24000000)
 private const val OUTLINE_WIDTH = 15f
 
 private class PipPaths {
+    // Egg / pear-shaped body under the head
     val body = Path().apply {
-        moveTo(188f, 274f)
-        cubicTo(156f, 304f, 148f, 366f, 162f, 408f)
-        cubicTo(174f, 438f, 212f, 448f, 256f, 448f)
-        cubicTo(300f, 448f, 338f, 438f, 350f, 408f)
-        cubicTo(364f, 366f, 356f, 304f, 324f, 274f)
+        moveTo(180f, 256f)
+        cubicTo(148f, 294f, 138f, 368f, 154f, 412f)
+        cubicTo(168f, 444f, 208f, 454f, 256f, 454f)
+        cubicTo(304f, 454f, 344f, 444f, 358f, 412f)
+        cubicTo(374f, 368f, 364f, 294f, 332f, 256f)
         close()
     }
 
+    // Large oval cream belly occupying most of the front
     val belly = Path().apply {
-        moveTo(256f, 294f)
-        cubicTo(206f, 294f, 178f, 332f, 182f, 382f)
-        cubicTo(186f, 422f, 218f, 436f, 256f, 436f)
-        cubicTo(294f, 436f, 326f, 422f, 330f, 382f)
-        cubicTo(334f, 332f, 306f, 294f, 256f, 294f)
+        moveTo(256f, 282f)
+        cubicTo(198f, 282f, 168f, 328f, 174f, 386f)
+        cubicTo(178f, 428f, 214f, 442f, 256f, 442f)
+        cubicTo(298f, 442f, 334f, 428f, 338f, 386f)
+        cubicTo(344f, 328f, 314f, 282f, 256f, 282f)
         close()
     }
 
+    // Long, flat, tapered flippers attached at the shoulder joint below the head
     val leftWing = Path().apply {
-        moveTo(166f, 296f)
-        cubicTo(126f, 314f, 108f, 356f, 120f, 382f)
-        cubicTo(128f, 398f, 150f, 392f, 166f, 368f)
-        cubicTo(174f, 354f, 176f, 320f, 166f, 296f)
+        moveTo(160f, 286f)
+        cubicTo(132f, 316f, 102f, 366f, 98f, 400f)
+        cubicTo(96f, 414f, 114f, 416f, 128f, 400f)
+        cubicTo(144f, 382f, 158f, 342f, 164f, 306f)
         close()
     }
 
     val rightWing = Path().apply {
-        moveTo(346f, 296f)
-        cubicTo(386f, 314f, 404f, 356f, 392f, 382f)
-        cubicTo(384f, 398f, 362f, 392f, 346f, 368f)
-        cubicTo(338f, 354f, 336f, 320f, 346f, 296f)
+        moveTo(352f, 286f)
+        cubicTo(380f, 316f, 410f, 366f, 414f, 400f)
+        cubicTo(416f, 414f, 398f, 416f, 384f, 400f)
+        cubicTo(368f, 382f, 354f, 342f, 348f, 306f)
         close()
     }
 
+    // Wide orange feet with flat bottom and outward-pointing toe area
     val leftFoot = Path().apply {
-        moveTo(184f, 434f)
-        cubicTo(172f, 444f, 172f, 464f, 186f, 468f)
-        cubicTo(202f, 472f, 224f, 470f, 234f, 460f)
-        cubicTo(240f, 452f, 234f, 436f, 218f, 432f)
-        cubicTo(204f, 429f, 192f, 430f, 184f, 434f)
+        moveTo(182f, 436f)
+        cubicTo(158f, 444f, 152f, 464f, 168f, 470f)
+        cubicTo(188f, 476f, 224f, 474f, 236f, 462f)
+        cubicTo(242f, 454f, 234f, 438f, 216f, 434f)
+        cubicTo(202f, 431f, 190f, 433f, 182f, 436f)
         close()
     }
 
     val rightFoot = Path().apply {
-        moveTo(328f, 434f)
-        cubicTo(340f, 444f, 340f, 464f, 326f, 468f)
-        cubicTo(310f, 472f, 288f, 470f, 278f, 460f)
-        cubicTo(272f, 452f, 278f, 436f, 294f, 432f)
-        cubicTo(308f, 429f, 320f, 430f, 328f, 434f)
+        moveTo(330f, 436f)
+        cubicTo(354f, 444f, 360f, 464f, 344f, 470f)
+        cubicTo(324f, 476f, 288f, 474f, 276f, 462f)
+        cubicTo(270f, 454f, 278f, 438f, 296f, 434f)
+        cubicTo(310f, 431f, 322f, 433f, 330f, 436f)
         close()
     }
 
+    // Smooth round head with no ear-like side bumps
     val head = Path().apply {
-        // Huge round chibi head with slight chubby cheek curve and top hair tuft
-        moveTo(256f, 74f)
-        // Hair tuft right curve + main tuft
-        cubicTo(248f, 52f, 260f, 42f, 270f, 48f)
-        cubicTo(266f, 58f, 270f, 66f, 278f, 74f)
-        // Right side of head
-        cubicTo(356f, 78f, 404f, 134f, 404f, 206f)
-        cubicTo(404f, 270f, 352f, 304f, 256f, 304f)
-        // Left side of head
-        cubicTo(160f, 304f, 108f, 270f, 108f, 206f)
-        cubicTo(108f, 134f, 156f, 78f, 236f, 74f)
-        cubicTo(234f, 62f, 240f, 50f, 248f, 54f)
-        cubicTo(248f, 62f, 250f, 68f, 256f, 74f)
+        moveTo(256f, 64f)
+        cubicTo(334f, 64f, 384f, 114f, 384f, 184f)
+        cubicTo(384f, 252f, 334f, 294f, 256f, 294f)
+        cubicTo(178f, 294f, 128f, 252f, 128f, 184f)
+        cubicTo(128f, 114f, 178f, 64f, 256f, 64f)
         close()
     }
 
@@ -185,7 +182,8 @@ fun PipCanvas(
     bodyScaleY: Float = 1f,
     blinkScaleY: Float = 0.02f,
     effectPhase: Float = 0.25f,
-    zoomFace: Boolean = false
+    zoomFace: Boolean = false,
+    silhouetteOnly: Boolean = false
 ) {
     PipCanvas(
         poseProvider = { pose },
@@ -196,7 +194,8 @@ fun PipCanvas(
         bodyScaleYProvider = { bodyScaleY },
         blinkScaleYProvider = { blinkScaleY },
         effectPhaseProvider = { effectPhase },
-        zoomFace = zoomFace
+        zoomFace = zoomFace,
+        silhouetteOnly = silhouetteOnly
     )
 }
 
@@ -210,7 +209,8 @@ fun PipCanvas(
     bodyScaleYProvider: () -> Float = { 1f },
     blinkScaleYProvider: () -> Float = { 0.02f },
     effectPhaseProvider: () -> Float = { 0.25f },
-    zoomFace: Boolean = false
+    zoomFace: Boolean = false,
+    silhouetteOnly: Boolean = false
 ) {
     val paths = remember { PipPaths() }
 
@@ -282,32 +282,50 @@ fun PipCanvas(
             }) {
                 // Feet (behind body bottom, with individual lift for stomping/hopping)
                 withTransform({ translate(left = 0f, top = pose.leftFootLiftY) }) {
-                    drawFoot(paths.leftFoot, toeStartX = 194f, outlineStroke = outlineStroke, showToes = showFineDetails)
+                    drawFoot(
+                        paths.leftFoot,
+                        toeStartX = 176f,
+                        toeDirection = -1f,
+                        outlineStroke = outlineStroke,
+                        showToes = showFineDetails && !silhouetteOnly,
+                        silhouetteOnly = silhouetteOnly
+                    )
                 }
                 withTransform({ translate(left = 0f, top = pose.rightFootLiftY) }) {
-                    drawFoot(paths.rightFoot, toeStartX = 294f, outlineStroke = outlineStroke, showToes = showFineDetails)
+                    drawFoot(
+                        paths.rightFoot,
+                        toeStartX = 336f,
+                        toeDirection = 1f,
+                        outlineStroke = outlineStroke,
+                        showToes = showFineDetails && !silhouetteOnly,
+                        silhouetteOnly = silhouetteOnly
+                    )
                 }
 
-                // Wings (with raiseY + rotation)
+                // Shoulder-mounted flippers
                 drawWing(
                     path = paths.leftWing,
-                    pivot = Offset(164f, 304f),
+                    pivot = Offset(158f, 290f),
                     raiseY = pose.leftWingRaiseY,
                     rotationRad = pose.leftWingRotationRad,
-                    outlineStroke = outlineStroke
+                    outlineStroke = outlineStroke,
+                    silhouetteOnly = silhouetteOnly
                 )
                 drawWing(
                     path = paths.rightWing,
-                    pivot = Offset(348f, 304f),
+                    pivot = Offset(354f, 290f),
                     raiseY = pose.rightWingRaiseY,
                     rotationRad = pose.rightWingRotationRad,
-                    outlineStroke = outlineStroke
+                    outlineStroke = outlineStroke,
+                    silhouetteOnly = silhouetteOnly
                 )
 
                 // Body + belly
-                drawPath(paths.body, color = PipCharcoalBody)
-                drawPath(paths.body, color = PipOutlineDark, style = outlineStroke)
-                drawPath(paths.belly, color = PipCreamBelly)
+                drawPath(paths.body, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
+                drawPath(paths.body, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
+                if (!silhouetteOnly) {
+                    drawPath(paths.belly, color = PipCreamBelly)
+                }
 
                 // Head group (independent headOffsetY + headTiltRad)
                 withTransform({
@@ -317,9 +335,12 @@ fun PipCanvas(
                         pivot = Offset(HEAD_CENTER_X, HEAD_CENTER_Y)
                     )
                 }) {
-                    drawPath(paths.head, color = PipCharcoalBody)
-                    drawPath(paths.faceLobes, color = facePatchColor)
-                    drawPath(paths.head, color = PipOutlineDark, style = outlineStroke)
+                    drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
+                    if (!silhouetteOnly) {
+                        drawPath(paths.faceLobes, color = facePatchColor)
+                    }
+                    drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
+                    if (silhouetteOnly) return@withTransform
 
                     // Extra spiky hair tuft when Surprised
                     if (pose.hairTuftSpiky > 0.25f) {
@@ -421,34 +442,38 @@ private fun DrawScope.drawWing(
     pivot: Offset,
     raiseY: Float,
     rotationRad: Float,
-    outlineStroke: Stroke
+    outlineStroke: Stroke,
+    silhouetteOnly: Boolean
 ) {
     withTransform({
         translate(left = 0f, top = raiseY)
         rotate(degrees = rotationRad * RAD_TO_DEG, pivot = pivot)
     }) {
-        drawPath(path, color = PipCharcoalBody)
-        drawPath(path, color = PipOutlineDark, style = outlineStroke)
+        drawPath(path, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
+        drawPath(path, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
     }
 }
 
 private fun DrawScope.drawFoot(
     path: Path,
     toeStartX: Float,
+    toeDirection: Float,
     outlineStroke: Stroke,
-    showToes: Boolean
+    showToes: Boolean,
+    silhouetteOnly: Boolean
 ) {
-    drawPath(path, color = PipBeakOrange)
-    drawPath(path, color = PipOutlineDark, style = outlineStroke)
+    drawPath(path, color = if (silhouetteOnly) Color.Black else PipBeakOrange)
+    drawPath(path, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
     if (!showToes) return
-    val toeStroke = Stroke(width = 5f, cap = StrokeCap.Round)
+    val toeStrokeWidth = 5f
     for (i in 0..2) {
-        val x = toeStartX + i * 11f
+        val x = toeStartX + toeDirection * i * 13f
+        val endX = x + toeDirection * (2f - i) * 3f
         drawLine(
             color = PipOutlineDark,
             start = Offset(x, 456f),
-            end = Offset(x, 466f),
-            strokeWidth = toeStroke.width,
+            end = Offset(endX, 469f),
+            strokeWidth = toeStrokeWidth,
             cap = StrokeCap.Round
         )
     }
@@ -1001,6 +1026,18 @@ private fun DrawScope.drawPipEffects(
             color = Color.White.copy(alpha = alpha * 0.85f),
             radius = r * 0.28f,
             center = Offset(bx - r * 0.35f, by - r * 0.35f)
+        )
+    }
+}
+
+@Preview(name = "Silhouette Test 120dp", showBackground = true, backgroundColor = 0xFFFFFFFF)
+@Composable
+private fun PipSilhouettePreview() {
+    Box(modifier = Modifier.padding(16.dp), contentAlignment = Alignment.Center) {
+        PipCanvas(
+            pose = PipPoses.forMood(PipMood.CALM),
+            modifier = Modifier.size(120.dp),
+            silhouetteOnly = true
         )
     }
 }
