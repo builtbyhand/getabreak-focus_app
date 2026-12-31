@@ -44,12 +44,21 @@ data class PipPose(
     val teethAlpha: Float = 0f,
     val tongueAlpha: Float = 0f,
     val blushAlpha: Float = 0.35f,
+    val blushR: Float = 0.97f,
+    val blushG: Float = 0.66f,
+    val blushB: Float = 0.63f,
 
-    // Face tint (RGB 0..1 + blend alpha 0..1)
+    // Face tint (RGB 0..1 + blend alpha clamped to max 0.08 so lobes stay near-white cream)
     val faceTintR: Float = 1f,
-    val faceTintG: Float = 0.96f,
-    val faceTintB: Float = 0.89f,
+    val faceTintG: Float = 0.97f,
+    val faceTintB: Float = 0.92f,
     val faceTintAlpha: Float = 0f,
+
+    // Soft translucent flush overlay over cheeks and brow area (alpha at most 0.25)
+    val flushR: Float = 0.97f,
+    val flushG: Float = 0.66f,
+    val flushB: Float = 0.63f,
+    val flushAlpha: Float = 0f,
 
     // Head, hair tuft, body, wings & feet
     val headTiltRad: Float = 0f,
@@ -85,8 +94,8 @@ data class PipPose(
         leftBrowOpacity, rightBrowOpacity, leftBrowYOffset, rightBrowYOffset,
         leftBrowRotationRad, rightBrowRotationRad, browThicknessScale, furrowCreaseAlpha,
         beakScaleX, beakScaleY, mouthCurve, mouthOpen, mouthWidthScale,
-        mouthWavyAmount, mouthCrookedTilt, teethAlpha, tongueAlpha, blushAlpha,
-        faceTintR, faceTintG, faceTintB, faceTintAlpha,
+        mouthWavyAmount, mouthCrookedTilt, teethAlpha, tongueAlpha, blushAlpha, blushR, blushG, blushB,
+        faceTintR, faceTintG, faceTintB, faceTintAlpha, flushR, flushG, flushB, flushAlpha,
         headTiltRad, headOffsetY, hairTuftSpiky,
         bodyRotationRad, bodyScaleX, bodyScaleY, bodyOffsetY,
         leftWingRotationRad, rightWingRotationRad, leftWingRaiseY, rightWingRaiseY,
@@ -95,6 +104,22 @@ data class PipPose(
         sparkleStrength, confettiStrength, sleepZzzStrength, snoreBubbleStrength,
         questionMarkStrength, exclamationStrength
     ).all { it.isFinite() }
+
+    /**
+     * Resolves the RGB components of the cream face lobes after applying the bounded
+     * face tint (`<= 8%`) over `#FFF8EA`.
+     */
+    fun resolvedFaceRgb(): Triple<Float, Float, Float> {
+        val baseR = 1.0f
+        val baseG = 248f / 255f
+        val baseB = 234f / 255f
+        val a = faceTintAlpha.coerceIn(0f, 0.08f)
+        return Triple(
+            baseR + (faceTintR - baseR) * a,
+            baseG + (faceTintG - baseG) * a,
+            baseB + (faceTintB - baseB) * a
+        )
+    }
 
     /**
      * Euclidean distance over normalized key expressive parameters to verify
@@ -175,10 +200,17 @@ data class PipPose(
                 teethAlpha = f(a.teethAlpha, b.teethAlpha),
                 tongueAlpha = f(a.tongueAlpha, b.tongueAlpha),
                 blushAlpha = f(a.blushAlpha, b.blushAlpha),
+                blushR = f(a.blushR, b.blushR),
+                blushG = f(a.blushG, b.blushG),
+                blushB = f(a.blushB, b.blushB),
                 faceTintR = f(a.faceTintR, b.faceTintR),
                 faceTintG = f(a.faceTintG, b.faceTintG),
                 faceTintB = f(a.faceTintB, b.faceTintB),
                 faceTintAlpha = f(a.faceTintAlpha, b.faceTintAlpha),
+                flushR = f(a.flushR, b.flushR),
+                flushG = f(a.flushG, b.flushG),
+                flushB = f(a.flushB, b.flushB),
+                flushAlpha = f(a.flushAlpha, b.flushAlpha),
                 headTiltRad = f(a.headTiltRad, b.headTiltRad),
                 headOffsetY = f(a.headOffsetY, b.headOffsetY),
                 hairTuftSpiky = f(a.hairTuftSpiky, b.hairTuftSpiky),
@@ -244,9 +276,13 @@ object PipPoses {
             tongueAlpha = 1.0f,
             blushAlpha = 0.85f,
             faceTintR = 1.0f,
-            faceTintG = 0.82f,
-            faceTintB = 0.78f,
-            faceTintAlpha = 0.14f,
+            faceTintG = 0.86f,
+            faceTintB = 0.82f,
+            faceTintAlpha = 0.06f,
+            flushR = 0.97f,
+            flushG = 0.66f,
+            flushB = 0.63f,
+            flushAlpha = 0.14f,
             headTiltRad = -0.04f,
             leftWingRotationRad = 0.55f,
             rightWingRotationRad = -0.55f,
@@ -277,9 +313,13 @@ object PipPoses {
             tongueAlpha = 1.0f,
             blushAlpha = 0.92f,
             faceTintR = 1.0f,
-            faceTintG = 0.85f,
-            faceTintB = 0.72f,
-            faceTintAlpha = 0.18f,
+            faceTintG = 0.88f,
+            faceTintB = 0.78f,
+            faceTintAlpha = 0.06f,
+            flushR = 0.98f,
+            flushG = 0.68f,
+            flushB = 0.60f,
+            flushAlpha = 0.18f,
             bodyScaleX = 0.96f,
             bodyScaleY = 1.06f,
             bodyOffsetY = -10f,
@@ -313,11 +353,18 @@ object PipPoses {
             mouthCurve = -0.85f,
             mouthOpen = 0.18f,
             mouthWidthScale = 0.78f,
-            blushAlpha = 0.08f,
-            faceTintR = 0.72f,
-            faceTintG = 0.84f,
+            blushAlpha = 0.15f,
+            blushR = 0.65f,
+            blushG = 0.78f,
+            blushB = 0.94f,
+            faceTintR = 0.75f,
+            faceTintG = 0.86f,
             faceTintB = 0.98f,
-            faceTintAlpha = 0.24f,
+            faceTintAlpha = 0.07f,
+            flushR = 0.56f,
+            flushG = 0.76f,
+            flushB = 0.96f,
+            flushAlpha = 0.18f,
             headTiltRad = -0.09f,
             headOffsetY = 10f,
             bodyScaleX = 1.04f,
@@ -353,11 +400,18 @@ object PipPoses {
             mouthOpen = 0.65f,
             mouthWidthScale = 1.32f,
             teethAlpha = 1.0f,
-            blushAlpha = 0.55f,
-            faceTintR = 0.96f,
-            faceTintG = 0.42f,
-            faceTintB = 0.30f,
-            faceTintAlpha = 0.34f,
+            blushAlpha = 0.72f,
+            blushR = 0.94f,
+            blushG = 0.36f,
+            blushB = 0.30f,
+            faceTintR = 0.98f,
+            faceTintG = 0.76f,
+            faceTintB = 0.70f,
+            faceTintAlpha = 0.07f,
+            flushR = 0.94f,
+            flushG = 0.36f,
+            flushB = 0.28f,
+            flushAlpha = 0.24f,
             headTiltRad = 0.05f,
             headOffsetY = 6f,
             bodyScaleX = 1.07f,
@@ -422,7 +476,11 @@ object PipPoses {
             faceTintR = 0.85f,
             faceTintG = 0.84f,
             faceTintB = 0.96f,
-            faceTintAlpha = 0.14f,
+            faceTintAlpha = 0.04f,
+            flushR = 0.72f,
+            flushG = 0.74f,
+            flushB = 0.94f,
+            flushAlpha = 0.12f,
             headTiltRad = 0.12f,
             headOffsetY = 8f,
             bodyScaleX = 1.03f,
@@ -487,7 +545,11 @@ object PipPoses {
             faceTintR = 0.80f,
             faceTintG = 0.94f,
             faceTintB = 0.90f,
-            faceTintAlpha = 0.25f,
+            faceTintAlpha = 0.07f,
+            flushR = 0.65f,
+            flushG = 0.88f,
+            flushB = 0.86f,
+            flushAlpha = 0.14f,
             headOffsetY = 5f,
             bodyScaleX = 0.96f,
             bodyScaleY = 0.98f,

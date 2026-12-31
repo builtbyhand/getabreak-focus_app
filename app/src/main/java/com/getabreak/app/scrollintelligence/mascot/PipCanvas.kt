@@ -239,8 +239,8 @@ fun PipCanvas(
             green = pose.faceTintG.coerceIn(0f, 1f),
             blue = pose.faceTintB.coerceIn(0f, 1f)
         )
-        val baseCream = if (faceTint == Color.Transparent) PipCreamFace else lerp(PipCreamFace, faceTint, 0.08f)
-        val facePatchColor = lerp(baseCream, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.6f))
+        // Face lobes stay near-white cream (#FFF8EA), shifted at most 8% toward the mood colour
+        val facePatchColor = lerp(PipCreamFace, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.08f))
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
         val sizeDp = size.minDimension / density
         val isSmall = sizeDp <= 40f
@@ -349,6 +349,34 @@ fun PipCanvas(
                     drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
                     if (!silhouetteOnly) {
                         drawPath(paths.faceLobes, color = facePatchColor)
+                        // Soft translucent flush over cheek and brow area (alpha at most 0.25)
+                        if (pose.flushAlpha > 0.01f) {
+                            val flushColor = Color(
+                                red = pose.flushR.coerceIn(0f, 1f),
+                                green = pose.flushG.coerceIn(0f, 1f),
+                                blue = pose.flushB.coerceIn(0f, 1f),
+                                alpha = pose.flushAlpha.coerceIn(0f, 0.25f)
+                            )
+                            clipPath(paths.faceLobes) {
+                                // Brow-area flush
+                                drawOval(
+                                    color = flushColor.copy(alpha = flushColor.alpha * 0.75f),
+                                    topLeft = Offset(152f, 128f),
+                                    size = Size(208f, 64f)
+                                )
+                                // Cheek-area flush
+                                drawOval(
+                                    color = flushColor,
+                                    topLeft = Offset(138f, 206f),
+                                    size = Size(72f, 52f)
+                                )
+                                drawOval(
+                                    color = flushColor,
+                                    topLeft = Offset(302f, 206f),
+                                    size = Size(72f, 52f)
+                                )
+                            }
+                        }
                     }
                     drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
                     if (!silhouetteOnly) {
@@ -381,7 +409,12 @@ fun PipCanvas(
                         // Blush ovals (raised slightly during happy squint)
                         if (pose.blushAlpha > 0.01f) {
                             val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
-                            val blushColor = PipBlushPink.copy(alpha = pose.blushAlpha.coerceIn(0f, 1f))
+                            val blushColor = Color(
+                                red = pose.blushR.coerceIn(0f, 1f),
+                                green = pose.blushG.coerceIn(0f, 1f),
+                                blue = pose.blushB.coerceIn(0f, 1f),
+                                alpha = pose.blushAlpha.coerceIn(0f, 1f)
+                            )
                             drawOval(
                                 color = blushColor,
                                 topLeft = Offset(146f, 224f + blushLiftY),

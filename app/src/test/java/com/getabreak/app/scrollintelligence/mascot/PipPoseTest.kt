@@ -22,7 +22,12 @@ class PipPoseTest {
             assertTrue("mouthCurve out of range in $mood", p.mouthCurve in -1f..1f)
             assertTrue("mouthOpen out of range in $mood", p.mouthOpen in 0f..1f)
             assertTrue("blushAlpha out of range in $mood", p.blushAlpha in 0f..1f)
-            assertTrue("faceTintAlpha out of range in $mood", p.faceTintAlpha in 0f..0.5f)
+            assertTrue("faceTintAlpha exceeds 8% in $mood", p.faceTintAlpha in 0f..0.08f)
+            assertTrue("flushAlpha exceeds 25% in $mood", p.flushAlpha in 0f..0.25f)
+            val (r, g, b) = p.resolvedFaceRgb()
+            assertTrue("Face red left near-white range in $mood: $r", r >= 0.94f)
+            assertTrue("Face green left near-white range in $mood: $g", g >= 0.92f)
+            assertTrue("Face blue left near-white range in $mood: $b", b >= 0.88f)
             assertTrue("bodyScaleX out of range in $mood", p.bodyScaleX in 0.85f..1.15f)
             assertTrue("bodyScaleY out of range in $mood", p.bodyScaleY in 0.85f..1.15f)
         }
