@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -107,13 +110,14 @@ fun PenguinRiveMascot(
         modifier = containerMod
     ) {
         if (!useFallback && rawResId != 0) {
+            val sizePx = with(LocalDensity.current) { size.toPx() }
             val riveModifier = if (zoomFace) {
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer(
                         scaleX = 1.65f,
                         scaleY = 1.65f,
-                        translationY = size.value * 0.35f
+                        translationY = sizePx * 0.35f
                     )
             } else {
                 Modifier.fillMaxSize()
@@ -293,6 +297,30 @@ private fun PenguinFaceFallback(
         drawCircle(
             color = Color(0x22000000),
             style = Stroke(width = w * 0.02f)
+        )
+    }
+}
+
+@Preview(name = "Pip Zoomed 2x")
+@Composable
+private fun PenguinMascotZoomed2xPreview() {
+    androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(2f)) {
+        PenguinFaceFallback(
+            mood = PipMood.CALM,
+            backdropColor = moodBackdropColor(PipMood.CALM),
+            modifier = Modifier.size(60.dp)
+        )
+    }
+}
+
+@Preview(name = "Pip Zoomed 3x")
+@Composable
+private fun PenguinMascotZoomed3xPreview() {
+    androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides Density(3f)) {
+        PenguinFaceFallback(
+            mood = PipMood.HAPPY,
+            backdropColor = moodBackdropColor(PipMood.HAPPY),
+            modifier = Modifier.size(60.dp)
         )
     }
 }
