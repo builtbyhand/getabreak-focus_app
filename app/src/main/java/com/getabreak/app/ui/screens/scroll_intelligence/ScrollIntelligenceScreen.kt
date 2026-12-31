@@ -61,7 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.getabreak.app.data.ScrollingSession
-import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterPermissionCard
 import com.getabreak.app.ui.widgets.SectionHeader
@@ -411,7 +411,7 @@ private fun DailyOverviewSection(
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    PenguinRiveMascot(
+                    PenguinMascot(
                         state = state.mascotState,
                         size = 52.dp
                     )

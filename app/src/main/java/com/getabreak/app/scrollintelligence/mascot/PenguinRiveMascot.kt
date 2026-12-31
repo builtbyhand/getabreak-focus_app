@@ -39,36 +39,6 @@ import app.rive.runtime.kotlin.core.Fit
 import timber.log.Timber
 
 /**
- * Returns a calm, expressive backdrop color for Pip's current [PipMood],
- * smoothly animated across mood transitions.
- */
-fun moodBackdropColor(mood: PipMood): Color = when (mood) {
-    PipMood.CALM -> Color(0xFFE3F2F1)
-    PipMood.HAPPY -> Color(0xFFDDF5E4)
-    PipMood.EXCITED -> Color(0xFFFFF3CC)
-    PipMood.LOVE -> Color(0xFFFCE4EC)
-    PipMood.CURIOUS -> Color(0xFFE1F0FF)
-    PipMood.SLEEPY -> Color(0xFFE8E6F5)
-    PipMood.NERVOUS -> Color(0xFFFFEDD5)
-    PipMood.SAD -> Color(0xFFE0E7EF)
-    PipMood.ANGRY -> Color(0xFFFEE2E2)
-    PipMood.SURPRISED -> Color(0xFFFFE8D6)
-}
-
-fun moodAccentColor(mood: PipMood): Color = when (mood) {
-    PipMood.CALM -> Color(0xFF43B7B5)
-    PipMood.HAPPY -> Color(0xFF2E9E5B)
-    PipMood.EXCITED -> Color(0xFFD97706)
-    PipMood.LOVE -> Color(0xFFDB2777)
-    PipMood.CURIOUS -> Color(0xFF2563EB)
-    PipMood.SLEEPY -> Color(0xFF6366F1)
-    PipMood.NERVOUS -> Color(0xFFEA580C)
-    PipMood.SAD -> Color(0xFF64748B)
-    PipMood.ANGRY -> Color(0xFFDC2626)
-    PipMood.SURPRISED -> Color(0xFFE11D48)
-}
-
-/**
  * Reusable Rive-powered Penguin Mascot component.
  *
  * - Creates [RiveAnimationView] inside `AndroidView(factory)` to prevent parent-attachment crashes.

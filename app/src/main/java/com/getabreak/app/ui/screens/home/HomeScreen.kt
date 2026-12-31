@@ -94,7 +94,7 @@ import com.getabreak.app.ui.screens.nav_host.NavViewModel
 import com.getabreak.app.ui.screens.nav_host.NavigationRoutes
 import com.getabreak.app.ui.widgets.AccessibilityDisclosureSupport
 import com.getabreak.app.rules.Step
-import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
 import com.getabreak.app.scrollintelligence.mascot.moodAccentColor
 import com.getabreak.app.ui.screens.progress.ProgressViewModel
 import com.getabreak.app.ui.screens.scroll_intelligence.ScrollIntelligenceViewModel
@@ -392,7 +392,7 @@ private fun HomeScreenContent(it: PaddingValues) {
                                 )
                             )
                         }
-                        PenguinRiveMascot(
+                        PenguinMascot(
                             state = siState.mascotState,
                             size = 68.dp,
                             zoomFace = true,

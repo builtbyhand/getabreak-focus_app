@@ -68,7 +68,7 @@ object PenguinRiveContract {
 }
 
 /**
- * Resolved immutable mascot state consumed by [PenguinRiveMascot] and overlays/screens.
+ * Resolved immutable mascot state consumed by [PenguinMascot] and overlays/screens.
  */
 data class PenguinMascotState(
     val moodProgress: Float = 0.0f,

@@ -40,7 +40,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
 import com.getabreak.app.scrollintelligence.mascot.moodAccentColor
 import com.getabreak.app.scrollintelligence.mascot.moodBackdropColor
 import com.getabreak.app.ui.theme.GetabreakTheme
@@ -103,7 +103,7 @@ fun FloatingCounterOverlayContent(
                         .border(2.dp, moodAccent, CircleShape)
                         .clickable(onClick = onToggleExpand)
                 ) {
-                    PenguinRiveMascot(
+                    PenguinMascot(
                         state = state.mascotState,
                         size = 62.dp,
                         zoomFace = true,

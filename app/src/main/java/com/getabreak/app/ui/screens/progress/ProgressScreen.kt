@@ -39,7 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.getabreak.app.scrollintelligence.habits.DailyGoalStatus
-import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
 import com.getabreak.app.ui.screens.nav_host.NavViewModel
 import com.getabreak.app.ui.screens.nav_host.NavigationRoutes
 import com.getabreak.app.ui.screens.scroll_intelligence.PeriodSelectorRow
@@ -98,7 +98,7 @@ fun ProgressScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        PenguinRiveMascot(
+                        PenguinMascot(
                             state = state.mascotState,
                             size = 64.dp
                         )
