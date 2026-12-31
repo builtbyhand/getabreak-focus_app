@@ -106,6 +106,7 @@ class DetectionCoordinator(
         scope.launch {
             runCatching {
                 val today = todayProvider()
+                currentSink.backfillMissingZeroDays(today)
                 val persisted = currentSink.loadCountsForDate(today)
                 val persistedConfirmed = currentSink.loadConfirmedCountsForDate(today)
                 synchronized(this@DetectionCoordinator) {

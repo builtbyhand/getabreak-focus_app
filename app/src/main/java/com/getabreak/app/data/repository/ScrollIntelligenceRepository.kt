@@ -24,6 +24,7 @@ interface ScrollIntelligenceSink {
     suspend fun loadCountsForDate(date: LocalDate): Map<String, Int>
     suspend fun loadConfirmedCountsForDate(date: LocalDate): Map<String, Int> = emptyMap()
     suspend fun recordDailyRolloverGoal(date: LocalDate, totalDetected: Int) {}
+    suspend fun backfillMissingZeroDays(today: LocalDate) {}
 }
 
 @Singleton
@@ -99,7 +100,7 @@ class ScrollIntelligenceRepository @Inject constructor(
         val existing = dailyGoalDao.getGoalForDate(date)
         val config = ScrollIntelligenceSettings.snapshot()
         val target = existing?.combinedTarget ?: config.combinedDailyTarget
-        val completed = existing?.isCompleted ?: (totalDetected <= target)
+        val completed = totalDetected <= target
         dailyGoalDao.upsert(
             DailyGoal(
                 date = date,
@@ -107,12 +108,34 @@ class ScrollIntelligenceRepository @Inject constructor(
                 perAppTargetsJson = existing?.perAppTargetsJson
                     ?: ScrollIntelligenceSettings.perAppLimitsAsJson(),
                 isCompleted = completed,
-                totalDetectedAtCompletion = if (completed) {
-                    existing?.totalDetectedAtCompletion ?: totalDetected
-                } else {
-                    existing?.totalDetectedAtCompletion ?: totalDetected
-                }
+                totalDetectedAtCompletion = existing?.totalDetectedAtCompletion ?: totalDetected
             )
         )
+    }
+
+    override suspend fun backfillMissingZeroDays(today: LocalDate) {
+        val allGoals = dailyGoalDao.getAllGoals()
+        val config = ScrollIntelligenceSettings.snapshot()
+        val latestGoalDate = allGoals.maxOfOrNull { it.date }
+        if (latestGoalDate != null) {
+            var cursor: LocalDate = latestGoalDate
+            while (cursor.isBefore(today)) {
+                val count = loadCountsForDate(cursor).values.sum()
+                recordDailyRolloverGoal(cursor, count)
+                cursor = cursor.plusDays(1)
+            }
+        }
+        // Anchor today so if the process is killed overnight, tomorrow knows the app was active today.
+        if (dailyGoalDao.getGoalForDate(today) == null) {
+            dailyGoalDao.upsert(
+                DailyGoal(
+                    date = today,
+                    combinedTarget = config.combinedDailyTarget,
+                    perAppTargetsJson = ScrollIntelligenceSettings.perAppLimitsAsJson(),
+                    isCompleted = false,
+                    totalDetectedAtCompletion = 0
+                )
+            )
+        }
     }
 }
