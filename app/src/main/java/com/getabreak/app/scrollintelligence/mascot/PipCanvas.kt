@@ -43,7 +43,7 @@ private const val BODY_RIG_Y = 360f
 private const val HEAD_CENTER_X = 256f
 private const val HEAD_CENTER_Y = 192f
 private const val FACE_CENTER_X = 256f
-private const val FACE_CENTER_Y = 205f
+private const val FACE_CENTER_Y = 185f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
 internal val PipCharcoalBody = Color(0xFF3A3A3E)
@@ -238,7 +238,13 @@ fun PipCanvas(
         val baseCream = if (faceTint == Color.Transparent) PipCreamFace else lerp(PipCreamFace, faceTint, 0.08f)
         val facePatchColor = lerp(baseCream, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.6f))
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
-        val zoomFactor = if (zoomFace) 1.52f else 1f
+        val sizeDp = size.minDimension / density
+        val isSmall = sizeDp <= 40f
+        val outlineMultiplier = if (isSmall) 1.45f else 1f
+        val detailMultiplier = if (isSmall) 1.5f else 1f
+        val eyeBoost = if (isSmall) 1.15f else 1f
+        val showFineDetails = !isSmall
+        val zoomFactor = if (zoomFace) 1.48f else 1f
         val effectiveScale = baseScale * zoomFactor
 
         withTransform({
@@ -256,7 +262,7 @@ fun PipCanvas(
             scale(scaleX = effectiveScale, scaleY = effectiveScale, pivot = Offset.Zero)
         }) {
             val outlineStroke = Stroke(
-                width = OUTLINE_WIDTH,
+                width = OUTLINE_WIDTH * outlineMultiplier,
                 cap = StrokeCap.Round,
                 join = StrokeJoin.Round
             )
@@ -283,10 +289,10 @@ fun PipCanvas(
             }) {
                 // Feet (behind body bottom, with individual lift for stomping/hopping)
                 withTransform({ translate(left = 0f, top = pose.leftFootLiftY) }) {
-                    drawFoot(paths.leftFoot, toeStartX = 194f, outlineStroke = outlineStroke)
+                    drawFoot(paths.leftFoot, toeStartX = 194f, outlineStroke = outlineStroke, showToes = showFineDetails)
                 }
                 withTransform({ translate(left = 0f, top = pose.rightFootLiftY) }) {
-                    drawFoot(paths.rightFoot, toeStartX = 294f, outlineStroke = outlineStroke)
+                    drawFoot(paths.rightFoot, toeStartX = 294f, outlineStroke = outlineStroke, showToes = showFineDetails)
                 }
 
                 // Wings (with raiseY + rotation)
@@ -367,25 +373,27 @@ fun PipCanvas(
                     // Eyes, lids, pupils & brows
                     drawPipEye(
                         center = Offset(198f, 200f),
-                        scaleX = pose.leftEyeScaleX,
-                        scaleY = pose.leftEyeScaleY,
+                        scaleX = pose.leftEyeScaleX * eyeBoost,
+                        scaleY = pose.leftEyeScaleY * eyeBoost,
                         isLeft = true,
                         pose = pose,
                         blinkScaleY = blinkScaleY,
+                        showSmallHighlight = showFineDetails,
                         clipPathBuffer = paths.eyeClipLeft,
                         paths = paths
                     )
                     drawPipEye(
                         center = Offset(314f, 200f),
-                        scaleX = pose.rightEyeScaleX,
-                        scaleY = pose.rightEyeScaleY,
+                        scaleX = pose.rightEyeScaleX * eyeBoost,
+                        scaleY = pose.rightEyeScaleY * eyeBoost,
                         isLeft = false,
                         pose = pose,
                         blinkScaleY = blinkScaleY,
+                        showSmallHighlight = showFineDetails,
                         clipPathBuffer = paths.eyeClipRight,
                         paths = paths
                     )
-                    drawPipBrows(pose)
+                    drawPipBrows(pose, detailMultiplier)
 
                     // Beak (scaled around its center (256, 224))
                     withTransform({
@@ -408,7 +416,7 @@ fun PipCanvas(
                     drawPipMouth(pose, paths)
 
                     // Head-anchored effects (anger mark, steam, tears, sweat, sparkles, confetti, ?, !, Zzz, bubble)
-                    drawPipEffects(pose, effectPhase, paths)
+                    drawPipEffects(pose, effectPhase, detailMultiplier, paths)
                 }
             }
         }
@@ -434,10 +442,12 @@ private fun DrawScope.drawWing(
 private fun DrawScope.drawFoot(
     path: Path,
     toeStartX: Float,
-    outlineStroke: Stroke
+    outlineStroke: Stroke,
+    showToes: Boolean
 ) {
     drawPath(path, color = PipBeakOrange)
     drawPath(path, color = PipOutlineDark, style = outlineStroke)
+    if (!showToes) return
     val toeStroke = Stroke(width = 5f, cap = StrokeCap.Round)
     for (i in 0..2) {
         val x = toeStartX + i * 11f
@@ -458,6 +468,7 @@ private fun DrawScope.drawPipEye(
     isLeft: Boolean,
     pose: PipPose,
     blinkScaleY: Float,
+    showSmallHighlight: Boolean,
     clipPathBuffer: Path,
     paths: PipPaths
 ) {
@@ -567,14 +578,16 @@ private fun DrawScope.drawPipEye(
                     center = hCenter
                 )
             }
-            drawCircle(
-                color = Color.White,
-                radius = 3.4f * hScale,
-                center = Offset(
-                    center.x + rx * 0.30f + pose.pupilOffsetX * 4f,
-                    center.y + effectiveRy * 0.28f + pose.pupilOffsetY * 4f
+            if (showSmallHighlight) {
+                drawCircle(
+                    color = Color.White,
+                    radius = 3.4f * hScale,
+                    center = Offset(
+                        center.x + rx * 0.30f + pose.pupilOffsetX * 4f,
+                        center.y + effectiveRy * 0.28f + pose.pupilOffsetY * 4f
+                    )
                 )
-            )
+            }
         }
 
         // Lower lid brimming water highlight (Sad)
@@ -626,8 +639,8 @@ private fun DrawScope.drawPipEye(
     }
 }
 
-private fun DrawScope.drawPipBrows(pose: PipPose) {
-    val strokeWidth = 8.5f * max(0.8f, pose.browThicknessScale)
+private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
+    val strokeWidth = 8.5f * max(0.8f, pose.browThicknessScale) * detailMultiplier
     if (pose.leftBrowOpacity > 0.02f) {
         val center = Offset(198f, 154f + pose.leftBrowYOffset)
         withTransform({
@@ -777,6 +790,7 @@ private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
 private fun DrawScope.drawPipEffects(
     pose: PipPose,
     phase: Float,
+    detailMultiplier: Float,
     paths: PipPaths
 ) {
     val p = phase - phase.toInt()
@@ -788,8 +802,8 @@ private fun DrawScope.drawPipEffects(
         val pulse = 0.9f + 0.18f * wave
         val cx = 358f
         val cy = 112f
-        val r = 13f * pulse
-        val markStroke = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val r = 13f * pulse * detailMultiplier
+        val markStroke = Stroke(width = 6f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val mPath = paths.effectPath
         mPath.reset()
         // 4 curved inward corners of a manga anger vein
@@ -810,12 +824,12 @@ private fun DrawScope.drawPipEffects(
         for (sideX in listOf(96f, 416f)) {
             drawCircle(
                 color = Color(0xFFECEFF1).copy(alpha = alpha * 0.9f),
-                radius = 12f,
+                radius = 12f * detailMultiplier,
                 center = Offset(sideX, 150f - rise)
             )
             drawCircle(
                 color = Color(0xFFECEFF1).copy(alpha = alpha * 0.7f),
-                radius = 8.5f,
+                radius = 8.5f * detailMultiplier,
                 center = Offset(sideX + if (sideX < 256f) -10f else 10f, 134f - rise)
             )
         }
@@ -831,14 +845,14 @@ private fun DrawScope.drawPipEffects(
                 color = tearColor,
                 start = Offset(tx, 222f),
                 end = Offset(tx, 266f),
-                strokeWidth = 9f,
+                strokeWidth = 9f * detailMultiplier,
                 cap = StrokeCap.Round
             )
             // Dripping teardrop
             val dropY = 266f + p * 22f
             drawCircle(
                 color = PipTearBlue.copy(alpha = alpha * (1f - p * 0.6f)),
-                radius = 5.5f,
+                radius = 5.5f * detailMultiplier,
                 center = Offset(tx, dropY)
             )
         }
