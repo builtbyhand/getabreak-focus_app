@@ -50,6 +50,7 @@ internal val PipCharcoalBody = Color(0xFF332F2E)
 internal val PipOutlineDark = Color(0xFF221F1E)
 internal val PipCreamFace = Color(0xFFFFF8EA)
 internal val PipCreamBelly = Color(0xFFFFF8EA)
+internal val PipBellyShade = Color(0xFFF3E7D0)
 internal val PipBlushPink = Color(0xFFF7A9A0)
 internal val PipBeakUpper = Color(0xFFE68A24)
 internal val PipBeakOrange = Color(0xFFF5A33B)
@@ -65,23 +66,23 @@ internal val PipShadowColor = Color(0x24000000)
 private const val OUTLINE_WIDTH = 15f
 
 private class PipPaths {
-    // Egg / pear-shaped body under the head
+    // Round, chubby egg body wider at the bottom (~65% of body height), ~96% of head width
     val body = Path().apply {
-        moveTo(180f, 256f)
-        cubicTo(148f, 294f, 138f, 368f, 154f, 412f)
-        cubicTo(168f, 444f, 208f, 454f, 256f, 454f)
-        cubicTo(304f, 454f, 344f, 444f, 358f, 412f)
-        cubicTo(374f, 368f, 364f, 294f, 332f, 256f)
+        moveTo(168f, 258f)
+        cubicTo(140f, 294f, 128f, 348f, 134f, 386f)
+        cubicTo(140f, 434f, 188f, 452f, 256f, 452f)
+        cubicTo(324f, 452f, 372f, 434f, 378f, 386f)
+        cubicTo(384f, 348f, 372f, 294f, 344f, 258f)
         close()
     }
 
-    // Large oval cream belly occupying most of the front
+    // Large rounded oval belly filling most of the front
     val belly = Path().apply {
         moveTo(256f, 282f)
-        cubicTo(198f, 282f, 168f, 328f, 174f, 386f)
-        cubicTo(178f, 428f, 214f, 442f, 256f, 442f)
-        cubicTo(298f, 442f, 334f, 428f, 338f, 386f)
-        cubicTo(344f, 328f, 314f, 282f, 256f, 282f)
+        cubicTo(186f, 282f, 156f, 328f, 160f, 384f)
+        cubicTo(164f, 428f, 204f, 442f, 256f, 442f)
+        cubicTo(308f, 442f, 348f, 428f, 352f, 384f)
+        cubicTo(356f, 328f, 326f, 282f, 256f, 282f)
         close()
     }
 
@@ -331,11 +332,18 @@ fun PipCanvas(
                     silhouetteOnly = silhouetteOnly
                 )
 
-                // Body + belly
+                // Body + belly with soft inner shade at the bottom
                 drawPath(paths.body, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
                 drawPath(paths.body, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
                 if (!silhouetteOnly) {
                     drawPath(paths.belly, color = PipCreamBelly)
+                    clipPath(paths.belly) {
+                        drawOval(
+                            color = PipBellyShade,
+                            topLeft = Offset(152f, 398f),
+                            size = Size(208f, 64f)
+                        )
+                    }
                 }
 
                 // Head group (independent headOffsetY + headTiltRad)
