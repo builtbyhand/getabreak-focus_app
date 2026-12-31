@@ -45,6 +45,11 @@ class PipPoseTest {
                     "Moods ${moods[i]} and ${moods[j]} are too similar (distance=$dist)",
                     dist >= 1.5f
                 )
+                val smallDist = a.smallSizeDistanceTo(b)
+                assertTrue(
+                    "Moods ${moods[i]} and ${moods[j]} are too similar at small sizes (smallDist=$smallDist)",
+                    smallDist >= 1.0f
+                )
             }
         }
     }

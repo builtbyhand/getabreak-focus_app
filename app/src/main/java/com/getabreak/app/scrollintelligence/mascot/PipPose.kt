@@ -163,6 +163,34 @@ data class PipPose(
         return sqrt(sumSq)
     }
 
+    /**
+     * Distance over posture, flipper, brow, and effect parameters that remain
+     * clearly readable at 28dp and 48dp.
+     */
+    fun smallSizeDistanceTo(other: PipPose): Float {
+        val diffs = floatArrayOf(
+            (happyArcAmount - other.happyArcAmount) * 2f,
+            (sleepyArcAmount - other.sleepyArcAmount) * 2f,
+            (upperLidCover - other.upperLidCover) * 2f,
+            (headTiltRad - other.headTiltRad) * 4f,
+            (bodyOffsetY - other.bodyOffsetY) / 6f,
+            (bodyScaleX - other.bodyScaleX) * 5f,
+            (leftWingRotationRad - other.leftWingRotationRad) * 1.4f,
+            (rightWingRotationRad - other.rightWingRotationRad) * 1.4f,
+            (angerMarkStrength - other.angerMarkStrength) * 2.5f,
+            (tearStrength - other.tearStrength) * 2.5f,
+            (sweatStrength - other.sweatStrength) * 2.5f,
+            (sparkleStrength - other.sparkleStrength) * 2f,
+            (confettiStrength - other.confettiStrength) * 2f,
+            (sleepZzzStrength - other.sleepZzzStrength) * 2.5f,
+            (questionMarkStrength - other.questionMarkStrength) * 2.5f,
+            (exclamationStrength - other.exclamationStrength) * 2.5f
+        )
+        var sumSq = 0f
+        for (d in diffs) sumSq += d * d
+        return sqrt(sumSq)
+    }
+
     companion object {
         fun lerp(a: PipPose, b: PipPose, t: Float): PipPose {
             fun f(x: Float, y: Float) = x + (y - x) * t
