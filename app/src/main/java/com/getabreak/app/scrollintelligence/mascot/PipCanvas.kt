@@ -115,22 +115,22 @@ private class PipPaths {
         cubicTo(388f, 330f, 398f, 356f, 394f, 374f)
     }
 
-    // Wide orange feet with flat bottom and outward-pointing toe area
+    // Chunky, wide, rounded orange feet (~1.4x larger), clearly visible at 48dp
     val leftFoot = Path().apply {
-        moveTo(182f, 436f)
-        cubicTo(158f, 444f, 152f, 464f, 168f, 470f)
-        cubicTo(188f, 476f, 224f, 474f, 236f, 462f)
-        cubicTo(242f, 454f, 234f, 438f, 216f, 434f)
-        cubicTo(202f, 431f, 190f, 433f, 182f, 436f)
+        moveTo(176f, 432f)
+        cubicTo(146f, 440f, 138f, 468f, 158f, 478f)
+        cubicTo(182f, 486f, 228f, 484f, 242f, 468f)
+        cubicTo(248f, 456f, 238f, 436f, 218f, 430f)
+        cubicTo(202f, 427f, 186f, 429f, 176f, 432f)
         close()
     }
 
     val rightFoot = Path().apply {
-        moveTo(330f, 436f)
-        cubicTo(354f, 444f, 360f, 464f, 344f, 470f)
-        cubicTo(324f, 476f, 288f, 474f, 276f, 462f)
-        cubicTo(270f, 454f, 278f, 438f, 296f, 434f)
-        cubicTo(310f, 431f, 322f, 433f, 330f, 436f)
+        moveTo(336f, 432f)
+        cubicTo(366f, 440f, 374f, 468f, 354f, 478f)
+        cubicTo(330f, 486f, 284f, 484f, 270f, 468f)
+        cubicTo(264f, 456f, 274f, 436f, 294f, 430f)
+        cubicTo(310f, 427f, 326f, 429f, 336f, 432f)
         close()
     }
 
@@ -284,12 +284,12 @@ fun PipCanvas(
                 join = StrokeJoin.Round
             )
 
-            // Ground shadow (shrinks slightly when Pip hops up)
+            // Soft ground shadow under chunky feet (shrinks slightly when Pip hops up)
             val liftScale = (1f + (pose.bodyOffsetY + bodyYOffset) / 90f).coerceIn(0.6f, 1.1f)
             drawOval(
                 color = PipShadowColor,
-                topLeft = Offset(256f - 92f * liftScale, 458f),
-                size = Size(184f * liftScale, 24f * liftScale)
+                topLeft = Offset(256f - 114f * liftScale, 468f),
+                size = Size(228f * liftScale, 26f * liftScale)
             )
 
             withTransform({
@@ -308,8 +308,8 @@ fun PipCanvas(
                 withTransform({ translate(left = 0f, top = pose.leftFootLiftY) }) {
                     drawFoot(
                         paths.leftFoot,
-                        toeStartX = 176f,
-                        toeDirection = -1f,
+                        toeStartX = 166f,
+                        toeDirection = 1f,
                         outlineStroke = outlineStroke,
                         showToes = showFineDetails && !silhouetteOnly,
                         silhouetteOnly = silhouetteOnly
@@ -318,8 +318,8 @@ fun PipCanvas(
                 withTransform({ translate(left = 0f, top = pose.rightFootLiftY) }) {
                     drawFoot(
                         paths.rightFoot,
-                        toeStartX = 336f,
-                        toeDirection = 1f,
+                        toeStartX = 346f,
+                        toeDirection = -1f,
                         outlineStroke = outlineStroke,
                         showToes = showFineDetails && !silhouetteOnly,
                         silhouetteOnly = silhouetteOnly
@@ -516,14 +516,14 @@ private fun DrawScope.drawFoot(
     drawPath(path, color = if (silhouetteOnly) Color.Black else PipBeakOrange)
     drawPath(path, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
     if (!showToes) return
-    val toeStrokeWidth = 5f
+    val toeStrokeWidth = 6f
     for (i in 0..2) {
-        val x = toeStartX + toeDirection * i * 13f
-        val endX = x + toeDirection * (2f - i) * 3f
+        val x = toeStartX + toeDirection * i * 16f
+        val endX = x - toeDirection * (2f - i) * 3.5f
         drawLine(
             color = PipOutlineDark,
-            start = Offset(x, 456f),
-            end = Offset(endX, 469f),
+            start = Offset(x, 460f),
+            end = Offset(endX, 476f),
             strokeWidth = toeStrokeWidth,
             cap = StrokeCap.Round
         )
