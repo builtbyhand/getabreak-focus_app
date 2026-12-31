@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.sin
 
 internal const val PIP_ARTBOARD_SIZE = 512f
 private const val BODY_RIG_X = 256f
@@ -176,6 +178,8 @@ private class PipPaths {
     val waterRimPath = Path()
     val mouthPath = Path()
     val mouthClipPath = Path()
+    val effectPath = Path()
+    val tearDropPath = Path()
 }
 
 @Composable
@@ -187,6 +191,7 @@ fun PipCanvas(
     bodyScaleX: Float = 1f,
     bodyScaleY: Float = 1f,
     blinkScaleY: Float = 0.02f,
+    effectPhase: Float = 0.25f,
     zoomFace: Boolean = false
 ) {
     val paths = remember { PipPaths() }
@@ -368,6 +373,9 @@ fun PipCanvas(
 
                     // Mouth, teeth, tongue
                     drawPipMouth(pose, paths)
+
+                    // Head-anchored effects (anger mark, steam, tears, sweat, sparkles, confetti, ?, !, Zzz, bubble)
+                    drawPipEffects(pose, effectPhase, paths)
                 }
             }
         }
@@ -731,6 +739,230 @@ private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
         cx + halfW, cy + tiltOffset
     )
     drawPath(cPath, color = PipOutlineDark, style = mouthStroke)
+}
+
+private fun DrawScope.drawPipEffects(
+    pose: PipPose,
+    phase: Float,
+    paths: PipPaths
+) {
+    val p = phase - phase.toInt()
+    val wave = sin(p * 2f * PI.toFloat())
+
+    // 1. Anger mark (pulsing red cross-vein at upper right of head) + steam puffs
+    if (pose.angerMarkStrength > 0.05f) {
+        val alpha = pose.angerMarkStrength.coerceIn(0f, 1f)
+        val pulse = 0.9f + 0.18f * wave
+        val cx = 358f
+        val cy = 112f
+        val r = 13f * pulse
+        val markStroke = Stroke(width = 6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val mPath = paths.effectPath
+        mPath.reset()
+        // 4 curved inward corners of a manga anger vein
+        mPath.moveTo(cx - r, cy - r * 0.35f)
+        mPath.quadraticTo(cx - r * 0.25f, cy - r * 0.25f, cx - r * 0.35f, cy - r)
+        mPath.moveTo(cx + r, cy - r * 0.35f)
+        mPath.quadraticTo(cx + r * 0.25f, cy - r * 0.25f, cx + r * 0.35f, cy - r)
+        mPath.moveTo(cx - r, cy + r * 0.35f)
+        mPath.quadraticTo(cx - r * 0.25f, cy + r * 0.25f, cx - r * 0.35f, cy + r)
+        mPath.moveTo(cx + r, cy + r * 0.35f)
+        mPath.quadraticTo(cx + r * 0.25f, cy + r * 0.25f, cx + r * 0.35f, cy + r)
+        drawPath(mPath, color = PipAngerRed.copy(alpha = alpha), style = markStroke)
+    }
+
+    if (pose.steamStrength > 0.05f) {
+        val alpha = pose.steamStrength.coerceIn(0f, 1f) * (1f - p * 0.55f)
+        val rise = p * 26f
+        for (sideX in listOf(96f, 416f)) {
+            drawCircle(
+                color = Color(0xFFECEFF1).copy(alpha = alpha * 0.9f),
+                radius = 12f,
+                center = Offset(sideX, 150f - rise)
+            )
+            drawCircle(
+                color = Color(0xFFECEFF1).copy(alpha = alpha * 0.7f),
+                radius = 8.5f,
+                center = Offset(sideX + if (sideX < 256f) -10f else 10f, 134f - rise)
+            )
+        }
+    }
+
+    // 2. Tears (continuous streams + dripping drops)
+    if (pose.tearStrength > 0.05f) {
+        val alpha = pose.tearStrength.coerceIn(0f, 1f)
+        val tearColor = PipTearBlue.copy(alpha = alpha * 0.9f)
+        for (tx in listOf(180f, 332f)) {
+            // Stream down cheek
+            drawLine(
+                color = tearColor,
+                start = Offset(tx, 222f),
+                end = Offset(tx, 266f),
+                strokeWidth = 9f,
+                cap = StrokeCap.Round
+            )
+            // Dripping teardrop
+            val dropY = 266f + p * 22f
+            drawCircle(
+                color = PipTearBlue.copy(alpha = alpha * (1f - p * 0.6f)),
+                radius = 5.5f,
+                center = Offset(tx, dropY)
+            )
+        }
+    }
+
+    // 3. Sweat drop sliding down temple
+    if (pose.sweatStrength > 0.05f) {
+        val alpha = pose.sweatStrength.coerceIn(0f, 1f)
+        val sx = 368f
+        val sy = 154f + p * 20f
+        val drop = paths.tearDropPath
+        drop.reset()
+        drop.moveTo(sx, sy - 14f)
+        drop.cubicTo(sx + 10f, sy, sx + 9f, sy + 12f, sx, sy + 12f)
+        drop.cubicTo(sx - 9f, sy + 12f, sx - 10f, sy, sx, sy - 14f)
+        drop.close()
+        drawPath(drop, color = PipSweatBlue.copy(alpha = alpha))
+        drawPath(drop, color = PipOutlineDark.copy(alpha = alpha * 0.7f), style = Stroke(width = 3.5f))
+    }
+
+    // 4. Sparkles & Confetti
+    if (pose.sparkleStrength > 0.05f) {
+        val alpha = pose.sparkleStrength.coerceIn(0f, 1f)
+        val gold = Color(0xFFF4BD57).copy(alpha = alpha)
+        val sScale = 0.85f + 0.25f * cos(p * 2f * PI.toFloat())
+        for ((sx, sy, r) in listOf(
+            Triple(118f, 126f, 13f),
+            Triple(394f, 126f, 13f),
+            Triple(154f, 82f, 9f),
+            Triple(358f, 82f, 9f)
+        )) {
+            val sr = r * sScale
+            val inner = sr * 0.3f
+            val sp = paths.effectPath
+            sp.reset()
+            sp.moveTo(sx, sy - sr)
+            sp.lineTo(sx + inner, sy - inner)
+            sp.lineTo(sx + sr, sy)
+            sp.lineTo(sx + inner, sy + inner)
+            sp.lineTo(sx, sy + sr)
+            sp.lineTo(sx - inner, sy + inner)
+            sp.lineTo(sx - sr, sy)
+            sp.lineTo(sx - inner, sy - inner)
+            sp.close()
+            drawPath(sp, color = gold)
+        }
+    }
+
+    if (pose.confettiStrength > 0.05f) {
+        val alpha = pose.confettiStrength.coerceIn(0f, 1f)
+        val fall = p * 18f
+        val confettiItems = listOf(
+            Triple(108f, 92f + fall, Color(0xFFE5484D)),
+            Triple(142f, 62f + fall * 0.7f, Color(0xFF3B82F6)),
+            Triple(372f, 62f + fall * 0.7f, Color(0xFF22C55E)),
+            Triple(404f, 92f + fall, Color(0xFFA855F7)),
+            Triple(204f, 48f + fall * 0.5f, Color(0xFFF59E0B)),
+            Triple(308f, 48f + fall * 0.5f, Color(0xFFEC4899))
+        )
+        for ((cx, cy, c) in confettiItems) {
+            drawCircle(color = c.copy(alpha = alpha), radius = 6f, center = Offset(cx, cy))
+        }
+    }
+
+    // 5. Curious "?" bobbing above head
+    if (pose.questionMarkStrength > 0.05f) {
+        val alpha = pose.questionMarkStrength.coerceIn(0f, 1f)
+        val bob = wave * 6f
+        val qx = 382f
+        val qy = 92f + bob
+        val qColor = Color(0xFF2563EB).copy(alpha = alpha)
+        val qPath = paths.effectPath
+        qPath.reset()
+        qPath.moveTo(qx - 10f, qy - 14f)
+        qPath.cubicTo(qx - 10f, qy - 28f, qx + 14f, qy - 28f, qx + 14f, qy - 14f)
+        qPath.cubicTo(qx + 14f, qy - 4f, qx + 2f, qy - 2f, qx + 2f, qy + 8f)
+        drawPath(qPath, color = qColor, style = Stroke(width = 7f, cap = StrokeCap.Round))
+        drawCircle(color = qColor, radius = 4f, center = Offset(qx + 2f, qy + 19f))
+    }
+
+    // 6. Surprised "!" and side shake lines
+    if (pose.exclamationStrength > 0.05f) {
+        val alpha = pose.exclamationStrength.coerceIn(0f, 1f)
+        val pop = wave * 5f
+        val exColor = PipAngerRed.copy(alpha = alpha)
+        drawLine(
+            color = exColor,
+            start = Offset(256f, 18f + pop),
+            end = Offset(256f, 40f + pop),
+            strokeWidth = 8.5f,
+            cap = StrokeCap.Round
+        )
+        drawCircle(color = exColor, radius = 4.5f, center = Offset(256f, 52f + pop))
+        // Side shake lines
+        val shakeStroke = Stroke(width = 5f, cap = StrokeCap.Round)
+        for (sign in listOf(-1f, 1f)) {
+            val sx = 256f + sign * 168f
+            drawLine(
+                color = PipOutlineDark.copy(alpha = alpha * 0.7f),
+                start = Offset(sx, 148f),
+                end = Offset(sx + sign * 14f, 138f),
+                strokeWidth = shakeStroke.width,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = PipOutlineDark.copy(alpha = alpha * 0.7f),
+                start = Offset(sx, 174f),
+                end = Offset(sx + sign * 16f, 174f),
+                strokeWidth = shakeStroke.width,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+
+    // 7. Sleepy Zzz & snore bubble
+    if (pose.sleepZzzStrength > 0.05f) {
+        val alpha = pose.sleepZzzStrength.coerceIn(0f, 1f)
+        val zColor = Color(0xFF6366F1).copy(alpha = alpha)
+        val zStroke = Stroke(width = 5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val drift = p * 14f
+        for ((zx, zy, sz) in listOf(
+            Triple(352f, 118f - drift, 12f),
+            Triple(378f, 90f - drift * 1.1f, 16f),
+            Triple(406f, 60f - drift * 1.2f, 20f)
+        )) {
+            val zp = paths.effectPath
+            zp.reset()
+            zp.moveTo(zx - sz * 0.5f, zy - sz * 0.5f)
+            zp.lineTo(zx + sz * 0.5f, zy - sz * 0.5f)
+            zp.lineTo(zx - sz * 0.5f, zy + sz * 0.5f)
+            zp.lineTo(zx + sz * 0.5f, zy + sz * 0.5f)
+            drawPath(zp, color = zColor, style = zStroke)
+        }
+    }
+
+    if (pose.snoreBubbleStrength > 0.05f) {
+        val alpha = pose.snoreBubbleStrength.coerceIn(0f, 1f)
+        val r = 10f + 7f * (0.5f + 0.5f * wave)
+        val bx = 272f
+        val by = 248f
+        drawCircle(
+            color = PipSweatBlue.copy(alpha = alpha * 0.55f),
+            radius = r,
+            center = Offset(bx, by)
+        )
+        drawCircle(
+            color = PipOutlineDark.copy(alpha = alpha * 0.65f),
+            radius = r,
+            center = Offset(bx, by),
+            style = Stroke(width = 3.5f)
+        )
+        drawCircle(
+            color = Color.White.copy(alpha = alpha * 0.85f),
+            radius = r * 0.28f,
+            center = Offset(bx - r * 0.35f, by - r * 0.35f)
+        )
+    }
 }
 
 @Preview(name = "Base Neutral Light 28/48/120dp", showBackground = true, backgroundColor = 0xFFF8F9FA)
