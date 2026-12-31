@@ -145,43 +145,43 @@ private class PipPaths {
     }
 
     val faceLobes = Path().apply {
-        // Pronounced penguin forehead notch coming down between the eyes to (256, 198),
-        // separating two clear cream lobes that meet under the notch
-        moveTo(256f, 198f)
+        // Pronounced penguin forehead notch coming down between the eyes to (256, 190),
+        // framing wide-set big eyes with clear cream cheeks
+        moveTo(256f, 190f)
         // Right lobe arch over right eye
-        cubicTo(266f, 132f, 320f, 120f, 354f, 148f)
-        cubicTo(378f, 168f, 376f, 224f, 356f, 256f)
-        cubicTo(336f, 282f, 294f, 286f, 256f, 286f)
+        cubicTo(268f, 126f, 326f, 118f, 358f, 148f)
+        cubicTo(380f, 170f, 378f, 228f, 356f, 260f)
+        cubicTo(334f, 286f, 294f, 288f, 256f, 288f)
         // Left lobe bottom-to-top
-        cubicTo(218f, 286f, 176f, 282f, 156f, 256f)
-        cubicTo(136f, 224f, 134f, 168f, 158f, 148f)
-        cubicTo(192f, 120f, 246f, 132f, 256f, 198f)
+        cubicTo(218f, 288f, 178f, 286f, 156f, 260f)
+        cubicTo(134f, 228f, 132f, 170f, 154f, 148f)
+        cubicTo(186f, 118f, 244f, 126f, 256f, 190f)
         close()
     }
 
-    // Dominant two-tone penguin beak (~2x width, ~1.5x height), centered below eye level
+    // Small rounded diamond/triangle penguin beak (~65% of previous size), centered between & below eyes
     val beakUpper = Path().apply {
-        moveTo(256f, 202f)
-        cubicTo(276f, 202f, 294f, 212f, 294f, 222f)
-        cubicTo(294f, 228f, 276f, 232f, 256f, 232f)
-        cubicTo(236f, 232f, 218f, 228f, 218f, 222f)
-        cubicTo(218f, 212f, 236f, 202f, 256f, 202f)
+        moveTo(256f, 208f)
+        cubicTo(268f, 208f, 279f, 214f, 280f, 220f)
+        cubicTo(279f, 224f, 268f, 226f, 256f, 226f)
+        cubicTo(244f, 226f, 233f, 224f, 232f, 220f)
+        cubicTo(233f, 214f, 244f, 208f, 256f, 208f)
         close()
     }
 
     val beakLower = Path().apply {
-        moveTo(224f, 223f)
-        cubicTo(234f, 238f, 246f, 242f, 256f, 242f)
-        cubicTo(266f, 242f, 278f, 238f, 288f, 223f)
-        cubicTo(276f, 227f, 236f, 227f, 224f, 223f)
+        moveTo(236f, 221f)
+        cubicTo(242f, 230f, 250f, 233f, 256f, 233f)
+        cubicTo(262f, 233f, 270f, 230f, 276f, 221f)
+        cubicTo(268f, 224f, 244f, 224f, 236f, 221f)
         close()
     }
 
     val beakHighlight = Path().apply {
-        moveTo(256f, 206f)
-        cubicTo(268f, 206f, 280f, 211f, 282f, 216f)
-        cubicTo(270f, 218f, 242f, 218f, 230f, 216f)
-        cubicTo(232f, 211f, 244f, 206f, 256f, 206f)
+        moveTo(256f, 210f)
+        cubicTo(264f, 210f, 272f, 214f, 273f, 217f)
+        cubicTo(266f, 218f, 246f, 218f, 239f, 217f)
+        cubicTo(240f, 214f, 248f, 210f, 256f, 210f)
         close()
     }
 
@@ -413,19 +413,19 @@ fun PipCanvas(
                             )
                             drawOval(
                                 color = blushColor,
-                                topLeft = Offset(146f, 224f + blushLiftY),
+                                topLeft = Offset(142f, 232f + blushLiftY),
                                 size = Size(36f, 18f)
                             )
                             drawOval(
                                 color = blushColor,
-                                topLeft = Offset(330f, 224f + blushLiftY),
+                                topLeft = Offset(334f, 232f + blushLiftY),
                                 size = Size(36f, 18f)
                             )
                         }
 
-                        // Wide-set eyes inside the two cream lobes
+                        // Big wide-set eyes inside the two cream lobes
                         drawPipEye(
-                            center = Offset(190f, 192f),
+                            center = Offset(184f, 196f),
                             scaleX = pose.leftEyeScaleX * eyeBoost,
                             scaleY = pose.leftEyeScaleY * eyeBoost,
                             isLeft = true,
@@ -436,7 +436,7 @@ fun PipCanvas(
                             paths = paths
                         )
                         drawPipEye(
-                            center = Offset(322f, 192f),
+                            center = Offset(328f, 196f),
                             scaleX = pose.rightEyeScaleX * eyeBoost,
                             scaleY = pose.rightEyeScaleY * eyeBoost,
                             isLeft = false,
@@ -451,16 +451,16 @@ fun PipCanvas(
                         // Mouth, teeth, tongue (drawn below/emerging from the bill)
                         drawPipMouth(pose, detailMultiplier, paths)
 
-                        // Two-tone penguin beak (scaled around its center (256, 222))
+                        // Two-tone penguin beak (scaled around its center (256, 220))
                         withTransform({
                             scale(
                                 scaleX = pose.beakScaleX,
                                 scaleY = pose.beakScaleY,
-                                pivot = Offset(256f, 222f)
+                                pivot = Offset(256f, 220f)
                             )
                         }) {
                             val beakStroke = Stroke(
-                                width = 7f * outlineMultiplier,
+                                width = 6.5f * outlineMultiplier,
                                 cap = StrokeCap.Round,
                                 join = StrokeJoin.Round
                             )
@@ -541,8 +541,8 @@ private fun DrawScope.drawPipEye(
     clipPathBuffer: Path,
     paths: PipPaths
 ) {
-    val rx = 22f * scaleX
-    val ry = 25f * scaleY
+    val rx = 28f * scaleX
+    val ry = 32f * scaleY
 
     // Happy squint arc
     if (pose.happyArcAmount > 0.55f) {
@@ -593,7 +593,8 @@ private fun DrawScope.drawPipEye(
         )
     )
 
-    val showSclera = pose.pupilScale < 0.92f
+    // No owl-like white-ringed eyes in Surprised; keep glossy black kawaii eyes with crisp highlights
+    val showSclera = pose.pupilScale < 0.92f && pose.exclamationStrength < 0.5f
     clipPath(clipPathBuffer) {
         if (showSclera) {
             drawRect(
@@ -643,14 +644,14 @@ private fun DrawScope.drawPipEye(
             } else {
                 drawCircle(
                     color = Color.White,
-                    radius = 7.2f * hScale,
+                    radius = 9.2f * hScale,
                     center = hCenter
                 )
             }
             if (showSmallHighlight) {
                 drawCircle(
                     color = Color.White,
-                    radius = 3.4f * hScale,
+                    radius = 4.2f * hScale,
                     center = Offset(
                         center.x + rx * 0.30f + pose.pupilOffsetX * 4f,
                         center.y + effectiveRy * 0.28f + pose.pupilOffsetY * 4f
@@ -711,28 +712,28 @@ private fun DrawScope.drawPipEye(
 private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
     val strokeWidth = 8.5f * max(0.8f, pose.browThicknessScale) * detailMultiplier
     if (pose.leftBrowOpacity > 0.02f) {
-        val center = Offset(190f, 148f + pose.leftBrowYOffset)
+        val center = Offset(184f, 146f + pose.leftBrowYOffset)
         withTransform({
             rotate(degrees = pose.leftBrowRotationRad * RAD_TO_DEG, pivot = center)
         }) {
             drawLine(
                 color = PipOutlineDark.copy(alpha = pose.leftBrowOpacity.coerceIn(0f, 1f)),
-                start = Offset(center.x - 22f, center.y),
-                end = Offset(center.x + 22f, center.y),
+                start = Offset(center.x - 24f, center.y),
+                end = Offset(center.x + 24f, center.y),
                 strokeWidth = strokeWidth,
                 cap = StrokeCap.Round
             )
         }
     }
     if (pose.rightBrowOpacity > 0.02f) {
-        val center = Offset(322f, 148f + pose.rightBrowYOffset)
+        val center = Offset(328f, 146f + pose.rightBrowYOffset)
         withTransform({
             rotate(degrees = pose.rightBrowRotationRad * RAD_TO_DEG, pivot = center)
         }) {
             drawLine(
                 color = PipOutlineDark.copy(alpha = pose.rightBrowOpacity.coerceIn(0f, 1f)),
-                start = Offset(center.x - 22f, center.y),
-                end = Offset(center.x + 22f, center.y),
+                start = Offset(center.x - 24f, center.y),
+                end = Offset(center.x + 24f, center.y),
                 strokeWidth = strokeWidth,
                 cap = StrokeCap.Round
             )
@@ -759,8 +760,8 @@ private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
 
 private fun DrawScope.drawPipMouth(pose: PipPose, detailMultiplier: Float, paths: PipPaths) {
     val cx = 256f
-    val cy = 254f
-    val halfW = 22f * pose.mouthWidthScale.coerceIn(0.45f, 1.5f)
+    val cy = 252f
+    val halfW = 18f * pose.mouthWidthScale.coerceIn(0.45f, 1.5f)
     val mouthStroke = Stroke(
         width = 6.5f * detailMultiplier,
         cap = StrokeCap.Round,
@@ -769,8 +770,8 @@ private fun DrawScope.drawPipMouth(pose: PipPose, detailMultiplier: Float, paths
 
     // 1. Clenched-teeth snarl (Angry)
     if (pose.teethAlpha > 0.35f) {
-        val snarlY = 252f
-        val h = 15f * pose.mouthOpen.coerceAtLeast(0.5f)
+        val snarlY = 250f
+        val h = 13f * pose.mouthOpen.coerceAtLeast(0.5f)
         val mPath = paths.mouthPath
         mPath.reset()
         mPath.moveTo(cx - halfW, snarlY + 3f)
@@ -824,10 +825,10 @@ private fun DrawScope.drawPipMouth(pose: PipPose, detailMultiplier: Float, paths
         return
     }
 
-    // 4. Open smile with tongue (Happy / Excited) emerging below the upper bill
+    // 4. Open smile with tongue (Happy / Excited) below the smaller beak
     if (pose.mouthOpen > 0.2f && pose.mouthCurve > 0.2f) {
-        val openTop = 232f
-        val openH = 30f * pose.mouthOpen
+        val openTop = 237f
+        val openH = 26f * pose.mouthOpen
         val mPath = paths.mouthPath
         mPath.reset()
         mPath.moveTo(cx - halfW, openTop)
