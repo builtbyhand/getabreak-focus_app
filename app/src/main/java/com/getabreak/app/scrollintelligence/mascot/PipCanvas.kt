@@ -174,6 +174,8 @@ private class PipPaths {
     val happyArcPath = Path()
     val sleepyArcPath = Path()
     val waterRimPath = Path()
+    val mouthPath = Path()
+    val mouthClipPath = Path()
 }
 
 @Composable
@@ -188,9 +190,13 @@ fun PipCanvas(
     zoomFace: Boolean = false
 ) {
     val paths = remember { PipPaths() }
-    val facePatchColor = remember(faceTint) {
-        if (faceTint == Color.Transparent) PipCreamFace else lerp(PipCreamFace, faceTint, 0.14f)
-    }
+    val poseTintColor = Color(
+        red = pose.faceTintR.coerceIn(0f, 1f),
+        green = pose.faceTintG.coerceIn(0f, 1f),
+        blue = pose.faceTintB.coerceIn(0f, 1f)
+    )
+    val baseCream = if (faceTint == Color.Transparent) PipCreamFace else lerp(PipCreamFace, faceTint, 0.08f)
+    val facePatchColor = lerp(baseCream, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.6f))
 
     Canvas(modifier = modifier) {
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
@@ -264,18 +270,19 @@ fun PipCanvas(
                 drawPath(paths.faceLobes, color = facePatchColor)
                 drawPath(paths.head, color = PipOutlineDark, style = outlineStroke)
 
-                // Blush ovals
+                // Blush ovals (raised slightly during happy squint)
                 if (pose.blushAlpha > 0.01f) {
+                    val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
                     val blushColor = PipBlushPink.copy(alpha = pose.blushAlpha.coerceIn(0f, 1f))
                     drawOval(
                         color = blushColor,
-                        topLeft = Offset(142f, 230f),
-                        size = Size(36f, 18f)
+                        topLeft = Offset(140f, 230f + blushLiftY),
+                        size = Size(38f, 19f)
                     )
                     drawOval(
                         color = blushColor,
-                        topLeft = Offset(334f, 230f),
-                        size = Size(36f, 18f)
+                        topLeft = Offset(334f, 230f + blushLiftY),
+                        size = Size(38f, 19f)
                     )
                 }
 
@@ -302,21 +309,25 @@ fun PipCanvas(
                 )
                 drawPipBrows(pose)
 
-                // Beak
-                drawPath(paths.beak, color = PipBeakOrange)
-                drawPath(paths.beakHighlight, color = PipBeakHighlight)
-                drawPath(
-                    paths.beak,
-                    color = PipOutlineDark,
-                    style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
+                // Beak (scaled around its center (256, 224))
+                withTransform({
+                    scale(
+                        scaleX = pose.beakScaleX,
+                        scaleY = pose.beakScaleY,
+                        pivot = Offset(256f, 224f)
+                    )
+                }) {
+                    drawPath(paths.beak, color = PipBeakOrange)
+                    drawPath(paths.beakHighlight, color = PipBeakHighlight)
+                    drawPath(
+                        paths.beak,
+                        color = PipOutlineDark,
+                        style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    )
+                }
 
-                // Neutral closed smile beneath the beak
-                drawPath(
-                    paths.neutralSmile,
-                    color = PipOutlineDark,
-                    style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
+                // Mouth, teeth, tongue
+                drawPipMouth(pose, paths)
             }
         }
     }
@@ -578,6 +589,105 @@ private fun DrawScope.drawPipBrows(pose: PipPose) {
             cap = StrokeCap.Round
         )
     }
+}
+
+private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
+    val cx = 256f
+    val cy = 254f
+    val halfW = 19f * pose.mouthWidthScale.coerceIn(0.45f, 1.5f)
+    val mouthStroke = Stroke(width = 6.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+    // 1. Clenched-teeth snarl (Angry)
+    if (pose.teethAlpha > 0.35f) {
+        val h = 16f * pose.mouthOpen.coerceAtLeast(0.45f)
+        val mPath = paths.mouthPath
+        mPath.reset()
+        mPath.moveTo(cx - halfW, cy + 4f)
+        mPath.cubicTo(cx - halfW * 0.5f, cy - h * 0.8f, cx + halfW * 0.5f, cy - h * 0.8f, cx + halfW, cy + 4f)
+        mPath.cubicTo(cx + halfW * 0.7f, cy + h * 1.0f, cx - halfW * 0.7f, cy + h * 1.0f, cx - halfW, cy + 4f)
+        mPath.close()
+
+        drawPath(mPath, color = Color.White.copy(alpha = pose.teethAlpha.coerceIn(0f, 1f)))
+        clipPath(mPath) {
+            for (divX in listOf(cx - halfW * 0.45f, cx, cx + halfW * 0.45f)) {
+                drawLine(
+                    color = PipOutlineDark,
+                    start = Offset(divX, cy - h),
+                    end = Offset(divX, cy + h * 1.2f),
+                    strokeWidth = 3.5f
+                )
+            }
+        }
+        drawPath(mPath, color = PipOutlineDark, style = mouthStroke)
+        return
+    }
+
+    // 2. Wavy wobbling mouth (Nervous)
+    if (pose.mouthWavyAmount > 0.35f) {
+        val waveAmp = 5.5f * pose.mouthWavyAmount
+        val wPath = paths.mouthPath
+        wPath.reset()
+        wPath.moveTo(cx - halfW, cy + 2f)
+        wPath.cubicTo(cx - halfW * 0.65f, cy - waveAmp, cx - halfW * 0.35f, cy + waveAmp, cx, cy)
+        wPath.cubicTo(cx + halfW * 0.35f, cy - waveAmp, cx + halfW * 0.65f, cy + waveAmp, cx + halfW, cy + 2f)
+        drawPath(wPath, color = PipOutlineDark, style = mouthStroke)
+        return
+    }
+
+    // 3. Tall "O" mouth (Surprised) or sleepy tiny open mouth
+    if (pose.mouthOpen > 0.2f && pose.mouthCurve in -0.25f..0.25f && pose.tongueAlpha < 0.2f) {
+        val rx = halfW * 0.72f
+        val ry = 18f * pose.mouthOpen
+        drawOval(
+            color = PipMouthInterior,
+            topLeft = Offset(cx - rx, cy - ry * 0.4f),
+            size = Size(rx * 2f, ry * 2f)
+        )
+        drawOval(
+            color = PipOutlineDark,
+            topLeft = Offset(cx - rx, cy - ry * 0.4f),
+            size = Size(rx * 2f, ry * 2f),
+            style = mouthStroke
+        )
+        return
+    }
+
+    // 4. Open smile with tongue (Happy / Excited)
+    if (pose.mouthOpen > 0.2f && pose.mouthCurve > 0.2f) {
+        val openH = 26f * pose.mouthOpen
+        val mPath = paths.mouthPath
+        mPath.reset()
+        mPath.moveTo(cx - halfW, cy - 4f)
+        mPath.cubicTo(cx - halfW * 0.4f, cy - 1f, cx + halfW * 0.4f, cy - 1f, cx + halfW, cy - 4f)
+        mPath.cubicTo(cx + halfW * 0.85f, cy + openH, cx - halfW * 0.85f, cy + openH, cx - halfW, cy - 4f)
+        mPath.close()
+
+        drawPath(mPath, color = PipMouthInterior)
+        if (pose.tongueAlpha > 0.1f) {
+            clipPath(mPath) {
+                drawOval(
+                    color = PipTonguePink.copy(alpha = pose.tongueAlpha.coerceIn(0f, 1f)),
+                    topLeft = Offset(cx - halfW * 0.62f, cy + openH * 0.36f),
+                    size = Size(halfW * 1.24f, openH * 0.78f)
+                )
+            }
+        }
+        drawPath(mPath, color = PipOutlineDark, style = mouthStroke)
+        return
+    }
+
+    // 5. Closed / downturned / crooked curve (Calm, Sad, Curious)
+    val curveLift = -pose.mouthCurve * 14f
+    val tiltOffset = pose.mouthCrookedTilt * 10f
+    val cPath = paths.mouthPath
+    cPath.reset()
+    cPath.moveTo(cx - halfW, cy - tiltOffset)
+    cPath.cubicTo(
+        cx - halfW * 0.35f, cy - curveLift,
+        cx + halfW * 0.35f, cy - curveLift,
+        cx + halfW, cy + tiltOffset
+    )
+    drawPath(cPath, color = PipOutlineDark, style = mouthStroke)
 }
 
 @Preview(name = "Base Neutral Light 28/48/120dp", showBackground = true, backgroundColor = 0xFFF8F9FA)
