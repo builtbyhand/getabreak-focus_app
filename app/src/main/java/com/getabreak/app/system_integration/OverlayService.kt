@@ -57,6 +57,9 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
     /** Whether the overlay fills the entire screen (true for intervention screens) or wraps content. */
     protected open val isFullscreenOverlay: Boolean = true
 
+    /** Subclasses can return false to skip attaching a window (e.g. duplicate service instance). */
+    protected open fun shouldAttachOverlayOnCreate(): Boolean = true
+
     /**
      * The package name of the app that was in the foreground when the overlay was requested, or
      * the website entry a feature was told about instead (empty if the launching intent did not
@@ -76,6 +79,8 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
         savedStateRegistryController = SavedStateRegistryController.create(this)
         savedStateRegistryController.performAttach()
         savedStateRegistryController.performRestore(null)
+
+        if (!shouldAttachOverlayOnCreate()) return
 
         // configuration of ComposeView
         contentView = ComposeView(this).apply {
@@ -128,6 +133,18 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
     /** Returns the current measured width and height of [contentView], or `(0, 0)` if not ready. */
     protected fun overlayViewDimensions(): Pair<Int, Int> =
         if (::contentView.isInitialized) contentView.width to contentView.height else 0 to 0
+
+    /** Toggles overlay view visibility without tearing down the service. */
+    protected fun setContentVisibility(visible: Boolean) {
+        if (dismissed || !::contentView.isInitialized) return
+        contentView.animate().cancel()
+        if (visible) {
+            contentView.alpha = 1f
+            contentView.visibility = View.VISIBLE
+        } else {
+            contentView.visibility = View.GONE
+        }
+    }
 
     /** Updates the overlay window position safely without recreating the window. */
     protected fun updateWindowPosition(x: Int, y: Int) {

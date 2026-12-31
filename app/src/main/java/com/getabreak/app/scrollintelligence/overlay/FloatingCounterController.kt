@@ -51,7 +51,8 @@ object FloatingCounterController {
         if (shouldShow) {
             show(context)
         } else {
-            hide(context)
+            val stopPermanently = !config.isEnabled || !hasPerm || !serviceConnected
+            hide(context, stopService = stopPermanently)
         }
     }
 
@@ -61,16 +62,28 @@ object FloatingCounterController {
             return
         }
         _missingOverlayPermission.value = false
-        if (FloatingCounterOverlayService.instance != null) return
+        val existing = FloatingCounterOverlayService.instance
+        if (existing != null) {
+            existing.setOverlayVisible(true)
+            return
+        }
         val intent = Intent(context, FloatingCounterOverlayService::class.java)
         runCatching { context.startService(intent) }
             .onFailure { Timber.w(it, "Failed to start FloatingCounterOverlayService") }
     }
 
-    fun hide(context: Context) {
-        FloatingCounterOverlayService.instance?.dismissOverlay()
-            ?: runCatching {
+    fun hide(context: Context, stopService: Boolean = false) {
+        val existing = FloatingCounterOverlayService.instance
+        if (existing != null) {
+            if (stopService) {
+                existing.stopOverlayService()
+            } else {
+                existing.setOverlayVisible(false)
+            }
+        } else if (stopService) {
+            runCatching {
                 context.stopService(Intent(context, FloatingCounterOverlayService::class.java))
             }
+        }
     }
 }

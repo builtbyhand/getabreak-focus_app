@@ -52,6 +52,9 @@ class FloatingCounterOverlayService :
 
     override val isFullscreenOverlay: Boolean = false
 
+    override fun shouldAttachOverlayOnCreate(): Boolean =
+        instance == null || instance === this
+
     private val entryPoint by lazy {
         EntryPointAccessors.fromApplication(
             applicationContext,
@@ -72,7 +75,8 @@ class FloatingCounterOverlayService :
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -86,14 +90,24 @@ class FloatingCounterOverlayService :
     }
 
     override fun onCreate() {
-        if (instance != null && instance !== this) {
-            // Prevent duplicate overlay windows if startService is called concurrently
+        val isDuplicate = instance != null && instance !== this
+        if (!isDuplicate) {
+            instance = this
+        }
+        super.onCreate()
+        if (isDuplicate) {
             stopSelf()
             return
         }
-        instance = this
-        super.onCreate()
         observeLiveCounters()
+    }
+
+    fun setOverlayVisible(visible: Boolean) {
+        setContentVisibility(visible)
+    }
+
+    fun stopOverlayService() {
+        dismissOverlay()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -201,7 +215,7 @@ private fun FloatingCounterOverlayHost() {
         onToggleExpand = { FloatingCounterSettings.toggleExpanded() },
         onHide = {
             FloatingCounterSettings.updateVisible(false)
-            service.dismissOverlay()
+            service.setOverlayVisible(false)
         },
         onDragDelta = { dx, dy -> service.onDragDelta(dx, dy) },
         onDragEnd = { service.onDragEnd() }
