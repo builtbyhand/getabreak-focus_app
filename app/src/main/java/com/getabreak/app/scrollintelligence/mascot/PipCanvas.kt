@@ -131,16 +131,17 @@ private class PipPaths {
     }
 
     val faceLobes = Path().apply {
-        // Center forehead notch coming down between eyes, forming two big cream lobes
-        moveTo(256f, 174f)
-        // Right lobe top arch
-        cubicTo(272f, 134f, 324f, 126f, 362f, 152f)
-        cubicTo(392f, 172f, 396f, 224f, 376f, 260f)
-        cubicTo(356f, 290f, 306f, 298f, 256f, 298f)
+        // Pronounced penguin forehead notch coming down between the eyes to (256, 198),
+        // separating two clear cream lobes that meet under the notch
+        moveTo(256f, 198f)
+        // Right lobe arch over right eye
+        cubicTo(266f, 132f, 320f, 120f, 354f, 148f)
+        cubicTo(378f, 168f, 376f, 224f, 356f, 256f)
+        cubicTo(336f, 282f, 294f, 286f, 256f, 286f)
         // Left lobe bottom-to-top
-        cubicTo(206f, 298f, 156f, 290f, 136f, 260f)
-        cubicTo(116f, 224f, 120f, 172f, 150f, 152f)
-        cubicTo(188f, 126f, 240f, 134f, 256f, 174f)
+        cubicTo(218f, 286f, 176f, 282f, 156f, 256f)
+        cubicTo(136f, 224f, 134f, 168f, 158f, 148f)
+        cubicTo(192f, 120f, 246f, 132f, 256f, 198f)
         close()
     }
 
@@ -340,97 +341,97 @@ fun PipCanvas(
                         drawPath(paths.faceLobes, color = facePatchColor)
                     }
                     drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
-                    if (silhouetteOnly) return@withTransform
+                    if (!silhouetteOnly) {
+                        // Extra spiky hair tuft when Surprised
+                        if (pose.hairTuftSpiky > 0.25f) {
+                            val spikeH = 26f * pose.hairTuftSpiky
+                            drawLine(
+                                color = PipOutlineDark,
+                                start = Offset(256f, 68f),
+                                end = Offset(256f, 68f - spikeH),
+                                strokeWidth = 9f,
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = PipOutlineDark,
+                                start = Offset(246f, 70f),
+                                end = Offset(234f, 70f - spikeH * 0.75f),
+                                strokeWidth = 7.5f,
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = PipOutlineDark,
+                                start = Offset(266f, 70f),
+                                end = Offset(278f, 70f - spikeH * 0.75f),
+                                strokeWidth = 7.5f,
+                                cap = StrokeCap.Round
+                            )
+                        }
 
-                    // Extra spiky hair tuft when Surprised
-                    if (pose.hairTuftSpiky > 0.25f) {
-                        val spikeH = 26f * pose.hairTuftSpiky
-                        drawLine(
-                            color = PipOutlineDark,
-                            start = Offset(256f, 68f),
-                            end = Offset(256f, 68f - spikeH),
-                            strokeWidth = 9f,
-                            cap = StrokeCap.Round
+                        // Blush ovals (raised slightly during happy squint)
+                        if (pose.blushAlpha > 0.01f) {
+                            val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
+                            val blushColor = PipBlushPink.copy(alpha = pose.blushAlpha.coerceIn(0f, 1f))
+                            drawOval(
+                                color = blushColor,
+                                topLeft = Offset(146f, 224f + blushLiftY),
+                                size = Size(36f, 18f)
+                            )
+                            drawOval(
+                                color = blushColor,
+                                topLeft = Offset(330f, 224f + blushLiftY),
+                                size = Size(36f, 18f)
+                            )
+                        }
+
+                        // Wide-set eyes inside the two cream lobes
+                        drawPipEye(
+                            center = Offset(190f, 192f),
+                            scaleX = pose.leftEyeScaleX * eyeBoost,
+                            scaleY = pose.leftEyeScaleY * eyeBoost,
+                            isLeft = true,
+                            pose = pose,
+                            blinkScaleY = blinkScaleY,
+                            showSmallHighlight = showFineDetails,
+                            clipPathBuffer = paths.eyeClipLeft,
+                            paths = paths
                         )
-                        drawLine(
-                            color = PipOutlineDark,
-                            start = Offset(246f, 70f),
-                            end = Offset(234f, 70f - spikeH * 0.75f),
-                            strokeWidth = 7.5f,
-                            cap = StrokeCap.Round
+                        drawPipEye(
+                            center = Offset(322f, 192f),
+                            scaleX = pose.rightEyeScaleX * eyeBoost,
+                            scaleY = pose.rightEyeScaleY * eyeBoost,
+                            isLeft = false,
+                            pose = pose,
+                            blinkScaleY = blinkScaleY,
+                            showSmallHighlight = showFineDetails,
+                            clipPathBuffer = paths.eyeClipRight,
+                            paths = paths
                         )
-                        drawLine(
-                            color = PipOutlineDark,
-                            start = Offset(266f, 70f),
-                            end = Offset(278f, 70f - spikeH * 0.75f),
-                            strokeWidth = 7.5f,
-                            cap = StrokeCap.Round
-                        )
+                        drawPipBrows(pose, detailMultiplier)
+
+                        // Beak (scaled around its center (256, 224))
+                        withTransform({
+                            scale(
+                                scaleX = pose.beakScaleX,
+                                scaleY = pose.beakScaleY,
+                                pivot = Offset(256f, 224f)
+                            )
+                        }) {
+                            drawPath(paths.beak, color = PipBeakOrange)
+                            drawPath(paths.beakHighlight, color = PipBeakHighlight)
+                            drawPath(
+                                paths.beak,
+                                color = PipOutlineDark,
+                                style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            )
+                        }
+
+                        // Mouth, teeth, tongue
+                        drawPipMouth(pose, paths)
+
+                        // Head-anchored effects (anger mark, steam, tears, sweat, sparkles, confetti, ?, !, Zzz, bubble)
+                        drawPipEffects(pose, effectPhase, detailMultiplier, paths)
                     }
-
-                    // Blush ovals (raised slightly during happy squint)
-                    if (pose.blushAlpha > 0.01f) {
-                        val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
-                        val blushColor = PipBlushPink.copy(alpha = pose.blushAlpha.coerceIn(0f, 1f))
-                        drawOval(
-                            color = blushColor,
-                            topLeft = Offset(140f, 230f + blushLiftY),
-                            size = Size(38f, 19f)
-                        )
-                        drawOval(
-                            color = blushColor,
-                            topLeft = Offset(334f, 230f + blushLiftY),
-                            size = Size(38f, 19f)
-                        )
-                    }
-
-                    // Eyes, lids, pupils & brows
-                    drawPipEye(
-                        center = Offset(198f, 200f),
-                        scaleX = pose.leftEyeScaleX * eyeBoost,
-                        scaleY = pose.leftEyeScaleY * eyeBoost,
-                        isLeft = true,
-                        pose = pose,
-                        blinkScaleY = blinkScaleY,
-                        showSmallHighlight = showFineDetails,
-                        clipPathBuffer = paths.eyeClipLeft,
-                        paths = paths
-                    )
-                    drawPipEye(
-                        center = Offset(314f, 200f),
-                        scaleX = pose.rightEyeScaleX * eyeBoost,
-                        scaleY = pose.rightEyeScaleY * eyeBoost,
-                        isLeft = false,
-                        pose = pose,
-                        blinkScaleY = blinkScaleY,
-                        showSmallHighlight = showFineDetails,
-                        clipPathBuffer = paths.eyeClipRight,
-                        paths = paths
-                    )
-                    drawPipBrows(pose, detailMultiplier)
-
-                    // Beak (scaled around its center (256, 224))
-                    withTransform({
-                        scale(
-                            scaleX = pose.beakScaleX,
-                            scaleY = pose.beakScaleY,
-                            pivot = Offset(256f, 224f)
-                        )
-                    }) {
-                        drawPath(paths.beak, color = PipBeakOrange)
-                        drawPath(paths.beakHighlight, color = PipBeakHighlight)
-                        drawPath(
-                            paths.beak,
-                            color = PipOutlineDark,
-                            style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                        )
-                    }
-
-                    // Mouth, teeth, tongue
-                    drawPipMouth(pose, paths)
-
-                    // Head-anchored effects (anger mark, steam, tears, sweat, sparkles, confetti, ?, !, Zzz, bubble)
-                    drawPipEffects(pose, effectPhase, detailMultiplier, paths)
                 }
             }
         }
@@ -660,7 +661,7 @@ private fun DrawScope.drawPipEye(
 private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
     val strokeWidth = 8.5f * max(0.8f, pose.browThicknessScale) * detailMultiplier
     if (pose.leftBrowOpacity > 0.02f) {
-        val center = Offset(198f, 154f + pose.leftBrowYOffset)
+        val center = Offset(190f, 148f + pose.leftBrowYOffset)
         withTransform({
             rotate(degrees = pose.leftBrowRotationRad * RAD_TO_DEG, pivot = center)
         }) {
@@ -674,7 +675,7 @@ private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
         }
     }
     if (pose.rightBrowOpacity > 0.02f) {
-        val center = Offset(314f, 154f + pose.rightBrowYOffset)
+        val center = Offset(322f, 148f + pose.rightBrowYOffset)
         withTransform({
             rotate(degrees = pose.rightBrowRotationRad * RAD_TO_DEG, pivot = center)
         }) {
