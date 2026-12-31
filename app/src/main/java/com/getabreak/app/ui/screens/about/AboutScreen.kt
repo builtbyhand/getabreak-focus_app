@@ -2,9 +2,11 @@ package com.getabreak.app.ui.screens.about
 
 import android.app.Activity
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +17,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PauseCircleOutline
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -28,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -42,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -49,6 +59,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.activity.compose.LocalActivity
+import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import com.getabreak.app.BuildConfig
 import com.getabreak.app.R
 import com.getabreak.app.features.CommitmentPasswordFeature
@@ -58,21 +69,26 @@ import com.getabreak.app.system_integration.ReliabilitySettings
 import com.getabreak.app.ui.screens.nav_host.NavViewModel
 import com.getabreak.app.ui.screens.nav_host.NavigationRoutes
 import com.getabreak.app.ui.screens.onboarding.OnboardingState
+import com.getabreak.app.ui.screens.scroll_intelligence.ScrollIntelligenceViewModel
 import com.getabreak.app.ui.theme.AppearanceSettings
 import com.getabreak.app.ui.widgets.SectionHeader
 import com.getabreak.app.ui.widgets.SettingsGroup
 import com.getabreak.app.ui.widgets.ThemeModeSelector
 import com.getabreak.app.util.DebugLog
+import com.getabreak.app.util.NavigationUtil
 import java.text.NumberFormat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
     showBackButton: Boolean = true,
-    navViewModel: NavViewModel = NavViewModel.navViewModel()
+    navViewModel: NavViewModel = NavViewModel.navViewModel(),
+    scrollViewModel: ScrollIntelligenceViewModel = hiltViewModel()
 ) {
     val uriHandler = LocalUriHandler.current
     val activity = LocalActivity.current
+    val scrollState by scrollViewModel.uiState.collectAsState()
+    var showDiagnostics by remember { mutableStateOf(false) }
     val reportIssueLink = stringResource(id = R.string.about_reportIssue_link)
     val githubLink = stringResource(id = R.string.about_github_link)
     val reportIssueTitle = stringResource(id = R.string.navigation_reportIssue)
@@ -214,11 +230,108 @@ fun AboutScreen(
                     )
                 }
 
+                SectionHeader("Scroll Intelligence")
+                SettingsGroup {
+                    LinkTile(
+                        icon = Icons.Default.Layers,
+                        title = "Floating counter",
+                        subtitle = if (scrollState.floatingCounterConfig.isEnabled) {
+                            "Enabled • ${scrollState.floatingCounterConfig.size.name.lowercase().replaceFirstChar { it.uppercase() }}"
+                        } else {
+                            "Disabled — show live Reel counter over short-video feeds"
+                        },
+                        onClick = { navViewModel.openRoute(NavigationRoutes.FloatingCounterSettings) }
+                    )
+                    ListItem(
+                        leadingContent = {
+                            Icon(Icons.Default.AccessibilityNew, contentDescription = null)
+                        },
+                        headlineContent = { Text("Accessibility tracking") },
+                        supportingContent = {
+                            Text(
+                                if (scrollState.isServiceConnected) {
+                                    "Connected — detects short-form video feeds locally on device"
+                                } else {
+                                    "Disconnected — enable GetaBreak Accessibility Service to detect Reels"
+                                }
+                            )
+                        },
+                        trailingContent = {
+                            if (!scrollState.isServiceConnected) {
+                                OutlinedButton(
+                                    onClick = { NavigationUtil.openAccessibilitySettings(context) }
+                                ) {
+                                    Text("Enable")
+                                }
+                            }
+                        }
+                    )
+                    SwitchTile(
+                        icon = Icons.Default.PauseCircleOutline,
+                        title = "Pause Reel tracking",
+                        subtitle = "Pauses Scroll Intelligence without changing app blocking",
+                        checked = scrollState.isTrackingPaused,
+                        onCheckedChange = { scrollViewModel.setTrackingPaused(it) }
+                    )
+                    LinkTile(
+                        icon = Icons.Default.Extension,
+                        title = "More tools",
+                        subtitle = "Grayscale, dimming, blur, launcher, rules & commitment tools",
+                        onClick = { navViewModel.openRoute(NavigationRoutes.MoreTools) }
+                    )
+                }
+
                 com.getabreak.app.scrollintelligence.notifications.ScrollNotificationSettingsSection()
 
                 SectionHeader(backupSection)
                 SettingsGroup {
                     ConfigBackupTiles()
+                }
+
+                SectionHeader("Advanced & Diagnostics")
+                SettingsGroup {
+                    ListItem(
+                        headlineContent = { Text("Detection diagnostics") },
+                        supportingContent = {
+                            Text("Confidence counts, suppressed duplicates, and adapter limitations")
+                        },
+                        trailingContent = {
+                            Icon(
+                                imageVector = if (showDiagnostics) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = null
+                            )
+                        },
+                        modifier = Modifier.clickable { showDiagnostics = !showDiagnostics }
+                    )
+                    AnimatedVisibility(visible = showDiagnostics) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            scrollState.appRows.forEach { app ->
+                                val diag = scrollState.diagnostics[app.packageName]
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "${app.displayName} (${app.packageName})",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = "Events: ${diag?.eventsReceived ?: 0} • Confirmed: ${diag?.confirmedDetections ?: 0} • Estimated: ${diag?.estimatedDetections ?: 0} • Duplicates suppressed: ${diag?.duplicatesSuppressed ?: 0} • Uncertain suppressed: ${diag?.uncertainSuppressed ?: 0}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = app.strategyLimitationsNote,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 SectionHeader(projectSection)
