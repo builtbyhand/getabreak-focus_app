@@ -202,10 +202,6 @@ dependencies {
     implementation("androidx.room:room-ktx:2.8.4")
     ksp("androidx.room:room-compiler:2.8.4")
 
-    // Rive runtime for the animated penguin mascot
-    implementation("app.rive:rive-android:11.17.2")
-    implementation("androidx.startup:startup-runtime:1.2.0")
-
     // ── Roborazzi screenshot testing (record-gated; see generateScreenshots task) ──
     val roborazziVersion = "1.68.0"
     testImplementation("io.github.takahirom.roborazzi:roborazzi:$roborazziVersion")

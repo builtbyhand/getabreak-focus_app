@@ -1,7 +1,7 @@
 package com.getabreak.app.scrollintelligence.mascot
 
 /**
- * Pip's 10 discrete mood/reaction states in `Pip_Moods`, matching `Pip_Penguin_Rive_Setup.md`.
+ * Pip's 10 discrete mood/reaction states.
  */
 enum class PipMood(val id: Int) {
     CALM(0),
@@ -49,22 +49,6 @@ enum class PenguinExpression(val priority: Int) {
     CONSISTENT_PROGRESS(priority = 25),
     NO_SCROLLING(priority = 20),
     NORMAL_MOOD(priority = 0)
-}
-
-/**
- * Reconciled Rive State Machine contract for Pip the Penguin (`penguin_mascot.riv`).
- */
-object PenguinRiveContract {
-    const val RAW_RESOURCE_NAME = "penguin_mascot"
-    const val ARTBOARD_NAME = "Pip"
-    const val STATE_MACHINE_NAME = "Pip_Moods"
-
-    // Pip_Moods state machine inputs
-    const val INPUT_MOOD = "mood"   // Number: 0..9 (PipMood.id)
-    const val INPUT_REACT = "react" // Trigger: one-shot reaction bounce
-
-    const val MIN_MOOD_PROGRESS = 0.0f
-    const val MAX_MOOD_PROGRESS = 1.2f
 }
 
 /**

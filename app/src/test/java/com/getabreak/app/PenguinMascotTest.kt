@@ -8,7 +8,6 @@ import com.getabreak.app.scrollintelligence.mascot.PenguinMascotController
 import com.getabreak.app.scrollintelligence.mascot.PenguinMoodCalculator
 import com.getabreak.app.scrollintelligence.mascot.PenguinMoodLandmark
 import com.getabreak.app.scrollintelligence.mascot.PipMood
-import com.getabreak.app.scrollintelligence.mascot.RiveAssetLoader
 import com.getabreak.app.scrollintelligence.model.DetectionState
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterConfig
@@ -86,15 +85,6 @@ class PenguinMascotTest {
         )
         assertEquals(PenguinExpression.NORMAL_MOOD, afterExpiry.activeExpression)
         assertEquals(PenguinMoodLandmark.TENSE, afterExpiry.landmark)
-    }
-
-    @Test
-    fun `bundled Rive asset is present with valid RIVE header and invalid headers fail gracefully`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        assertTrue(RiveAssetLoader.resolveRawResId(context) != 0)
-        assertTrue(RiveAssetLoader.isAssetAvailable(context))
-        assertFalse(RiveAssetLoader.isValidRiveHeader("FAKE".toByteArray()))
-        assertFalse(RiveAssetLoader.isValidRiveHeader(byteArrayOf(0x00, 0x01)))
     }
 
     @Test

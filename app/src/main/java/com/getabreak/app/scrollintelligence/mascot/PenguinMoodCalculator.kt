@@ -8,6 +8,9 @@ import kotlin.math.abs
  */
 object PenguinMoodCalculator {
 
+    const val MIN_MOOD_PROGRESS = 0.0f
+    const val MAX_MOOD_PROGRESS = 1.2f
+
     /**
      * Computes normalized `moodProgress` in `[0.0f, 1.2f]` from combined daily count and target.
      * Safely returns `0.0f` when [dailyTarget] is null or `<= 0`.
@@ -17,12 +20,12 @@ object PenguinMoodCalculator {
         dailyTarget: Int?
     ): Float {
         if (dailyTarget == null || dailyTarget <= 0 || combinedDailyCount <= 0) {
-            return PenguinRiveContract.MIN_MOOD_PROGRESS
+            return MIN_MOOD_PROGRESS
         }
         val raw = combinedDailyCount.toFloat() / dailyTarget.toFloat()
         return raw.coerceIn(
-            PenguinRiveContract.MIN_MOOD_PROGRESS,
-            PenguinRiveContract.MAX_MOOD_PROGRESS
+            MIN_MOOD_PROGRESS,
+            MAX_MOOD_PROGRESS
         )
     }
 
@@ -31,8 +34,8 @@ object PenguinMoodCalculator {
      */
     fun landmarkFor(moodProgress: Float): PenguinMoodLandmark {
         val clamped = moodProgress.coerceIn(
-            PenguinRiveContract.MIN_MOOD_PROGRESS,
-            PenguinRiveContract.MAX_MOOD_PROGRESS
+            MIN_MOOD_PROGRESS,
+            MAX_MOOD_PROGRESS
         )
         return when {
             clamped < 0.20f -> PenguinMoodLandmark.RELAXED
@@ -54,8 +57,8 @@ object PenguinMoodCalculator {
         smoothingFactor: Float = 0.25f
     ): Float {
         val clampedTarget = target.coerceIn(
-            PenguinRiveContract.MIN_MOOD_PROGRESS,
-            PenguinRiveContract.MAX_MOOD_PROGRESS
+            MIN_MOOD_PROGRESS,
+            MAX_MOOD_PROGRESS
         )
         val alpha = smoothingFactor.coerceIn(0.01f, 1.0f)
         val next = current + (clampedTarget - current) * alpha
