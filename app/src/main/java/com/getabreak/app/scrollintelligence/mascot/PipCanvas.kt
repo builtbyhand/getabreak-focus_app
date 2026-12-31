@@ -51,6 +51,7 @@ internal val PipOutlineDark = Color(0xFF221F1E)
 internal val PipCreamFace = Color(0xFFFFF8EA)
 internal val PipCreamBelly = Color(0xFFFFF8EA)
 internal val PipBlushPink = Color(0xFFF7A9A0)
+internal val PipBeakUpper = Color(0xFFE68A24)
 internal val PipBeakOrange = Color(0xFFF5A33B)
 internal val PipBeakHighlight = Color(0xFFFFD08A)
 internal val PipMouthInterior = Color(0xFF7A2E3A)
@@ -145,20 +146,29 @@ private class PipPaths {
         close()
     }
 
-    val beak = Path().apply {
-        moveTo(256f, 212f)
-        cubicTo(264f, 212f, 274f, 218f, 275f, 224f)
-        cubicTo(274f, 231f, 264f, 237f, 256f, 237f)
-        cubicTo(248f, 237f, 238f, 231f, 237f, 224f)
-        cubicTo(238f, 218f, 248f, 212f, 256f, 212f)
+    // Dominant two-tone penguin beak (~2x width, ~1.5x height), centered below eye level
+    val beakUpper = Path().apply {
+        moveTo(256f, 202f)
+        cubicTo(276f, 202f, 294f, 212f, 294f, 222f)
+        cubicTo(294f, 228f, 276f, 232f, 256f, 232f)
+        cubicTo(236f, 232f, 218f, 228f, 218f, 222f)
+        cubicTo(218f, 212f, 236f, 202f, 256f, 202f)
+        close()
+    }
+
+    val beakLower = Path().apply {
+        moveTo(224f, 223f)
+        cubicTo(234f, 238f, 246f, 242f, 256f, 242f)
+        cubicTo(266f, 242f, 278f, 238f, 288f, 223f)
+        cubicTo(276f, 227f, 236f, 227f, 224f, 223f)
         close()
     }
 
     val beakHighlight = Path().apply {
-        moveTo(256f, 215f)
-        cubicTo(262f, 215f, 268f, 219f, 269f, 222f)
-        cubicTo(264f, 224f, 248f, 224f, 243f, 222f)
-        cubicTo(244f, 219f, 250f, 215f, 256f, 215f)
+        moveTo(256f, 206f)
+        cubicTo(268f, 206f, 280f, 211f, 282f, 216f)
+        cubicTo(270f, 218f, 242f, 218f, 230f, 216f)
+        cubicTo(232f, 211f, 244f, 206f, 256f, 206f)
         close()
     }
 
@@ -409,25 +419,24 @@ fun PipCanvas(
                         )
                         drawPipBrows(pose, detailMultiplier)
 
-                        // Beak (scaled around its center (256, 224))
+                        // Mouth, teeth, tongue (drawn below/emerging from the bill)
+                        drawPipMouth(pose, paths)
+
+                        // Two-tone penguin beak (scaled around its center (256, 222))
                         withTransform({
                             scale(
                                 scaleX = pose.beakScaleX,
                                 scaleY = pose.beakScaleY,
-                                pivot = Offset(256f, 224f)
+                                pivot = Offset(256f, 222f)
                             )
                         }) {
-                            drawPath(paths.beak, color = PipBeakOrange)
+                            val beakStroke = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            drawPath(paths.beakLower, color = PipBeakOrange)
+                            drawPath(paths.beakLower, color = PipOutlineDark, style = beakStroke)
+                            drawPath(paths.beakUpper, color = PipBeakUpper)
                             drawPath(paths.beakHighlight, color = PipBeakHighlight)
-                            drawPath(
-                                paths.beak,
-                                color = PipOutlineDark,
-                                style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                            )
+                            drawPath(paths.beakUpper, color = PipOutlineDark, style = beakStroke)
                         }
-
-                        // Mouth, teeth, tongue
-                        drawPipMouth(pose, paths)
 
                         // Head-anchored effects (anger mark, steam, tears, sweat, sparkles, confetti, ?, !, Zzz, bubble)
                         drawPipEffects(pose, effectPhase, detailMultiplier, paths)
@@ -710,17 +719,18 @@ private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
 private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
     val cx = 256f
     val cy = 254f
-    val halfW = 19f * pose.mouthWidthScale.coerceIn(0.45f, 1.5f)
+    val halfW = 22f * pose.mouthWidthScale.coerceIn(0.45f, 1.5f)
     val mouthStroke = Stroke(width = 6.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
     // 1. Clenched-teeth snarl (Angry)
     if (pose.teethAlpha > 0.35f) {
-        val h = 16f * pose.mouthOpen.coerceAtLeast(0.45f)
+        val snarlY = 252f
+        val h = 15f * pose.mouthOpen.coerceAtLeast(0.5f)
         val mPath = paths.mouthPath
         mPath.reset()
-        mPath.moveTo(cx - halfW, cy + 4f)
-        mPath.cubicTo(cx - halfW * 0.5f, cy - h * 0.8f, cx + halfW * 0.5f, cy - h * 0.8f, cx + halfW, cy + 4f)
-        mPath.cubicTo(cx + halfW * 0.7f, cy + h * 1.0f, cx - halfW * 0.7f, cy + h * 1.0f, cx - halfW, cy + 4f)
+        mPath.moveTo(cx - halfW, snarlY + 3f)
+        mPath.cubicTo(cx - halfW * 0.5f, snarlY - h * 0.75f, cx + halfW * 0.5f, snarlY - h * 0.75f, cx + halfW, snarlY + 3f)
+        mPath.cubicTo(cx + halfW * 0.7f, snarlY + h * 1.0f, cx - halfW * 0.7f, snarlY + h * 1.0f, cx - halfW, snarlY + 3f)
         mPath.close()
 
         drawPath(mPath, color = Color.White.copy(alpha = pose.teethAlpha.coerceIn(0f, 1f)))
@@ -728,8 +738,8 @@ private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
             for (divX in listOf(cx - halfW * 0.45f, cx, cx + halfW * 0.45f)) {
                 drawLine(
                     color = PipOutlineDark,
-                    start = Offset(divX, cy - h),
-                    end = Offset(divX, cy + h * 1.2f),
+                    start = Offset(divX, snarlY - h),
+                    end = Offset(divX, snarlY + h * 1.2f),
                     strokeWidth = 3.5f
                 )
             }
@@ -752,30 +762,32 @@ private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
 
     // 3. Tall "O" mouth (Surprised) or sleepy tiny open mouth
     if (pose.mouthOpen > 0.2f && pose.mouthCurve in -0.25f..0.25f && pose.tongueAlpha < 0.2f) {
-        val rx = halfW * 0.72f
-        val ry = 18f * pose.mouthOpen
+        val rx = halfW * 0.68f
+        val ry = 16f * pose.mouthOpen
+        val oy = 247f
         drawOval(
             color = PipMouthInterior,
-            topLeft = Offset(cx - rx, cy - ry * 0.4f),
+            topLeft = Offset(cx - rx, oy - ry * 0.35f),
             size = Size(rx * 2f, ry * 2f)
         )
         drawOval(
             color = PipOutlineDark,
-            topLeft = Offset(cx - rx, cy - ry * 0.4f),
+            topLeft = Offset(cx - rx, oy - ry * 0.35f),
             size = Size(rx * 2f, ry * 2f),
             style = mouthStroke
         )
         return
     }
 
-    // 4. Open smile with tongue (Happy / Excited)
+    // 4. Open smile with tongue (Happy / Excited) emerging below the upper bill
     if (pose.mouthOpen > 0.2f && pose.mouthCurve > 0.2f) {
-        val openH = 26f * pose.mouthOpen
+        val openTop = 232f
+        val openH = 30f * pose.mouthOpen
         val mPath = paths.mouthPath
         mPath.reset()
-        mPath.moveTo(cx - halfW, cy - 4f)
-        mPath.cubicTo(cx - halfW * 0.4f, cy - 1f, cx + halfW * 0.4f, cy - 1f, cx + halfW, cy - 4f)
-        mPath.cubicTo(cx + halfW * 0.85f, cy + openH, cx - halfW * 0.85f, cy + openH, cx - halfW, cy - 4f)
+        mPath.moveTo(cx - halfW, openTop)
+        mPath.cubicTo(cx - halfW * 0.4f, openTop + 3f, cx + halfW * 0.4f, openTop + 3f, cx + halfW, openTop)
+        mPath.cubicTo(cx + halfW * 0.85f, openTop + openH, cx - halfW * 0.85f, openTop + openH, cx - halfW, openTop)
         mPath.close()
 
         drawPath(mPath, color = PipMouthInterior)
@@ -783,8 +795,8 @@ private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
             clipPath(mPath) {
                 drawOval(
                     color = PipTonguePink.copy(alpha = pose.tongueAlpha.coerceIn(0f, 1f)),
-                    topLeft = Offset(cx - halfW * 0.62f, cy + openH * 0.36f),
-                    size = Size(halfW * 1.24f, openH * 0.78f)
+                    topLeft = Offset(cx - halfW * 0.62f, openTop + openH * 0.42f),
+                    size = Size(halfW * 1.24f, openH * 0.72f)
                 )
             }
         }
