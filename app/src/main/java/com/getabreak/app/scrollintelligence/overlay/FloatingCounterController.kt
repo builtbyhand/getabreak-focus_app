@@ -26,6 +26,8 @@ object FloatingCounterController {
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private var pendingHideRunnable: Runnable? = null
     private var pendingIdleHideRunnable: Runnable? = null
+    private var lastShouldShow: Boolean? = null
+    private var lastStopPermanently: Boolean? = null
 
     private val _missingOverlayPermission = MutableStateFlow(false)
     val missingOverlayPermission: StateFlow<Boolean> = _missingOverlayPermission.asStateFlow()
@@ -51,9 +53,12 @@ object FloatingCounterController {
         activePackage: String?,
         isShortFormSurfaceActive: Boolean = false
     ) {
-        val config = FloatingCounterSettings.snapshot()
+        val config = FloatingCounterSettings.config.value
         val hasPerm = hasOverlayPermission(context)
-        _missingOverlayPermission.value = config.isEnabled && !hasPerm
+        val missingPerm = config.isEnabled && !hasPerm
+        if (_missingOverlayPermission.value != missingPerm) {
+            _missingOverlayPermission.value = missingPerm
+        }
 
         val serviceConnected = GetabreakAccessibilityService.instance != null
         val shouldShow = FloatingCounterStateMapper.shouldShowOverlay(
@@ -66,11 +71,20 @@ object FloatingCounterController {
 
         if (shouldShow) {
             cancelPendingHide()
-            show(context)
+            if (lastShouldShow != true || FloatingCounterOverlayService.instance == null) {
+                show(context)
+            }
+            lastShouldShow = true
+            lastStopPermanently = false
             scheduleIdleHide(context)
         } else {
             cancelIdleHide()
             val stopPermanently = !config.isEnabled || !hasPerm || !serviceConnected
+            if (lastShouldShow == false && lastStopPermanently == stopPermanently) {
+                return
+            }
+            lastShouldShow = false
+            lastStopPermanently = stopPermanently
             if (stopPermanently) {
                 cancelPendingHide()
                 hide(context, stopService = true)
@@ -95,6 +109,7 @@ object FloatingCounterController {
         val appContext = context.applicationContext
         val runnable = Runnable {
             pendingIdleHideRunnable = null
+            lastShouldShow = false
             hide(appContext, stopService = false)
         }
         pendingIdleHideRunnable = runnable
@@ -114,6 +129,8 @@ object FloatingCounterController {
 
     fun hideImmediately(context: Context) {
         cancelPendingHide()
+        cancelIdleHide()
+        lastShouldShow = false
         hide(context, stopService = false)
     }
 
