@@ -256,12 +256,12 @@ fun PipCanvas(
         val facePatchColor = lerp(PipCreamFace, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.08f))
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
         val sizeDp = size.minDimension / density
-        val isSmall = sizeDp <= 40f
-        val outlineMultiplier = if (isSmall) 1.45f else 1f
-        val detailMultiplier = if (isSmall) 1.5f else 1f
-        val eyeBoost = if (isSmall) 1.15f else 1f
-        val showFineDetails = !isSmall
-        val zoomFactor = if (zoomFace) 1.62f else 1f
+        val isCompactOrSmall = sizeDp <= 48f
+        val outlineMultiplier = if (isCompactOrSmall) 1.4f else 1f
+        val detailMultiplier = if (isCompactOrSmall) 1.5f else 1f
+        val eyeBoost = if (isCompactOrSmall) 1.12f else 1f
+        val showFineDetails = sizeDp > 36f
+        val zoomFactor = if (zoomFace) 1.60f else 1f
         val effectiveScale = baseScale * zoomFactor
 
         withTransform({
@@ -940,21 +940,22 @@ private fun DrawScope.drawPipEffects(
         val alpha = pose.sweatStrength.coerceIn(0f, 1f)
         val sx = 356f
         val sy = 144f + p * 20f
+        val s = detailMultiplier
         val drop = paths.tearDropPath
         drop.reset()
-        drop.moveTo(sx, sy - 14f)
-        drop.cubicTo(sx + 10f, sy, sx + 9f, sy + 12f, sx, sy + 12f)
-        drop.cubicTo(sx - 9f, sy + 12f, sx - 10f, sy, sx, sy - 14f)
+        drop.moveTo(sx, sy - 14f * s)
+        drop.cubicTo(sx + 10f * s, sy, sx + 9f * s, sy + 12f * s, sx, sy + 12f * s)
+        drop.cubicTo(sx - 9f * s, sy + 12f * s, sx - 10f * s, sy, sx, sy - 14f * s)
         drop.close()
         drawPath(drop, color = PipSweatBlue.copy(alpha = alpha))
-        drawPath(drop, color = PipOutlineDark.copy(alpha = alpha * 0.7f), style = Stroke(width = 3.5f))
+        drawPath(drop, color = PipOutlineDark.copy(alpha = alpha * 0.7f), style = Stroke(width = 3.5f * detailMultiplier))
     }
 
     // 4. Sparkles & Confetti
     if (pose.sparkleStrength > 0.05f) {
         val alpha = pose.sparkleStrength.coerceIn(0f, 1f)
         val gold = Color(0xFFF4BD57).copy(alpha = alpha)
-        val sScale = 0.85f + 0.25f * cos(p * 2f * PI.toFloat())
+        val sScale = (0.85f + 0.25f * cos(p * 2f * PI.toFloat())) * detailMultiplier
         for ((sx, sy, r) in listOf(
             Triple(118f, 126f, 13f),
             Triple(394f, 126f, 13f),
@@ -990,7 +991,7 @@ private fun DrawScope.drawPipEffects(
             Triple(308f, 48f + fall * 0.5f, Color(0xFFEC4899))
         )
         for ((cx, cy, c) in confettiItems) {
-            drawCircle(color = c.copy(alpha = alpha), radius = 6f, center = Offset(cx, cy))
+            drawCircle(color = c.copy(alpha = alpha), radius = 6f * detailMultiplier, center = Offset(cx, cy))
         }
     }
 
@@ -1000,14 +1001,15 @@ private fun DrawScope.drawPipEffects(
         val bob = wave * 6f
         val qx = 382f
         val qy = 92f + bob
+        val qs = detailMultiplier
         val qColor = Color(0xFF2563EB).copy(alpha = alpha)
         val qPath = paths.effectPath
         qPath.reset()
-        qPath.moveTo(qx - 10f, qy - 14f)
-        qPath.cubicTo(qx - 10f, qy - 28f, qx + 14f, qy - 28f, qx + 14f, qy - 14f)
-        qPath.cubicTo(qx + 14f, qy - 4f, qx + 2f, qy - 2f, qx + 2f, qy + 8f)
-        drawPath(qPath, color = qColor, style = Stroke(width = 7f, cap = StrokeCap.Round))
-        drawCircle(color = qColor, radius = 4f, center = Offset(qx + 2f, qy + 19f))
+        qPath.moveTo(qx - 10f * qs, qy - 14f * qs)
+        qPath.cubicTo(qx - 10f * qs, qy - 28f * qs, qx + 14f * qs, qy - 28f * qs, qx + 14f * qs, qy - 14f * qs)
+        qPath.cubicTo(qx + 14f * qs, qy - 4f * qs, qx + 2f * qs, qy - 2f * qs, qx + 2f * qs, qy + 8f * qs)
+        drawPath(qPath, color = qColor, style = Stroke(width = 7f * detailMultiplier, cap = StrokeCap.Round))
+        drawCircle(color = qColor, radius = 4f * detailMultiplier, center = Offset(qx + 2f * qs, qy + 19f * qs))
     }
 
     // 6. Surprised "!" and side shake lines
@@ -1019,12 +1021,12 @@ private fun DrawScope.drawPipEffects(
             color = exColor,
             start = Offset(256f, 18f + pop),
             end = Offset(256f, 40f + pop),
-            strokeWidth = 8.5f,
+            strokeWidth = 8.5f * detailMultiplier,
             cap = StrokeCap.Round
         )
-        drawCircle(color = exColor, radius = 4.5f, center = Offset(256f, 52f + pop))
+        drawCircle(color = exColor, radius = 4.5f * detailMultiplier, center = Offset(256f, 52f + pop))
         // Side shake lines
-        val shakeStroke = Stroke(width = 5f, cap = StrokeCap.Round)
+        val shakeStroke = Stroke(width = 5f * detailMultiplier, cap = StrokeCap.Round)
         for (sign in listOf(-1f, 1f)) {
             val sx = 256f + sign * 168f
             drawLine(
@@ -1048,13 +1050,14 @@ private fun DrawScope.drawPipEffects(
     if (pose.sleepZzzStrength > 0.05f) {
         val alpha = pose.sleepZzzStrength.coerceIn(0f, 1f)
         val zColor = Color(0xFF6366F1).copy(alpha = alpha)
-        val zStroke = Stroke(width = 5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val zStroke = Stroke(width = 5f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val drift = p * 14f
-        for ((zx, zy, sz) in listOf(
+        for ((zx, zy, szRaw) in listOf(
             Triple(352f, 118f - drift, 12f),
             Triple(378f, 90f - drift * 1.1f, 16f),
             Triple(406f, 60f - drift * 1.2f, 20f)
         )) {
+            val sz = szRaw * detailMultiplier
             val zp = paths.effectPath
             zp.reset()
             zp.moveTo(zx - sz * 0.5f, zy - sz * 0.5f)
@@ -1067,7 +1070,7 @@ private fun DrawScope.drawPipEffects(
 
     if (pose.snoreBubbleStrength > 0.05f) {
         val alpha = pose.snoreBubbleStrength.coerceIn(0f, 1f)
-        val r = 10f + 7f * (0.5f + 0.5f * wave)
+        val r = (10f + 7f * (0.5f + 0.5f * wave)) * detailMultiplier
         val bx = 272f
         val by = 248f
         drawCircle(
