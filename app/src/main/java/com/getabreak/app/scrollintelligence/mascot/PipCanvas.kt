@@ -223,18 +223,19 @@ fun PipCanvas(
                 join = StrokeJoin.Round
             )
 
-            // Ground shadow
+            // Ground shadow (shrinks slightly when Pip hops up)
+            val liftScale = (1f + (pose.bodyOffsetY + bodyYOffset) / 90f).coerceIn(0.6f, 1.1f)
             drawOval(
                 color = PipShadowColor,
-                topLeft = Offset(164f, 458f),
-                size = Size(184f, 24f)
+                topLeft = Offset(256f - 92f * liftScale, 458f),
+                size = Size(184f * liftScale, 24f * liftScale)
             )
 
             withTransform({
-                translate(left = 0f, top = bodyYOffset)
+                translate(left = 0f, top = bodyYOffset + pose.bodyOffsetY)
                 scale(
-                    scaleX = bodyScaleX,
-                    scaleY = bodyScaleY,
+                    scaleX = bodyScaleX * pose.bodyScaleX,
+                    scaleY = bodyScaleY * pose.bodyScaleY,
                     pivot = Offset(BODY_RIG_X, BODY_RIG_Y)
                 )
                 rotate(
@@ -242,20 +243,26 @@ fun PipCanvas(
                     pivot = Offset(BODY_RIG_X, BODY_RIG_Y)
                 )
             }) {
-                // Feet (behind body bottom)
-                drawFoot(paths.leftFoot, toeStartX = 194f, outlineStroke = outlineStroke)
-                drawFoot(paths.rightFoot, toeStartX = 294f, outlineStroke = outlineStroke)
+                // Feet (behind body bottom, with individual lift for stomping/hopping)
+                withTransform({ translate(left = 0f, top = pose.leftFootLiftY) }) {
+                    drawFoot(paths.leftFoot, toeStartX = 194f, outlineStroke = outlineStroke)
+                }
+                withTransform({ translate(left = 0f, top = pose.rightFootLiftY) }) {
+                    drawFoot(paths.rightFoot, toeStartX = 294f, outlineStroke = outlineStroke)
+                }
 
-                // Wings
+                // Wings (with raiseY + rotation)
                 drawWing(
                     path = paths.leftWing,
                     pivot = Offset(164f, 304f),
+                    raiseY = pose.leftWingRaiseY,
                     rotationRad = pose.leftWingRotationRad,
                     outlineStroke = outlineStroke
                 )
                 drawWing(
                     path = paths.rightWing,
                     pivot = Offset(348f, 304f),
+                    raiseY = pose.rightWingRaiseY,
                     rotationRad = pose.rightWingRotationRad,
                     outlineStroke = outlineStroke
                 )
@@ -265,69 +272,103 @@ fun PipCanvas(
                 drawPath(paths.body, color = PipOutlineDark, style = outlineStroke)
                 drawPath(paths.belly, color = PipCreamBelly)
 
-                // Head
-                drawPath(paths.head, color = PipCharcoalBody)
-                drawPath(paths.faceLobes, color = facePatchColor)
-                drawPath(paths.head, color = PipOutlineDark, style = outlineStroke)
-
-                // Blush ovals (raised slightly during happy squint)
-                if (pose.blushAlpha > 0.01f) {
-                    val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
-                    val blushColor = PipBlushPink.copy(alpha = pose.blushAlpha.coerceIn(0f, 1f))
-                    drawOval(
-                        color = blushColor,
-                        topLeft = Offset(140f, 230f + blushLiftY),
-                        size = Size(38f, 19f)
-                    )
-                    drawOval(
-                        color = blushColor,
-                        topLeft = Offset(334f, 230f + blushLiftY),
-                        size = Size(38f, 19f)
-                    )
-                }
-
-                // Eyes, lids, pupils & brows
-                drawPipEye(
-                    center = Offset(198f, 200f),
-                    scaleX = pose.leftEyeScaleX,
-                    scaleY = pose.leftEyeScaleY,
-                    isLeft = true,
-                    pose = pose,
-                    blinkScaleY = blinkScaleY,
-                    clipPathBuffer = paths.eyeClipLeft,
-                    paths = paths
-                )
-                drawPipEye(
-                    center = Offset(314f, 200f),
-                    scaleX = pose.rightEyeScaleX,
-                    scaleY = pose.rightEyeScaleY,
-                    isLeft = false,
-                    pose = pose,
-                    blinkScaleY = blinkScaleY,
-                    clipPathBuffer = paths.eyeClipRight,
-                    paths = paths
-                )
-                drawPipBrows(pose)
-
-                // Beak (scaled around its center (256, 224))
+                // Head group (independent headOffsetY + headTiltRad)
                 withTransform({
-                    scale(
-                        scaleX = pose.beakScaleX,
-                        scaleY = pose.beakScaleY,
-                        pivot = Offset(256f, 224f)
+                    translate(left = 0f, top = pose.headOffsetY)
+                    rotate(
+                        degrees = pose.headTiltRad * RAD_TO_DEG,
+                        pivot = Offset(HEAD_CENTER_X, HEAD_CENTER_Y)
                     )
                 }) {
-                    drawPath(paths.beak, color = PipBeakOrange)
-                    drawPath(paths.beakHighlight, color = PipBeakHighlight)
-                    drawPath(
-                        paths.beak,
-                        color = PipOutlineDark,
-                        style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                    )
-                }
+                    drawPath(paths.head, color = PipCharcoalBody)
+                    drawPath(paths.faceLobes, color = facePatchColor)
+                    drawPath(paths.head, color = PipOutlineDark, style = outlineStroke)
 
-                // Mouth, teeth, tongue
-                drawPipMouth(pose, paths)
+                    // Extra spiky hair tuft when Surprised
+                    if (pose.hairTuftSpiky > 0.25f) {
+                        val spikeH = 26f * pose.hairTuftSpiky
+                        drawLine(
+                            color = PipOutlineDark,
+                            start = Offset(256f, 68f),
+                            end = Offset(256f, 68f - spikeH),
+                            strokeWidth = 9f,
+                            cap = StrokeCap.Round
+                        )
+                        drawLine(
+                            color = PipOutlineDark,
+                            start = Offset(246f, 70f),
+                            end = Offset(234f, 70f - spikeH * 0.75f),
+                            strokeWidth = 7.5f,
+                            cap = StrokeCap.Round
+                        )
+                        drawLine(
+                            color = PipOutlineDark,
+                            start = Offset(266f, 70f),
+                            end = Offset(278f, 70f - spikeH * 0.75f),
+                            strokeWidth = 7.5f,
+                            cap = StrokeCap.Round
+                        )
+                    }
+
+                    // Blush ovals (raised slightly during happy squint)
+                    if (pose.blushAlpha > 0.01f) {
+                        val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
+                        val blushColor = PipBlushPink.copy(alpha = pose.blushAlpha.coerceIn(0f, 1f))
+                        drawOval(
+                            color = blushColor,
+                            topLeft = Offset(140f, 230f + blushLiftY),
+                            size = Size(38f, 19f)
+                        )
+                        drawOval(
+                            color = blushColor,
+                            topLeft = Offset(334f, 230f + blushLiftY),
+                            size = Size(38f, 19f)
+                        )
+                    }
+
+                    // Eyes, lids, pupils & brows
+                    drawPipEye(
+                        center = Offset(198f, 200f),
+                        scaleX = pose.leftEyeScaleX,
+                        scaleY = pose.leftEyeScaleY,
+                        isLeft = true,
+                        pose = pose,
+                        blinkScaleY = blinkScaleY,
+                        clipPathBuffer = paths.eyeClipLeft,
+                        paths = paths
+                    )
+                    drawPipEye(
+                        center = Offset(314f, 200f),
+                        scaleX = pose.rightEyeScaleX,
+                        scaleY = pose.rightEyeScaleY,
+                        isLeft = false,
+                        pose = pose,
+                        blinkScaleY = blinkScaleY,
+                        clipPathBuffer = paths.eyeClipRight,
+                        paths = paths
+                    )
+                    drawPipBrows(pose)
+
+                    // Beak (scaled around its center (256, 224))
+                    withTransform({
+                        scale(
+                            scaleX = pose.beakScaleX,
+                            scaleY = pose.beakScaleY,
+                            pivot = Offset(256f, 224f)
+                        )
+                    }) {
+                        drawPath(paths.beak, color = PipBeakOrange)
+                        drawPath(paths.beakHighlight, color = PipBeakHighlight)
+                        drawPath(
+                            paths.beak,
+                            color = PipOutlineDark,
+                            style = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                        )
+                    }
+
+                    // Mouth, teeth, tongue
+                    drawPipMouth(pose, paths)
+                }
             }
         }
     }
@@ -336,10 +377,12 @@ fun PipCanvas(
 private fun DrawScope.drawWing(
     path: Path,
     pivot: Offset,
+    raiseY: Float,
     rotationRad: Float,
     outlineStroke: Stroke
 ) {
     withTransform({
+        translate(left = 0f, top = raiseY)
         rotate(degrees = rotationRad * RAD_TO_DEG, pivot = pivot)
     }) {
         drawPath(path, color = PipCharcoalBody)
