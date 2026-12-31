@@ -282,10 +282,10 @@ object PipPoses {
             flushB = 0.63f,
             flushAlpha = 0.14f,
             headTiltRad = -0.04f,
-            leftWingRotationRad = 0.55f,
-            rightWingRotationRad = -0.55f,
-            leftWingRaiseY = -8f,
-            rightWingRaiseY = -8f,
+            leftWingRotationRad = -0.55f,
+            rightWingRotationRad = 0.55f,
+            leftWingRaiseY = -4f,
+            rightWingRaiseY = -4f,
             sparkleStrength = 0.65f
         )
 
@@ -321,10 +321,10 @@ object PipPoses {
             bodyScaleX = 0.96f,
             bodyScaleY = 1.06f,
             bodyOffsetY = -10f,
-            leftWingRotationRad = 1.55f,
-            rightWingRotationRad = -1.55f,
-            leftWingRaiseY = -22f,
-            rightWingRaiseY = -22f,
+            leftWingRotationRad = -1.75f,
+            rightWingRotationRad = 1.75f,
+            leftWingRaiseY = -4f,
+            rightWingRaiseY = -4f,
             leftFootLiftY = -12f,
             rightFootLiftY = -12f,
             sparkleStrength = 1.0f,
@@ -368,10 +368,10 @@ object PipPoses {
             bodyScaleX = 1.04f,
             bodyScaleY = 0.94f,
             bodyOffsetY = 6f,
-            leftWingRotationRad = -0.18f,
-            rightWingRotationRad = 0.18f,
-            leftWingRaiseY = 10f,
-            rightWingRaiseY = 10f,
+            leftWingRotationRad = 0.14f,
+            rightWingRotationRad = -0.14f,
+            leftWingRaiseY = 6f,
+            rightWingRaiseY = 6f,
             tearStrength = 1.0f
         )
 
@@ -414,10 +414,10 @@ object PipPoses {
             headOffsetY = 6f,
             bodyScaleX = 1.07f,
             bodyScaleY = 0.96f,
-            leftWingRotationRad = -0.45f,
-            rightWingRotationRad = 0.45f,
-            leftWingRaiseY = 8f,
-            rightWingRaiseY = 8f,
+            leftWingRotationRad = -0.35f,
+            rightWingRotationRad = 0.35f,
+            leftWingRaiseY = 4f,
+            rightWingRaiseY = 4f,
             angerMarkStrength = 1.0f,
             steamStrength = 1.0f
         )
@@ -444,10 +444,10 @@ object PipPoses {
             bodyScaleX = 0.95f,
             bodyScaleY = 1.07f,
             bodyOffsetY = -8f,
-            leftWingRotationRad = 1.1f,
-            rightWingRotationRad = -1.1f,
-            leftWingRaiseY = -14f,
-            rightWingRaiseY = -14f,
+            leftWingRotationRad = -1.25f,
+            rightWingRotationRad = 1.25f,
+            leftWingRaiseY = -4f,
+            rightWingRaiseY = -4f,
             exclamationStrength = 1.0f
         )
 
@@ -512,9 +512,9 @@ object PipPoses {
             blushAlpha = 0.22f,
             headTiltRad = 0.21f,
             bodyRotationRad = 0.06f,
-            leftWingRotationRad = -0.12f,
-            rightWingRotationRad = -1.65f,
-            rightWingRaiseY = -36f,
+            leftWingRotationRad = 0.06f,
+            rightWingRotationRad = 1.65f,
+            rightWingRaiseY = -12f,
             questionMarkStrength = 1.0f
         )
 
@@ -550,10 +550,10 @@ object PipPoses {
             headOffsetY = 5f,
             bodyScaleX = 0.96f,
             bodyScaleY = 0.98f,
-            leftWingRotationRad = 1.15f,
-            rightWingRotationRad = -1.15f,
-            leftWingRaiseY = -28f,
-            rightWingRaiseY = -28f,
+            leftWingRotationRad = 0.42f,
+            rightWingRotationRad = -0.42f,
+            leftWingRaiseY = -10f,
+            rightWingRaiseY = -10f,
             sweatStrength = 1.0f
         )
     }

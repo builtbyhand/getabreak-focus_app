@@ -838,8 +838,8 @@ private fun DrawScope.drawPipEffects(
     if (pose.angerMarkStrength > 0.05f) {
         val alpha = pose.angerMarkStrength.coerceIn(0f, 1f)
         val pulse = 0.9f + 0.18f * wave
-        val cx = 358f
-        val cy = 112f
+        val cx = 344f
+        val cy = 104f
         val r = 13f * pulse * detailMultiplier
         val markStroke = Stroke(width = 6f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val mPath = paths.effectPath
@@ -859,16 +859,16 @@ private fun DrawScope.drawPipEffects(
     if (pose.steamStrength > 0.05f) {
         val alpha = pose.steamStrength.coerceIn(0f, 1f) * (1f - p * 0.55f)
         val rise = p * 26f
-        for (sideX in listOf(96f, 416f)) {
+        for (sideX in listOf(88f, 424f)) {
             drawCircle(
                 color = Color(0xFFECEFF1).copy(alpha = alpha * 0.9f),
                 radius = 12f * detailMultiplier,
-                center = Offset(sideX, 150f - rise)
+                center = Offset(sideX, 146f - rise)
             )
             drawCircle(
                 color = Color(0xFFECEFF1).copy(alpha = alpha * 0.7f),
                 radius = 8.5f * detailMultiplier,
-                center = Offset(sideX + if (sideX < 256f) -10f else 10f, 134f - rise)
+                center = Offset(sideX + if (sideX < 256f) -10f else 10f, 130f - rise)
             )
         }
     }
@@ -877,17 +877,17 @@ private fun DrawScope.drawPipEffects(
     if (pose.tearStrength > 0.05f) {
         val alpha = pose.tearStrength.coerceIn(0f, 1f)
         val tearColor = PipTearBlue.copy(alpha = alpha * 0.9f)
-        for (tx in listOf(180f, 332f)) {
+        for (tx in listOf(172f, 340f)) {
             // Stream down cheek
             drawLine(
                 color = tearColor,
-                start = Offset(tx, 222f),
-                end = Offset(tx, 266f),
+                start = Offset(tx, 214f),
+                end = Offset(tx, 258f),
                 strokeWidth = 9f * detailMultiplier,
                 cap = StrokeCap.Round
             )
             // Dripping teardrop
-            val dropY = 266f + p * 22f
+            val dropY = 258f + p * 22f
             drawCircle(
                 color = PipTearBlue.copy(alpha = alpha * (1f - p * 0.6f)),
                 radius = 5.5f * detailMultiplier,
@@ -899,8 +899,8 @@ private fun DrawScope.drawPipEffects(
     // 3. Sweat drop sliding down temple
     if (pose.sweatStrength > 0.05f) {
         val alpha = pose.sweatStrength.coerceIn(0f, 1f)
-        val sx = 368f
-        val sy = 154f + p * 20f
+        val sx = 356f
+        val sy = 144f + p * 20f
         val drop = paths.tearDropPath
         drop.reset()
         drop.moveTo(sx, sy - 14f)
