@@ -50,7 +50,7 @@ Tracks short-form video feeds locally via Android Accessibility Services with in
 #### 2. Floating Counter & Pip the Penguin Mascot
 - **Context-Aware Floating Overlay:** Appears automatically at top-centre when a Reels/Shorts surface is active and hides cleanly (~2 s after leaving Reels/switching apps, or after 8 s of scroll inactivity).
 - **Two Sizes:** **Large** (zoomed Pip face circle overlapping the counter pill) and **Small** (compact pill only), with draggable position persistence and opacity controls.
-- **Pip the Penguin (Rive):** Animated monochrome penguin mascot with continuous mood progression (`moodProgress` + 10 mood expressions), smooth 400 ms colour transitions on the backdrop and face tint, and reduced-motion support.
+- **Pip the Penguin (Native Compose):** Vector-drawn penguin companion with continuous mood progression (`moodProgress` + 10 mood poses), smooth 350 ms pose and colour transitions, idle breathing/blinking, react bounce, and reduced-motion support.
 
 #### 3. Limits
 - **Daily Targets & Per-App Limits:** Combined daily Reel target plus independent per-package limits configured via wheel number pickers.
@@ -118,7 +118,7 @@ app/src/main/java/com/getabreak/app/
 ├── data/                    # Room Database (v8), DAOs, entities, and repositories
 ├── features/                # Legacy features (Brake, Doomscroll, CommitmentPassword, etc.)
 ├── rules/                   # Rule groups, thresholds, steps, and scheduling logic
-├── scrollintelligence/      # Detection strategies, coordinator, floating counter, Rive Pip mascot, habits, blocking, notifications
+├── scrollintelligence/      # Detection strategies, coordinator, floating counter, Pip mascot, habits, blocking, notifications
 ├── system_integration/      # GetabreakAccessibilityService, DeviceAdmin, OverlayService, ScrollSurfaces
 ├── ui/
 │   ├── screens/             # Compose screens (Today/Home, Limits/Blocking, Progress, Settings/About, MoreTools)
@@ -129,7 +129,7 @@ app/src/main/java/com/getabreak/app/
 ```
 
 - **Language:** Kotlin 2.2
-- **UI Framework:** Jetpack Compose + Material 3 + Rive Android Runtime
+- **UI Framework:** Jetpack Compose + Material 3
 - **Dependency Injection:** Dagger Hilt
 - **Local Persistence:** Room (SQLite) + Jetpack DataStore Preferences
 - **Background Execution:** Android WorkManager + AccessibilityService
