@@ -60,6 +60,7 @@ object FloatingCounterStateMapper {
             combinedDailyCount = combinedCount,
             combinedDailyTarget = combinedTarget,
             isExpanded = config.isExpanded,
+            size = config.size,
             showDailyTargetProgress = config.showDailyTargetProgress,
             opacity = config.opacity,
             isServiceConnected = isServiceConnected,

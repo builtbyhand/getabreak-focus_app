@@ -65,10 +65,42 @@ class FloatingCounterOverlayService :
     private val _uiState = MutableStateFlow(FloatingCounterState())
     val uiState: StateFlow<FloatingCounterState> = _uiState.asStateFlow()
 
-    private var currentX: Int = FloatingCounterSettings.snapshot().positionX
-    private var currentY: Int = FloatingCounterSettings.snapshot().positionY
+    private var currentX: Int = 0
+    private var currentY: Int = 0
+
+    private fun statusBarHeightPx(): Int {
+        val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (resId > 0) resources.getDimensionPixelSize(resId) else (28 * resources.displayMetrics.density).roundToInt()
+    }
+
+    private fun defaultCenterX(): Int {
+        val metrics = resources.displayMetrics
+        val (measuredW, _) = overlayViewDimensions()
+        val estW = if (measuredW > 0) measuredW else (120 * metrics.density).roundToInt()
+        return ((metrics.widthPixels - estW) / 2).coerceAtLeast(0)
+    }
+
+    private fun defaultTopY(): Int =
+        statusBarHeightPx() + (10 * resources.displayMetrics.density).roundToInt()
+
+    private fun resolvePositionFrom(config: FloatingCounterConfig): Pair<Int, Int> {
+        val x = if (config.positionX == FloatingCounterSettings.POSITION_UNSET) {
+            defaultCenterX()
+        } else {
+            config.positionX
+        }
+        val y = if (config.positionY == FloatingCounterSettings.POSITION_UNSET) {
+            defaultTopY()
+        } else {
+            config.positionY
+        }
+        return x to y
+    }
 
     override fun createLayoutParams(): WindowManager.LayoutParams {
+        val (x, y) = resolvePositionFrom(FloatingCounterSettings.snapshot())
+        currentX = x
+        currentY = y
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -111,11 +143,11 @@ class FloatingCounterOverlayService :
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Re-sync position if updated from settings
-        val config = FloatingCounterSettings.snapshot()
-        if (currentX != config.positionX || currentY != config.positionY) {
-            currentX = config.positionX
-            currentY = config.positionY
+        // Re-sync position if updated or reset from settings
+        val (targetX, targetY) = resolvePositionFrom(FloatingCounterSettings.snapshot())
+        if (currentX != targetX || currentY != targetY) {
+            currentX = targetX
+            currentY = targetY
             updateWindowPosition(currentX, currentY)
         }
         return super.onStartCommand(intent, flags, startId)
@@ -142,6 +174,15 @@ class FloatingCounterOverlayService :
                 val combinedCount = array[3] as Int
                 val goal = array[4] as com.getabreak.app.data.DailyGoal?
                 val config = array[5] as FloatingCounterConfig
+
+                val (targetX, targetY) = resolvePositionFrom(config)
+                if (config.positionX == FloatingCounterSettings.POSITION_UNSET &&
+                    (currentX != targetX || currentY != targetY)
+                ) {
+                    currentX = targetX
+                    currentY = targetY
+                    updateWindowPosition(currentX, currentY)
+                }
 
                 val blockDecision = com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
                     .let { enforcer ->

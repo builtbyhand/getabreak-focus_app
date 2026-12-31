@@ -17,6 +17,7 @@ data class FloatingCounterState(
     val combinedDailyCount: Int = 0,
     val combinedDailyTarget: Int? = null,
     val isExpanded: Boolean = false,
+    val size: FloatingCounterSize = FloatingCounterSize.LARGE,
     val showDailyTargetProgress: Boolean = true,
     val opacity: Float = 0.92f,
     val isServiceConnected: Boolean = false,

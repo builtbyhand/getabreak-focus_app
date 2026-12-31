@@ -3,17 +3,25 @@ package com.getabreak.app.scrollintelligence.overlay
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.getabreak.app.data.DataStoreProperty
+import com.getabreak.app.data.DataStorePropertyTransformer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+enum class FloatingCounterSize {
+    LARGE,
+    SMALL
+}
 
 data class FloatingCounterConfig(
     val isEnabled: Boolean = false,
     val isVisible: Boolean = true,
     val isExpanded: Boolean = false,
-    val positionX: Int = 24,
-    val positionY: Int = 220,
+    val size: FloatingCounterSize = FloatingCounterSize.LARGE,
+    val positionX: Int = FloatingCounterSettings.POSITION_UNSET,
+    val positionY: Int = FloatingCounterSettings.POSITION_UNSET,
     val opacity: Float = 0.92f,
     val showDailyTargetProgress: Boolean = true
 )
@@ -24,6 +32,7 @@ data class FloatingCounterConfig(
  */
 object FloatingCounterSettings {
     private const val PREFIX = "scrollIntelligence_floatingCounter"
+    const val POSITION_UNSET = -1
 
     private var isEnabled: Boolean by DataStoreProperty(
         booleanPreferencesKey("${PREFIX}_enabled"), false
@@ -37,12 +46,20 @@ object FloatingCounterSettings {
         booleanPreferencesKey("${PREFIX}_expanded"), false
     )
 
+    private var sizeProp: FloatingCounterSize by DataStoreProperty(
+        stringPreferencesKey("${PREFIX}_size"),
+        FloatingCounterSize.LARGE,
+        dataTransformer = DataStorePropertyTransformer.EnumStorePropertyTransformer(
+            FloatingCounterSize::class.java
+        )
+    )
+
     private var positionX: Int by DataStoreProperty(
-        intPreferencesKey("${PREFIX}_posX"), 24
+        intPreferencesKey("${PREFIX}_posX"), POSITION_UNSET
     )
 
     private var positionY: Int by DataStoreProperty(
-        intPreferencesKey("${PREFIX}_posY"), 220
+        intPreferencesKey("${PREFIX}_posY"), POSITION_UNSET
     )
 
     private var opacity: Float by DataStoreProperty(
@@ -60,11 +77,23 @@ object FloatingCounterSettings {
         isEnabled = isEnabled,
         isVisible = isVisible,
         isExpanded = isExpanded,
+        size = sizeProp,
         positionX = positionX,
         positionY = positionY,
         opacity = opacity.coerceIn(0.45f, 1.0f),
         showDailyTargetProgress = showDailyTargetProgress
     )
+
+    fun updateSize(size: FloatingCounterSize) {
+        sizeProp = size
+        publish()
+    }
+
+    fun resetPosition() {
+        positionX = POSITION_UNSET
+        positionY = POSITION_UNSET
+        publish()
+    }
 
     fun updateEnabled(enabled: Boolean) {
         isEnabled = enabled
