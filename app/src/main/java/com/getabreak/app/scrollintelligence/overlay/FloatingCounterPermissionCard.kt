@@ -53,7 +53,7 @@ fun FloatingCounterPermissionCard(
                 )
             }
             Text(
-                text = "To show the floating Reel counter while you browse supported apps, allow GetABreak to display over other apps.",
+                text = "To show the floating Reel counter while you browse supported apps, allow GetaBreak to display over other apps.",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant
             )

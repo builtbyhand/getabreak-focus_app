@@ -179,7 +179,7 @@ fun ScrollIntelligenceScreen(
                                 if (state.isServiceConnected) {
                                     "Connected — detects short-form video feeds locally on device"
                                 } else {
-                                    "Disconnected — enable GetABreak Accessibility Service to detect Reels"
+                                    "Disconnected — enable GetaBreak Accessibility Service to detect Reels"
                                 }
                             )
                         },

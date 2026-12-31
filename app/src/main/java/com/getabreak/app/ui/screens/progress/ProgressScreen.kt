@@ -204,7 +204,7 @@ fun ProgressScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Your daily Reel counts and goal completions will appear here as you use GetABreak.",
+                                text = "Your daily Reel counts and goal completions will appear here as you use GetaBreak.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
