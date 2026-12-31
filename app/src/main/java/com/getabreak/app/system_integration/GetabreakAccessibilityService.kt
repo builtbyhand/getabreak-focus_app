@@ -388,13 +388,41 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         detectionCoordinator.restoreTodayCounts()
     }
 
+    private fun resolveForegroundPackageOrNull(): String? {
+        currentForegroundPackage.takeIf { it.isNotEmpty() }?.let { return it }
+        return runCatching { rootInActiveWindow?.packageName?.toString() }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+    }
+
+    private fun scheduleForegroundOverlayRecovery(attempt: Int) {
+        if (attempt > 6) return
+        mainHandler.postDelayed({
+            if (instance !== this) return@postDelayed
+            val pkg = resolveForegroundPackageOrNull()
+            if (pkg != null) {
+                detectionCoordinator.onForegroundApp(pkg)
+                com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
+                    this, pkg
+                )
+            } else {
+                scheduleForegroundOverlayRecovery(attempt + 1)
+            }
+        }, 500L)
+    }
+
     override fun onServiceConnected() {
         Timber.i("GetabreakAccessibilityService: onServiceConnected")
         super.onServiceConnected()
         detectionCoordinator.setServiceConnected(true)
+        val initialPkg = resolveForegroundPackageOrNull()
+        if (initialPkg != null) {
+            detectionCoordinator.onForegroundApp(initialPkg)
+        }
         com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
-            this, currentForegroundPackage.ifEmpty { null }
+            this, initialPkg
         )
+        scheduleForegroundOverlayRecovery(attempt = 1)
 
         updateKeyEventFiltering()
         updateForegroundNotification()
@@ -454,6 +482,11 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                         )
                     )
                     val siState = detectionCoordinator.state.value
+                    if (com.getabreak.app.scrollintelligence.overlay.FloatingCounterOverlayService.instance == null) {
+                        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
+                            this, pkg
+                        )
+                    }
                     com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
                         .onScrollEvent(
                             this,
