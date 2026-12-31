@@ -4,12 +4,14 @@ import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,12 +47,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.random.Random
 
-/**
- * Returns a calm, expressive backdrop color for Pip's current [PipMood],
- * smoothly animated across mood transitions.
- */
 fun moodBackdropColor(mood: PipMood): Color = when (mood) {
     PipMood.CALM -> Color(0xFFE3F2F1)
     PipMood.HAPPY -> Color(0xFFDDF5E4)
@@ -75,12 +77,17 @@ fun moodAccentColor(mood: PipMood): Color = when (mood) {
     PipMood.SURPRISED -> Color(0xFFE11D48)
 }
 
+private val PoseTransitionSpring = spring<Float>(
+    dampingRatio = 0.68f,
+    stiffness = Spring.StiffnessMedium
+)
+
 /**
  * Native Compose animated Pip the Penguin mascot.
  *
- * Smoothly interpolates all [PipPose] properties over 350ms across mood transitions,
- * drives idle breathing, natural blinking, mood-specific loops (Excited bounce, Nervous wobble),
- * and one-shot react bounces, and respects reduced-motion and lifecycle visibility.
+ * Smoothly interpolates all [PipPose] properties with springs, triggers a quick blink
+ * mid-transition, runs idle breathing/blinking and mood-specific loops without per-frame
+ * recomposition, and respects reduced-motion and lifecycle visibility.
  */
 @Composable
 fun PenguinMascot(
@@ -115,110 +122,99 @@ fun PenguinMascot(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val targetPose = remember(state.pipMood) { PipPoses.forMood(state.pipMood) }
-    val floatSpec = if (skipAnimation) {
-        snap<Float>()
-    } else {
-        tween<Float>(durationMillis = 350, easing = FastOutSlowInEasing)
-    }
     val colorSpec = if (skipAnimation) {
         snap<Color>()
     } else {
-        tween<Color>(durationMillis = 350, easing = FastOutSlowInEasing)
+        tween<Color>(durationMillis = 360, easing = FastOutSlowInEasing)
     }
-
     val backdropColor by animateColorAsState(
         targetValue = moodBackdropColor(state.pipMood),
         animationSpec = colorSpec,
         label = "pipMoodBackdrop"
     )
-    val faceTintColor by animateColorAsState(
+    val faceTintColorState = animateColorAsState(
         targetValue = moodAccentColor(state.pipMood),
         animationSpec = colorSpec,
         label = "pipFaceTint"
     )
 
-    val bodyRotationBase by animateFloatAsState(targetPose.bodyRotationRad, floatSpec, label = "bodyRot")
-    val leftBrowOpacity by animateFloatAsState(targetPose.leftBrowOpacity, floatSpec, label = "lBrowOp")
-    val leftBrowYOffset by animateFloatAsState(targetPose.leftBrowYOffset, floatSpec, label = "lBrowY")
-    val leftBrowRotationRad by animateFloatAsState(targetPose.leftBrowRotationRad, floatSpec, label = "lBrowRot")
-    val rightBrowOpacity by animateFloatAsState(targetPose.rightBrowOpacity, floatSpec, label = "rBrowOp")
-    val rightBrowYOffset by animateFloatAsState(targetPose.rightBrowYOffset, floatSpec, label = "rBrowY")
-    val rightBrowRotationRad by animateFloatAsState(targetPose.rightBrowRotationRad, floatSpec, label = "rBrowRot")
-    val blushAlpha by animateFloatAsState(targetPose.blushAlpha, floatSpec, label = "blush")
-    val beakScaleX by animateFloatAsState(targetPose.beakScaleX, floatSpec, label = "beakX")
-    val beakScaleY by animateFloatAsState(targetPose.beakScaleY, floatSpec, label = "beakY")
-    val leftEyeScaleX by animateFloatAsState(targetPose.leftEyeScaleX, floatSpec, label = "lEyeX")
-    val leftEyeScaleY by animateFloatAsState(targetPose.leftEyeScaleY, floatSpec, label = "lEyeY")
-    val rightEyeScaleX by animateFloatAsState(targetPose.rightEyeScaleX, floatSpec, label = "rEyeX")
-    val rightEyeScaleY by animateFloatAsState(targetPose.rightEyeScaleY, floatSpec, label = "rEyeY")
-    val rightWingRotationRad by animateFloatAsState(targetPose.rightWingRotationRad, floatSpec, label = "rWing")
-    val leftWingRotationRad by animateFloatAsState(targetPose.leftWingRotationRad, floatSpec, label = "lWing")
+    // Spring-driven continuous pose transition (read inside Canvas draw lambda, zero recomposition)
+    val targetPose = remember(state.pipMood) { PipPoses.forMood(state.pipMood) }
+    var fromPose by remember { mutableStateOf(targetPose) }
+    var currentTargetPose by remember { mutableStateOf(targetPose) }
+    val transitionAnim = remember { Animatable(1f) }
+    val blinkAnim = remember { Animatable(0.02f) }
+
+    LaunchedEffect(targetPose, skipAnimation) {
+        if (targetPose == currentTargetPose) {
+            if (skipAnimation) transitionAnim.snapTo(1f)
+            return@LaunchedEffect
+        }
+        fromPose = PipPose.lerp(fromPose, currentTargetPose, transitionAnim.value)
+        currentTargetPose = targetPose
+        if (skipAnimation) {
+            transitionAnim.snapTo(1f)
+        } else {
+            transitionAnim.snapTo(0f)
+            launch {
+                delay(140L)
+                blinkAnim.animateTo(1f, tween(durationMillis = 65, easing = FastOutSlowInEasing))
+                blinkAnim.animateTo(0.02f, tween(durationMillis = 85, easing = FastOutSlowInEasing))
+            }
+            transitionAnim.animateTo(1f, PoseTransitionSpring)
+        }
+    }
 
     val animateLoops = !skipAnimation && isLifecycleActive
-    val breathingOffsetY: Float
-    val excitedOffsetY: Float
-    val nervousWobbleRad: Float
+    val loopClockState: androidx.compose.runtime.State<Float>?
+    val breathClockState: androidx.compose.runtime.State<Float>?
+    val fastClockState: androidx.compose.runtime.State<Float>?
 
     if (animateLoops) {
         val infiniteTransition = rememberInfiniteTransition(label = "pipLoops")
-        val breathing by infiniteTransition.animateFloat(
+        loopClockState = infiniteTransition.animateFloat(
             initialValue = 0f,
-            targetValue = -6f,
+            targetValue = 1f,
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
+                animation = tween(durationMillis = 2000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "pipEffectClock"
+        )
+        breathClockState = infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 3000, easing = FastOutSlowInEasing),
                 repeatMode = RepeatMode.Reverse
             ),
-            label = "breathing"
+            label = "pipBreathClock"
         )
-        breathingOffsetY = breathing
-
-        excitedOffsetY = if (state.pipMood == PipMood.EXCITED) {
-            val bounce by infiniteTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = -16f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 365, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "excitedBounce"
-            )
-            bounce
-        } else {
-            0f
-        }
-
-        nervousWobbleRad = if (state.pipMood == PipMood.NERVOUS) {
-            val wobble by infiniteTransition.animateFloat(
-                initialValue = -0.03f,
-                targetValue = 0.03f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 200, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "nervousWobble"
-            )
-            wobble
-        } else {
-            0f
-        }
+        fastClockState = infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 420, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "pipFastClock"
+        )
     } else {
-        breathingOffsetY = 0f
-        excitedOffsetY = 0f
-        nervousWobbleRad = 0f
+        loopClockState = null
+        breathClockState = null
+        fastClockState = null
     }
 
     // Natural blink loop (~0.2s blink every ~3s with slight randomness)
-    val blinkAnim = remember { Animatable(0.02f) }
     LaunchedEffect(animateLoops) {
         if (!animateLoops) {
             blinkAnim.snapTo(0.02f)
             return@LaunchedEffect
         }
         while (isActive) {
-            delay(Random.nextLong(2600L, 3500L))
-            blinkAnim.animateTo(1f, tween(durationMillis = 85, easing = FastOutSlowInEasing))
-            blinkAnim.animateTo(0.02f, tween(durationMillis = 115, easing = FastOutSlowInEasing))
+            delay(Random.nextLong(2600L, 3600L))
+            blinkAnim.animateTo(1f, tween(durationMillis = 80, easing = FastOutSlowInEasing))
+            blinkAnim.animateTo(0.02f, tween(durationMillis = 110, easing = FastOutSlowInEasing))
         }
     }
 
@@ -230,36 +226,14 @@ fun PenguinMascot(
             lastReactNonce = state.reactNonce
             if (!skipAnimation) {
                 reactProgress.snapTo(0f)
-                reactProgress.animateTo(1f, tween(durationMillis = 160, easing = FastOutSlowInEasing))
-                reactProgress.animateTo(0f, tween(durationMillis = 240, easing = FastOutSlowInEasing))
+                reactProgress.animateTo(1f, tween(durationMillis = 150, easing = FastOutSlowInEasing))
+                reactProgress.animateTo(0f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium))
             } else {
                 reactProgress.snapTo(0f)
             }
         }
     }
 
-    val animatedPose = targetPose.copy(
-        bodyRotationRad = bodyRotationBase + nervousWobbleRad,
-        leftBrowOpacity = leftBrowOpacity,
-        leftBrowYOffset = leftBrowYOffset,
-        leftBrowRotationRad = leftBrowRotationRad,
-        rightBrowOpacity = rightBrowOpacity,
-        rightBrowYOffset = rightBrowYOffset,
-        rightBrowRotationRad = rightBrowRotationRad,
-        blushAlpha = blushAlpha,
-        beakScaleX = beakScaleX,
-        beakScaleY = beakScaleY,
-        leftEyeScaleX = leftEyeScaleX,
-        leftEyeScaleY = leftEyeScaleY,
-        rightEyeScaleX = rightEyeScaleX,
-        rightEyeScaleY = rightEyeScaleY,
-        rightWingRotationRad = rightWingRotationRad,
-        leftWingRotationRad = leftWingRotationRad
-    )
-
-    val reactT = reactProgress.value
-    val bodyScaleX = 1f + 0.07f * reactT
-    val bodyScaleY = 1f - 0.07f * reactT
     val description = "Pip, ${state.pipMood.name.lowercase()}"
 
     Box(
@@ -271,12 +245,61 @@ fun PenguinMascot(
             .let { if (showMoodBackdrop) it.background(backdropColor) else it }
     ) {
         PipCanvas(
-            pose = animatedPose,
-            faceTint = faceTintColor,
-            bodyYOffset = breathingOffsetY + excitedOffsetY,
-            bodyScaleX = bodyScaleX,
-            bodyScaleY = bodyScaleY,
-            blinkScaleY = blinkAnim.value,
+            poseProvider = {
+                val base = PipPose.lerp(fromPose, currentTargetPose, transitionAnim.value)
+                if (!animateLoops) {
+                    base
+                } else {
+                    val fastWave = sin((fastClockState?.value ?: 0f) * 2f * PI.toFloat())
+                    val slowWave = sin((loopClockState?.value ?: 0f) * 2f * PI.toFloat())
+                    when (state.pipMood) {
+                        PipMood.ANGRY -> base.copy(
+                            bodyRotationRad = base.bodyRotationRad + fastWave * 0.035f,
+                            leftFootLiftY = if (fastWave > 0f) -10f * fastWave else 0f,
+                            rightFootLiftY = if (fastWave < 0f) 10f * fastWave else 0f
+                        )
+                        PipMood.NERVOUS -> base.copy(
+                            bodyRotationRad = base.bodyRotationRad + fastWave * 0.032f,
+                            pupilOffsetX = slowWave * 0.35f
+                        )
+                        PipMood.EXCITED -> {
+                            val hop = abs(fastWave)
+                            base.copy(
+                                bodyOffsetY = base.bodyOffsetY - hop * 16f,
+                                bodyScaleX = base.bodyScaleX - hop * 0.04f,
+                                bodyScaleY = base.bodyScaleY + hop * 0.05f,
+                                leftFootLiftY = -hop * 14f,
+                                rightFootLiftY = -hop * 14f
+                            )
+                        }
+                        PipMood.HAPPY -> base.copy(
+                            bodyRotationRad = base.bodyRotationRad + slowWave * 0.045f,
+                            leftWingRotationRad = base.leftWingRotationRad + slowWave * 0.14f,
+                            rightWingRotationRad = base.rightWingRotationRad - slowWave * 0.14f
+                        )
+                        PipMood.SAD -> base.copy(
+                            headTiltRad = base.headTiltRad + slowWave * 0.035f
+                        )
+                        PipMood.SLEEPY -> base.copy(
+                            headOffsetY = base.headOffsetY + slowWave * 4f,
+                            headTiltRad = base.headTiltRad + slowWave * 0.04f
+                        )
+                        PipMood.CALM -> base.copy(
+                            leftWingRotationRad = base.leftWingRotationRad + slowWave * 0.04f,
+                            rightWingRotationRad = base.rightWingRotationRad - slowWave * 0.04f
+                        )
+                        else -> base
+                    }
+                }
+            },
+            faceTintProvider = { faceTintColorState.value },
+            bodyYOffsetProvider = {
+                if (!animateLoops) 0f else -6f * (breathClockState?.value ?: 0f)
+            },
+            bodyScaleXProvider = { 1f + 0.07f * reactProgress.value },
+            bodyScaleYProvider = { 1f - 0.07f * reactProgress.value },
+            blinkScaleYProvider = { blinkAnim.value },
+            effectPhaseProvider = { if (!animateLoops) 0.25f else (loopClockState?.value ?: 0.25f) },
             zoomFace = zoomFace,
             modifier = Modifier.fillMaxSize()
         )

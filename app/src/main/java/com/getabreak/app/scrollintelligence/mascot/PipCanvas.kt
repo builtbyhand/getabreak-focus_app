@@ -194,16 +194,49 @@ fun PipCanvas(
     effectPhase: Float = 0.25f,
     zoomFace: Boolean = false
 ) {
-    val paths = remember { PipPaths() }
-    val poseTintColor = Color(
-        red = pose.faceTintR.coerceIn(0f, 1f),
-        green = pose.faceTintG.coerceIn(0f, 1f),
-        blue = pose.faceTintB.coerceIn(0f, 1f)
+    PipCanvas(
+        poseProvider = { pose },
+        modifier = modifier,
+        faceTintProvider = { faceTint },
+        bodyYOffsetProvider = { bodyYOffset },
+        bodyScaleXProvider = { bodyScaleX },
+        bodyScaleYProvider = { bodyScaleY },
+        blinkScaleYProvider = { blinkScaleY },
+        effectPhaseProvider = { effectPhase },
+        zoomFace = zoomFace
     )
-    val baseCream = if (faceTint == Color.Transparent) PipCreamFace else lerp(PipCreamFace, faceTint, 0.08f)
-    val facePatchColor = lerp(baseCream, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.6f))
+}
+
+@Composable
+fun PipCanvas(
+    poseProvider: () -> PipPose,
+    modifier: Modifier = Modifier,
+    faceTintProvider: () -> Color = { Color.Transparent },
+    bodyYOffsetProvider: () -> Float = { 0f },
+    bodyScaleXProvider: () -> Float = { 1f },
+    bodyScaleYProvider: () -> Float = { 1f },
+    blinkScaleYProvider: () -> Float = { 0.02f },
+    effectPhaseProvider: () -> Float = { 0.25f },
+    zoomFace: Boolean = false
+) {
+    val paths = remember { PipPaths() }
 
     Canvas(modifier = modifier) {
+        val pose = poseProvider()
+        val faceTint = faceTintProvider()
+        val bodyYOffset = bodyYOffsetProvider()
+        val bodyScaleX = bodyScaleXProvider()
+        val bodyScaleY = bodyScaleYProvider()
+        val blinkScaleY = blinkScaleYProvider()
+        val effectPhase = effectPhaseProvider()
+
+        val poseTintColor = Color(
+            red = pose.faceTintR.coerceIn(0f, 1f),
+            green = pose.faceTintG.coerceIn(0f, 1f),
+            blue = pose.faceTintB.coerceIn(0f, 1f)
+        )
+        val baseCream = if (faceTint == Color.Transparent) PipCreamFace else lerp(PipCreamFace, faceTint, 0.08f)
+        val facePatchColor = lerp(baseCream, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.6f))
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
         val zoomFactor = if (zoomFace) 1.52f else 1f
         val effectiveScale = baseScale * zoomFactor
