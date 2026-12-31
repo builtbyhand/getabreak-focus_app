@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,11 +20,14 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.Image
@@ -87,7 +94,13 @@ import com.getabreak.app.ui.screens.nav_host.NavViewModel
 import com.getabreak.app.ui.screens.nav_host.NavigationRoutes
 import com.getabreak.app.ui.widgets.AccessibilityDisclosureSupport
 import com.getabreak.app.rules.Step
-import com.getabreak.app.ui.screens.rule_groups.RuleGroupsSection
+import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
+import com.getabreak.app.scrollintelligence.mascot.moodAccentColor
+import com.getabreak.app.ui.screens.progress.ProgressViewModel
+import com.getabreak.app.ui.screens.scroll_intelligence.ScrollIntelligenceViewModel
+import com.getabreak.app.ui.widgets.SectionHeader
+import com.getabreak.app.ui.widgets.SettingsGroup
+import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import com.getabreak.app.ui.theme.ChartMonochrome1
 import com.getabreak.app.ui.theme.ChartMonochrome2
 import com.getabreak.app.ui.theme.ChartMonochrome3
@@ -318,12 +331,116 @@ private fun StartStopActionButton(
  */
 @Composable
 private fun HomeScreenContent(it: PaddingValues) {
+    val siViewModel: ScrollIntelligenceViewModel = hiltViewModel()
+    val progressViewModel: ProgressViewModel = hiltViewModel()
+    val siState by siViewModel.uiState.collectAsState()
+    val progressState by progressViewModel.uiState.collectAsState()
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+
+    val target = siState.combinedDailyTarget
+    val rawFraction = if (target != null && target > 0) {
+        (siState.combinedTodayCount.toFloat() / target.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+    val animatedFraction by animateFloatAsState(
+        targetValue = rawFraction,
+        animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+        label = "todayProgressRing"
+    )
+    val animatedCount by animateIntAsState(
+        targetValue = siState.combinedTodayCount,
+        animationSpec = tween(durationMillis = 350),
+        label = "todayAnimatedCount"
+    )
+    val accentColor = moodAccentColor(siState.mascotState.pipMood)
+
     LazyColumn(
         modifier = Modifier.padding(it),
+        contentPadding = PaddingValues(bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-            ScreenTimeChart()
+            SettingsGroup {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(92.dp)
+                    ) {
+                        val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val stroke = 6.dp.toPx()
+                            drawArc(
+                                color = trackColor,
+                                startAngle = -90f,
+                                sweepAngle = 360f,
+                                useCenter = false,
+                                style = Stroke(width = stroke)
+                            )
+                            drawArc(
+                                color = accentColor,
+                                startAngle = -90f,
+                                sweepAngle = 360f * animatedFraction,
+                                useCenter = false,
+                                style = Stroke(
+                                    width = stroke,
+                                    cap = androidx.compose.ui.graphics.StrokeCap.Round
+                                )
+                            )
+                        }
+                        PenguinRiveMascot(
+                            state = siState.mascotState,
+                            size = 68.dp,
+                            zoomFace = true,
+                            showMoodBackdrop = true
+                        )
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (target != null) "$animatedCount / $target Reels" else "$animatedCount Reels",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = when {
+                                siState.isGoalCompleted -> "Daily goal completed"
+                                siState.remainingAllowance != null -> "${siState.remainingAllowance} remaining today"
+                                else -> "No daily target set"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            androidx.compose.material3.AssistChip(
+                                onClick = {},
+                                label = { Text("${progressState.summary.currentStreak}d streak") }
+                            )
+                            if (!siState.isGoalCompleted && target != null && siState.combinedTodayCount <= target) {
+                                TextButton(
+                                    onClick = {
+                                        haptics.performHapticFeedback(
+                                            androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
+                                        )
+                                        siViewModel.markGoalCompletedToday()
+                                    }
+                                ) {
+                                    Text("Complete")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         item {
             ForceStoppedCard()
@@ -331,40 +448,40 @@ private fun HomeScreenContent(it: PaddingValues) {
             BatteryOptimizationCard()
         }
         item {
-            RuleGroupsSection()
-        }
-        item {
-            SectionHeader(title = stringResource(id = R.string.home_section_more))
+            SectionHeader(title = "Today by App")
             SettingsGroup {
-                // the step features are switched on and off by the groups and reached from them
-                FeaturesProvider.featureList
-                    .filter { feature -> Step.entries.none { it.feature == feature } }
-                    .forEach { OpenFeatureTile(feature = it) }
-            }
-            SettingsGroup {
-                UninstallGetabreakTile()
-                OpenAboutTile()
-            }
-            // Quiet, elegant brand mark footer with room below for floating action button
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp, bottom = 96.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.break_splash_symbol),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .alpha(0.35f)
-                )
-                Text(
-                    text = stringResource(id = R.string.app_displayName),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    modifier = Modifier.padding(top = 6.dp)
-                )
+                val trackedApps = siState.appRows.filter { it.isTracked }
+                if (trackedApps.isEmpty()) {
+                    Text(
+                        text = "No apps tracked. Enable apps in Limits.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                } else {
+                    trackedApps.forEachIndexed { idx, app ->
+                        androidx.compose.material3.ListItem(
+                            headlineContent = { Text(app.displayName) },
+                            supportingContent = { Text(app.shortFeedLabel) },
+                            trailingContent = {
+                                Text(
+                                    text = if (app.dailyLimit != null) {
+                                        "${app.todayCount} / ${app.dailyLimit}"
+                                    } else {
+                                        "${app.todayCount}"
+                                    },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                                )
+                            }
+                        )
+                        if (idx < trackedApps.lastIndex) {
+                            androidx.compose.material3.HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp)
+                            )
+                        }
+                    }
+                }
             }
         }
     }
