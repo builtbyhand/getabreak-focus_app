@@ -116,7 +116,7 @@ adb install -r app/build/outputs/apk/foss/debug/app-foss-debug.apk
 ```
 app/src/main/java/com/getabreak/app/
 ├── data/                    # Room Database (v8), DAOs, entities, and repositories
-├── features/                # Legacy DetoxDroid-era features (Brake, Doomscroll, CommitmentPassword, etc.)
+├── features/                # Legacy features (Brake, Doomscroll, CommitmentPassword, etc.)
 ├── rules/                   # Rule groups, thresholds, steps, and scheduling logic
 ├── scrollintelligence/      # Detection strategies, coordinator, floating counter, Rive Pip mascot, habits, blocking, notifications
 ├── system_integration/      # GetabreakAccessibilityService, DeviceAdmin, OverlayService, ScrollSurfaces
@@ -139,5 +139,3 @@ app/src/main/java/com/getabreak/app/
 ## Open Source & Licence
 
 getabreak is free and open-source software licensed under the **GNU General Public License v3.0** ([GPL-3.0](LICENSE)).
-
-Based on the original DetoxDroid project by Felix Schulze and contributors (GPL-3.0). Modified and rebranded as **getabreak** by Md Mizan, 2026: monochromatic native interface, no donation requests, and no feature gating in the FOSS build.

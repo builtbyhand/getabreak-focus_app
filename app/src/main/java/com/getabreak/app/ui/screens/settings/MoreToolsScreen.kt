@@ -27,7 +27,7 @@ import com.getabreak.app.ui.widgets.SectionHeader
 import com.getabreak.app.ui.widgets.SettingsGroup
 
 /**
- * Houses inherited DetoxDroid-era tools (Rule Groups, Grayscale/Dimming/Blur, Disable Apps,
+ * Tools - Rule Groups, Grayscale/Dimming/Blur, Disable Apps,
  * Emergency Brake, Commitment Password, Do Not Disturb, Pause Button) in Settings > More tools.
  */
 @OptIn(ExperimentalMaterial3Api::class)

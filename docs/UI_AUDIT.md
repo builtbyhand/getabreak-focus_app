@@ -27,7 +27,7 @@
 
 6. **Settings (`AboutScreen`)**
    - App header, theme mode, accessibility reliability, onboarding re-run, `ScrollNotificationSettingsSection`, backup/restore, GitHub/issue links, debug log viewer, and Easter-egg stats.
-   - **Gaps**: Lacks dedicated Floating Counter settings screen, Detection Diagnostics, and a "More tools" home for inherited DetoxDroid-era tools.
+   - **Gaps**: Lacks dedicated Floating Counter settings screen, Detection Diagnostics, and a "More tools" home for tools.
 
 ---
 
@@ -60,7 +60,7 @@
    - **Notifications**: `ScrollNotificationSettingsSection` (with Material `TimePicker` for reminder & summary times)
    - **Accessibility & Permissions**: Service status, battery optimization, reliability
    - **Advanced & Diagnostics**: Pause tracking, estimated-count policy, detection diagnostics & adapter limitations, debug log, backup/restore
-   - **More tools** (inherited DetoxDroid-era cut candidates, preserved here without deletion):
+   - **More tools** (cut candidates, preserved here without deletion):
      - Grayscale / Dimming / Blur (`GrayscaleAppsFeature`)
      - Disable Apps (`DisableAppsFeature`)
      - Minimal Launcher & Widgets
@@ -72,7 +72,7 @@
 
 ---
 
-## Cut Candidates (DetoxDroid-era, Moved to Settings > More tools)
+## Cut Candidates (tools, Moved to Settings > More tools)
 
 - `GrayscaleAppsFeature` (grayscale / dimming / blur)
 - `DisableAppsFeature` (legacy app deactivation / Shizuku suspend)
