@@ -1,75 +1,65 @@
 package com.getabreak.app.scrollintelligence.mascot
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PipPoseTest {
 
     @Test
-    fun `every PipMood maps to a pose matching the RML table`() {
+    fun `every reachable PipMood maps to a valid pose within parameter bounds`() {
         assertEquals(9, PipMood.entries.size)
 
-        val calm = PipPoses.forMood(PipMood.CALM)
-        assertEquals(0f, calm.bodyRotationRad, 0.0001f)
-        assertEquals(0f, calm.leftBrowOpacity, 0.0001f)
-        assertEquals(0.25f, calm.blushAlpha, 0.0001f)
-        assertEquals(PipDeco.NONE, calm.deco)
+        for (mood in PipMood.entries) {
+            val p = PipPoses.forMood(mood)
+            assertTrue("Non-finite values in $mood", p.allFinite())
+            assertTrue("leftEyeScaleX out of range in $mood", p.leftEyeScaleX in 0.7f..1.4f)
+            assertTrue("leftEyeScaleY out of range in $mood", p.leftEyeScaleY in 0.7f..1.4f)
+            assertTrue("rightEyeScaleX out of range in $mood", p.rightEyeScaleX in 0.7f..1.4f)
+            assertTrue("rightEyeScaleY out of range in $mood", p.rightEyeScaleY in 0.7f..1.4f)
+            assertTrue("pupilScale out of range in $mood", p.pupilScale in 0.35f..1.3f)
+            assertTrue("upperLidCover out of range in $mood", p.upperLidCover in 0f..1f)
+            assertTrue("mouthCurve out of range in $mood", p.mouthCurve in -1f..1f)
+            assertTrue("mouthOpen out of range in $mood", p.mouthOpen in 0f..1f)
+            assertTrue("blushAlpha out of range in $mood", p.blushAlpha in 0f..1f)
+            assertTrue("faceTintAlpha out of range in $mood", p.faceTintAlpha in 0f..0.5f)
+            assertTrue("bodyScaleX out of range in $mood", p.bodyScaleX in 0.85f..1.15f)
+            assertTrue("bodyScaleY out of range in $mood", p.bodyScaleY in 0.85f..1.15f)
+        }
+    }
 
-        val happy = PipPoses.forMood(PipMood.HAPPY)
-        assertEquals(-0.03f, happy.bodyRotationRad, 0.0001f)
-        assertEquals(192f, happy.leftBrowY, 0.0001f)
-        assertEquals(-0.14f, happy.leftBrowRotationRad, 0.0001f)
-        assertEquals(0.65f, happy.blushAlpha, 0.0001f)
-        assertEquals(PipDeco.SPARKLES, happy.deco)
+    @Test
+    fun `no two moods are near-identical in key expressive parameters`() {
+        val moods = PipMood.entries
+        for (i in moods.indices) {
+            for (j in i + 1 until moods.size) {
+                val a = PipPoses.forMood(moods[i])
+                val b = PipPoses.forMood(moods[j])
+                val dist = a.distanceTo(b)
+                assertTrue(
+                    "Moods ${moods[i]} and ${moods[j]} are too similar (distance=$dist)",
+                    dist >= 1.5f
+                )
+            }
+        }
+    }
 
-        val excited = PipPoses.forMood(PipMood.EXCITED)
-        assertEquals(1.15f, excited.beakScaleX, 0.0001f)
-        assertEquals(1.2f, excited.beakScaleY, 0.0001f)
-        assertEquals(1.18f, excited.leftEyeScaleX, 0.0001f)
-        assertEquals(-0.38f, excited.rightWingRotationRad, 0.0001f)
-        assertEquals(PipDeco.SPARKLES, excited.deco)
-
-        val sad = PipPoses.forMood(PipMood.SAD)
-        assertEquals(-0.04f, sad.bodyRotationRad, 0.0001f)
-        assertEquals(0.2f, sad.blushAlpha, 0.0001f)
-        assertEquals(0.88f, sad.leftEyeScaleX, 0.0001f)
-        assertEquals(0.82f, sad.leftEyeScaleY, 0.0001f)
-        assertEquals(PipDeco.TEAR, sad.deco)
-
-        val angry = PipPoses.forMood(PipMood.ANGRY)
-        assertEquals(0.04f, angry.bodyRotationRad, 0.0001f)
-        assertEquals(0.36f, angry.leftBrowRotationRad, 0.0001f)
-        assertEquals(-0.36f, angry.rightBrowRotationRad, 0.0001f)
-        assertEquals(0.72f, angry.leftEyeScaleY, 0.0001f)
-        assertEquals(PipDeco.ANGRY_MARKS, angry.deco)
-
-        val surprised = PipPoses.forMood(PipMood.SURPRISED)
-        assertEquals(184f, surprised.leftBrowY, 0.0001f)
-        assertEquals(0.65f, surprised.beakScaleX, 0.0001f)
-        assertEquals(1.15f, surprised.beakScaleY, 0.0001f)
-        assertEquals(1.25f, surprised.leftEyeScaleX, 0.0001f)
-        assertEquals(PipDeco.SPARKLES, surprised.deco)
-
-        val sleepy = PipPoses.forMood(PipMood.SLEEPY)
-        assertEquals(0.06f, sleepy.bodyRotationRad, 0.0001f)
-        assertEquals(0.88f, sleepy.eyelidScaleY, 0.0001f)
-        assertEquals(0.9f, sleepy.beakScaleX, 0.0001f)
-        assertEquals(0.7f, sleepy.beakScaleY, 0.0001f)
-        assertEquals(PipDeco.SLEEP, sleepy.deco)
-
-        val curious = PipPoses.forMood(PipMood.CURIOUS)
-        assertEquals(0.1f, curious.bodyRotationRad, 0.0001f)
-        assertEquals(188f, curious.leftBrowY, 0.0001f)
-        assertEquals(198f, curious.rightBrowY, 0.0001f)
-        assertEquals(1.1f, curious.leftEyeScaleX, 0.0001f)
-        assertEquals(0.9f, curious.rightEyeScaleX, 0.0001f)
-        assertEquals(PipDeco.CURIOUS, curious.deco)
-
-        val nervous = PipPoses.forMood(PipMood.NERVOUS)
-        assertEquals(0.35f, nervous.blushAlpha, 0.0001f)
-        assertEquals(0.85f, nervous.beakScaleX, 0.0001f)
-        assertEquals(0.75f, nervous.beakScaleY, 0.0001f)
-        assertEquals(1.15f, nervous.leftEyeScaleX, 0.0001f)
-        assertEquals(PipDeco.SWEAT, nervous.deco)
+    @Test
+    fun `interpolating between any two moods yields finite values`() {
+        val moods = PipMood.entries
+        val fractions = floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)
+        for (aMood in moods) {
+            for (bMood in moods) {
+                val a = PipPoses.forMood(aMood)
+                val b = PipPoses.forMood(bMood)
+                for (t in fractions) {
+                    val lerped = PipPose.lerp(a, b, t)
+                    assertTrue(
+                        "Non-finite interpolated pose between $aMood and $bMood at t=$t",
+                        lerped.allFinite()
+                    )
+                }
+            }
+        }
     }
 }

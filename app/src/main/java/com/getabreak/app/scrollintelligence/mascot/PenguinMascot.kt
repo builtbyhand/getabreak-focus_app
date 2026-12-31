@@ -140,10 +140,10 @@ fun PenguinMascot(
 
     val bodyRotationBase by animateFloatAsState(targetPose.bodyRotationRad, floatSpec, label = "bodyRot")
     val leftBrowOpacity by animateFloatAsState(targetPose.leftBrowOpacity, floatSpec, label = "lBrowOp")
-    val leftBrowY by animateFloatAsState(targetPose.leftBrowY, floatSpec, label = "lBrowY")
+    val leftBrowYOffset by animateFloatAsState(targetPose.leftBrowYOffset, floatSpec, label = "lBrowY")
     val leftBrowRotationRad by animateFloatAsState(targetPose.leftBrowRotationRad, floatSpec, label = "lBrowRot")
     val rightBrowOpacity by animateFloatAsState(targetPose.rightBrowOpacity, floatSpec, label = "rBrowOp")
-    val rightBrowY by animateFloatAsState(targetPose.rightBrowY, floatSpec, label = "rBrowY")
+    val rightBrowYOffset by animateFloatAsState(targetPose.rightBrowYOffset, floatSpec, label = "rBrowY")
     val rightBrowRotationRad by animateFloatAsState(targetPose.rightBrowRotationRad, floatSpec, label = "rBrowRot")
     val blushAlpha by animateFloatAsState(targetPose.blushAlpha, floatSpec, label = "blush")
     val beakScaleX by animateFloatAsState(targetPose.beakScaleX, floatSpec, label = "beakX")
@@ -152,7 +152,6 @@ fun PenguinMascot(
     val leftEyeScaleY by animateFloatAsState(targetPose.leftEyeScaleY, floatSpec, label = "lEyeY")
     val rightEyeScaleX by animateFloatAsState(targetPose.rightEyeScaleX, floatSpec, label = "rEyeX")
     val rightEyeScaleY by animateFloatAsState(targetPose.rightEyeScaleY, floatSpec, label = "rEyeY")
-    val eyelidScaleY by animateFloatAsState(targetPose.eyelidScaleY, floatSpec, label = "eyelidY")
     val rightWingRotationRad by animateFloatAsState(targetPose.rightWingRotationRad, floatSpec, label = "rWing")
     val leftWingRotationRad by animateFloatAsState(targetPose.leftWingRotationRad, floatSpec, label = "lWing")
 
@@ -239,13 +238,13 @@ fun PenguinMascot(
         }
     }
 
-    val animatedPose = PipPose(
+    val animatedPose = targetPose.copy(
         bodyRotationRad = bodyRotationBase + nervousWobbleRad,
         leftBrowOpacity = leftBrowOpacity,
-        leftBrowY = leftBrowY,
+        leftBrowYOffset = leftBrowYOffset,
         leftBrowRotationRad = leftBrowRotationRad,
         rightBrowOpacity = rightBrowOpacity,
-        rightBrowY = rightBrowY,
+        rightBrowYOffset = rightBrowYOffset,
         rightBrowRotationRad = rightBrowRotationRad,
         blushAlpha = blushAlpha,
         beakScaleX = beakScaleX,
@@ -254,10 +253,8 @@ fun PenguinMascot(
         leftEyeScaleY = leftEyeScaleY,
         rightEyeScaleX = rightEyeScaleX,
         rightEyeScaleY = rightEyeScaleY,
-        eyelidScaleY = eyelidScaleY,
         rightWingRotationRad = rightWingRotationRad,
-        leftWingRotationRad = leftWingRotationRad,
-        deco = targetPose.deco
+        leftWingRotationRad = leftWingRotationRad
     )
 
     val reactT = reactProgress.value
