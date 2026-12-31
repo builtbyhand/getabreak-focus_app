@@ -222,16 +222,6 @@ fun ScrollIntelligenceScreen(
                     )
                     if (state.floatingCounterConfig.isEnabled) {
                         ListItem(
-                            headlineContent = { Text("Hide on unsupported apps") },
-                            supportingContent = { Text("Only show when a supported app is active") },
-                            trailingContent = {
-                                Switch(
-                                    checked = state.floatingCounterConfig.hideOnUnsupportedApps,
-                                    onCheckedChange = { viewModel.setFloatingCounterHideOnUnsupported(it) }
-                                )
-                            }
-                        )
-                        ListItem(
                             headlineContent = { Text("Show daily target progress") },
                             trailingContent = {
                                 Switch(

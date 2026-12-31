@@ -3,6 +3,8 @@ package com.getabreak.app.scrollintelligence.overlay
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import com.getabreak.app.system_integration.GetabreakAccessibilityService
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +17,10 @@ import timber.log.Timber
  * user visibility preferences, and [GetabreakAccessibilityService] state.
  */
 object FloatingCounterController {
+
+    private const val HIDE_DEBOUNCE_MS = 2_000L
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+    private var pendingHideRunnable: Runnable? = null
 
     private val _missingOverlayPermission = MutableStateFlow(false)
     val missingOverlayPermission: StateFlow<Boolean> = _missingOverlayPermission.asStateFlow()
@@ -35,7 +41,11 @@ object FloatingCounterController {
      * Evaluates whether the floating counter should currently be shown and starts or stops
      * [FloatingCounterOverlayService] without creating duplicate windows.
      */
-    fun syncVisibility(context: Context, activePackage: String?) {
+    fun syncVisibility(
+        context: Context,
+        activePackage: String?,
+        isShortFormSurfaceActive: Boolean = false
+    ) {
         val config = FloatingCounterSettings.snapshot()
         val hasPerm = hasOverlayPermission(context)
         _missingOverlayPermission.value = config.isEnabled && !hasPerm
@@ -45,15 +55,43 @@ object FloatingCounterController {
             config = config,
             activePackage = activePackage,
             isServiceConnected = serviceConnected,
-            hasOverlayPermission = hasPerm
+            hasOverlayPermission = hasPerm,
+            isShortFormSurfaceActive = isShortFormSurfaceActive
         )
 
         if (shouldShow) {
+            cancelPendingHide()
             show(context)
         } else {
             val stopPermanently = !config.isEnabled || !hasPerm || !serviceConnected
-            hide(context, stopService = stopPermanently)
+            if (stopPermanently) {
+                cancelPendingHide()
+                hide(context, stopService = true)
+            } else {
+                scheduleDebouncedHide(context)
+            }
         }
+    }
+
+    private fun cancelPendingHide() {
+        pendingHideRunnable?.let { mainHandler.removeCallbacks(it) }
+        pendingHideRunnable = null
+    }
+
+    private fun scheduleDebouncedHide(context: Context) {
+        if (pendingHideRunnable != null) return
+        val appContext = context.applicationContext
+        val runnable = Runnable {
+            pendingHideRunnable = null
+            hide(appContext, stopService = false)
+        }
+        pendingHideRunnable = runnable
+        mainHandler.postDelayed(runnable, HIDE_DEBOUNCE_MS)
+    }
+
+    fun hideImmediately(context: Context) {
+        cancelPendingHide()
+        hide(context, stopService = false)
     }
 
     private fun show(context: Context) {

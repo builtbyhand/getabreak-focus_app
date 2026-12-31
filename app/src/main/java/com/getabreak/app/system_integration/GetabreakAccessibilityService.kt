@@ -255,7 +255,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         dispatchedSubject = null
         updateWebsiteEvents(false)
         detectionCoordinator.onScreenOff()
-        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.hide(this)
+        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.hideImmediately(this)
     }
 
     /**
@@ -403,7 +403,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
             if (pkg != null) {
                 detectionCoordinator.onForegroundApp(pkg)
                 com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
-                    this, pkg
+                    this, pkg, detectionCoordinator.state.value.isShortFormSurfaceActive
                 )
             } else {
                 scheduleForegroundOverlayRecovery(attempt + 1)
@@ -420,7 +420,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
             detectionCoordinator.onForegroundApp(initialPkg)
         }
         com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
-            this, initialPkg
+            this, initialPkg, detectionCoordinator.state.value.isShortFormSurfaceActive
         )
         scheduleForegroundOverlayRecovery(attempt = 1)
 
@@ -482,11 +482,9 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                         )
                     )
                     val siState = detectionCoordinator.state.value
-                    if (com.getabreak.app.scrollintelligence.overlay.FloatingCounterOverlayService.instance == null) {
-                        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
-                            this, pkg
-                        )
-                    }
+                    com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
+                        this, pkg, siState.isShortFormSurfaceActive
+                    )
                     com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
                         .onScrollEvent(
                             this,
@@ -646,7 +644,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
         com.getabreak.app.scrollintelligence.blocking.ScrollIntelligenceBlockingEnforcer
             .onAppOpened(this, packageName, detectionCoordinator.state.value)
         com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(
-            this, packageName
+            this, packageName, detectionCoordinator.state.value.isShortFormSurfaceActive
         )
         // the app that was left has its time booked now, and going home is when the widget is seen
         ScreenTimeSurfaces.requestRefresh(this)
@@ -814,7 +812,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
 
         UsageStatsTracker.shutdown()
         detectionCoordinator.setServiceConnected(false)
-        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.hide(this)
+        com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.hide(this, stopService = true)
         ForceStopRecovery.recordRunning(this, false)
 
         mainHandler.removeCallbacks(settleForegroundApp)

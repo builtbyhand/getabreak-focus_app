@@ -208,7 +208,9 @@ class DetectionCoordinator(
 
         val prevVisibility = feedVisibilityByPackage[pkg] ?: FeedVisibility.UNKNOWN
         val result = strategy.evaluateScroll(signal, shortVideoRuns, prevVisibility)
-        feedVisibilityByPackage[pkg] = result.feedVisibility
+        if (result.feedVisibility != FeedVisibility.UNKNOWN) {
+            feedVisibilityByPackage[pkg] = result.feedVisibility
+        }
 
         when (result) {
             is StrategyResult.VideoDetected -> {
@@ -374,11 +376,17 @@ class DetectionCoordinator(
         val countsCopy = perAppCounts.toMap()
         val confirmedCopy = confirmedPerAppCounts.toMap()
         val pkg = activePackage
+        val visibility = pkg?.let { feedVisibilityByPackage[it] } ?: FeedVisibility.UNKNOWN
+        val shortSurfaceActive = pkg != null &&
+            SupportedAppsRegistry.isSupported(pkg) &&
+            (visibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED ||
+                visibility == FeedVisibility.IN_SHORT_FEED_ESTIMATED)
         _state.value = DetectionState(
             localDate = currentDate,
             isTrackingPaused = isTrackingPaused,
             activePackage = pkg,
-            activeFeedVisibility = pkg?.let { feedVisibilityByPackage[it] } ?: FeedVisibility.UNKNOWN,
+            activeFeedVisibility = visibility,
+            isShortFormSurfaceActive = shortSurfaceActive,
             activeSessionId = activeSession?.sessionId,
             perAppCounts = countsCopy,
             combinedDailyCount = countsCopy.values.sum(),

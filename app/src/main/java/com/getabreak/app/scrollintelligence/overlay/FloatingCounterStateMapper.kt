@@ -73,14 +73,13 @@ object FloatingCounterStateMapper {
         config: FloatingCounterConfig,
         activePackage: String?,
         isServiceConnected: Boolean,
-        hasOverlayPermission: Boolean
+        hasOverlayPermission: Boolean,
+        isShortFormSurfaceActive: Boolean = true
     ): Boolean {
         if (!config.isEnabled || !config.isVisible) return false
         if (!hasOverlayPermission || !isServiceConnected) return false
-        if (config.hideOnUnsupportedApps) {
-            return activePackage != null && SupportedAppsRegistry.isSupported(activePackage)
-        }
-        return true
+        if (!isShortFormSurfaceActive) return false
+        return activePackage != null && SupportedAppsRegistry.isSupported(activePackage)
     }
 
     fun clampPosition(

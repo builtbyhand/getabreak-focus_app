@@ -333,16 +333,16 @@ class ScrollIntelligenceViewModel @Inject constructor(
 
     fun setFloatingCounterEnabled(enabled: Boolean) {
         FloatingCounterSettings.updateEnabled(enabled)
-        FloatingCounterController.syncVisibility(application, _uiState.value.activePackage)
+        val det = detectionCoordinator.state.value
+        FloatingCounterController.syncVisibility(
+            application,
+            det.activePackage,
+            det.isShortFormSurfaceActive
+        )
     }
 
     fun setFloatingCounterOpacity(opacity: Float) {
         FloatingCounterSettings.updateOpacity(opacity)
-    }
-
-    fun setFloatingCounterHideOnUnsupported(hide: Boolean) {
-        FloatingCounterSettings.updateHideOnUnsupportedApps(hide)
-        FloatingCounterController.syncVisibility(application, _uiState.value.activePackage)
     }
 
     fun setFloatingCounterShowProgress(show: Boolean) {

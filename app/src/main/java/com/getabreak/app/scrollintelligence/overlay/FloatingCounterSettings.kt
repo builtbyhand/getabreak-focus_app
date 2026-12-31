@@ -15,7 +15,6 @@ data class FloatingCounterConfig(
     val positionX: Int = 24,
     val positionY: Int = 220,
     val opacity: Float = 0.92f,
-    val hideOnUnsupportedApps: Boolean = true,
     val showDailyTargetProgress: Boolean = true
 )
 
@@ -50,10 +49,6 @@ object FloatingCounterSettings {
         floatPreferencesKey("${PREFIX}_opacity"), 0.92f
     )
 
-    private var hideOnUnsupportedApps: Boolean by DataStoreProperty(
-        booleanPreferencesKey("${PREFIX}_hideUnsupported"), true
-    )
-
     private var showDailyTargetProgress: Boolean by DataStoreProperty(
         booleanPreferencesKey("${PREFIX}_showTargetProgress"), true
     )
@@ -68,7 +63,6 @@ object FloatingCounterSettings {
         positionX = positionX,
         positionY = positionY,
         opacity = opacity.coerceIn(0.45f, 1.0f),
-        hideOnUnsupportedApps = hideOnUnsupportedApps,
         showDailyTargetProgress = showDailyTargetProgress
     )
 
@@ -100,11 +94,6 @@ object FloatingCounterSettings {
 
     fun updateOpacity(value: Float) {
         opacity = value.coerceIn(0.45f, 1.0f)
-        publish()
-    }
-
-    fun updateHideOnUnsupportedApps(hide: Boolean) {
-        hideOnUnsupportedApps = hide
         publish()
     }
 

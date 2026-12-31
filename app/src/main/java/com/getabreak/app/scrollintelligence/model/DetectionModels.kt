@@ -61,6 +61,7 @@ data class DetectionState(
     val isTrackingPaused: Boolean = false,
     val activePackage: String? = null,
     val activeFeedVisibility: FeedVisibility = FeedVisibility.UNKNOWN,
+    val isShortFormSurfaceActive: Boolean = false,
     val activeSessionId: String? = null,
     val perAppCounts: Map<String, Int> = emptyMap(),
     val combinedDailyCount: Int = 0,

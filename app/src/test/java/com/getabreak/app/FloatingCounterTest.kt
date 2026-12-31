@@ -94,11 +94,10 @@ class FloatingCounterTest {
     }
 
     @Test
-    fun `overlay visibility respects permission, service connection, and unsupported app rules`() {
+    fun `overlay visibility respects permission, service connection, and short-form surface state`() {
         val enabledConfig = FloatingCounterConfig(
             isEnabled = true,
-            isVisible = true,
-            hideOnUnsupportedApps = true
+            isVisible = true
         )
 
         // Permission denied -> must not show
@@ -107,7 +106,8 @@ class FloatingCounterTest {
                 config = enabledConfig,
                 activePackage = SupportedAppsRegistry.INSTAGRAM,
                 isServiceConnected = true,
-                hasOverlayPermission = false
+                hasOverlayPermission = false,
+                isShortFormSurfaceActive = true
             )
         )
 
@@ -117,37 +117,41 @@ class FloatingCounterTest {
                 config = enabledConfig,
                 activePackage = SupportedAppsRegistry.INSTAGRAM,
                 isServiceConnected = false,
-                hasOverlayPermission = true
+                hasOverlayPermission = true,
+                isShortFormSurfaceActive = true
             )
         )
 
-        // Unsupported app when hideOnUnsupportedApps = true -> hidden
+        // Unsupported app -> hidden
         assertFalse(
             FloatingCounterStateMapper.shouldShowOverlay(
                 config = enabledConfig,
                 activePackage = "com.android.settings",
                 isServiceConnected = true,
-                hasOverlayPermission = true
+                hasOverlayPermission = true,
+                isShortFormSurfaceActive = false
             )
         )
 
-        // Supported app with permission + service connected -> shown
+        // Supported app outside short-form feed -> hidden
+        assertFalse(
+            FloatingCounterStateMapper.shouldShowOverlay(
+                config = enabledConfig,
+                activePackage = SupportedAppsRegistry.YOUTUBE,
+                isServiceConnected = true,
+                hasOverlayPermission = true,
+                isShortFormSurfaceActive = false
+            )
+        )
+
+        // Supported app with active short-form feed -> shown
         assertTrue(
             FloatingCounterStateMapper.shouldShowOverlay(
                 config = enabledConfig,
                 activePackage = SupportedAppsRegistry.YOUTUBE,
                 isServiceConnected = true,
-                hasOverlayPermission = true
-            )
-        )
-
-        // Unsupported app when hideOnUnsupportedApps = false -> shown
-        assertTrue(
-            FloatingCounterStateMapper.shouldShowOverlay(
-                config = enabledConfig.copy(hideOnUnsupportedApps = false),
-                activePackage = "com.android.settings",
-                isServiceConnected = true,
-                hasOverlayPermission = true
+                hasOverlayPermission = true,
+                isShortFormSurfaceActive = true
             )
         )
     }
