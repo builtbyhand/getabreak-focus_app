@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
+import kotlin.math.max
 
 internal const val PIP_ARTBOARD_SIZE = 512f
 private const val BODY_RIG_X = 256f
@@ -165,6 +167,13 @@ private class PipPaths {
         moveTo(243f, 249f)
         cubicTo(249f, 257f, 263f, 257f, 269f, 249f)
     }
+
+    val eyeClipLeft = Path()
+    val eyeClipRight = Path()
+    val starHighlight = Path()
+    val happyArcPath = Path()
+    val sleepyArcPath = Path()
+    val waterRimPath = Path()
 }
 
 @Composable
@@ -270,9 +279,28 @@ fun PipCanvas(
                     )
                 }
 
-                // Glossy black eyes + dual white highlights
-                drawEye(center = Offset(198f, 200f))
-                drawEye(center = Offset(314f, 200f))
+                // Eyes, lids, pupils & brows
+                drawPipEye(
+                    center = Offset(198f, 200f),
+                    scaleX = pose.leftEyeScaleX,
+                    scaleY = pose.leftEyeScaleY,
+                    isLeft = true,
+                    pose = pose,
+                    blinkScaleY = blinkScaleY,
+                    clipPathBuffer = paths.eyeClipLeft,
+                    paths = paths
+                )
+                drawPipEye(
+                    center = Offset(314f, 200f),
+                    scaleX = pose.rightEyeScaleX,
+                    scaleY = pose.rightEyeScaleY,
+                    isLeft = false,
+                    pose = pose,
+                    blinkScaleY = blinkScaleY,
+                    clipPathBuffer = paths.eyeClipRight,
+                    paths = paths
+                )
+                drawPipBrows(pose)
 
                 // Beak
                 drawPath(paths.beak, color = PipBeakOrange)
@@ -328,26 +356,228 @@ private fun DrawScope.drawFoot(
     }
 }
 
-private fun DrawScope.drawEye(center: Offset) {
-    val rx = 21f
-    val ry = 24f
-    drawOval(
-        color = PipEyeBlack,
-        topLeft = Offset(center.x - rx, center.y - ry),
-        size = Size(rx * 2f, ry * 2f)
+private fun DrawScope.drawPipEye(
+    center: Offset,
+    scaleX: Float,
+    scaleY: Float,
+    isLeft: Boolean,
+    pose: PipPose,
+    blinkScaleY: Float,
+    clipPathBuffer: Path,
+    paths: PipPaths
+) {
+    val rx = 22f * scaleX
+    val ry = 25f * scaleY
+
+    // Happy squint arc
+    if (pose.happyArcAmount > 0.55f) {
+        val alpha = ((pose.happyArcAmount - 0.55f) / 0.45f).coerceIn(0f, 1f)
+        val arc = paths.happyArcPath
+        arc.reset()
+        arc.moveTo(center.x - rx * 0.85f, center.y + 4f)
+        arc.cubicTo(
+            center.x - rx * 0.4f, center.y - ry * 0.9f,
+            center.x + rx * 0.4f, center.y - ry * 0.9f,
+            center.x + rx * 0.85f, center.y + 4f
+        )
+        drawPath(
+            path = arc,
+            color = PipOutlineDark.copy(alpha = alpha),
+            style = Stroke(width = 8.5f, cap = StrokeCap.Round)
+        )
+        return
+    }
+
+    // Sleepy heavy closed downward arc
+    if (pose.sleepyArcAmount > 0.55f) {
+        val alpha = ((pose.sleepyArcAmount - 0.55f) / 0.45f).coerceIn(0f, 1f)
+        val arc = paths.sleepyArcPath
+        arc.reset()
+        arc.moveTo(center.x - rx * 0.9f, center.y - 2f)
+        arc.cubicTo(
+            center.x - rx * 0.45f, center.y + ry * 0.72f,
+            center.x + rx * 0.45f, center.y + ry * 0.72f,
+            center.x + rx * 0.9f, center.y - 2f
+        )
+        drawPath(
+            path = arc,
+            color = PipOutlineDark.copy(alpha = alpha),
+            style = Stroke(width = 8.5f, cap = StrokeCap.Round)
+        )
+        return
+    }
+
+    val effectiveRy = ry * (1f - blinkScaleY * 0.92f).coerceAtLeast(0.08f)
+    clipPathBuffer.reset()
+    clipPathBuffer.addOval(
+        androidx.compose.ui.geometry.Rect(
+            left = center.x - rx,
+            top = center.y - effectiveRy,
+            right = center.x + rx,
+            bottom = center.y + effectiveRy
+        )
     )
-    // Large primary highlight
-    drawCircle(
-        color = Color.White,
-        radius = 7.5f,
-        center = Offset(center.x - 6.5f, center.y - 8f)
-    )
-    // Small secondary highlight
-    drawCircle(
-        color = Color.White,
-        radius = 3.5f,
-        center = Offset(center.x + 7f, center.y + 7.5f)
-    )
+
+    val showSclera = pose.pupilScale < 0.92f
+    clipPath(clipPathBuffer) {
+        if (showSclera) {
+            drawRect(
+                color = Color.White,
+                topLeft = Offset(center.x - rx - 2f, center.y - effectiveRy - 2f),
+                size = Size(rx * 2f + 4f, effectiveRy * 2f + 4f)
+            )
+            val pupilRx = rx * pose.pupilScale
+            val pupilRy = effectiveRy * pose.pupilScale
+            val px = center.x + pose.pupilOffsetX * (rx - pupilRx) * 0.85f
+            val py = center.y + pose.pupilOffsetY * (effectiveRy - pupilRy) * 0.85f
+            drawOval(
+                color = PipEyeBlack,
+                topLeft = Offset(px - pupilRx, py - pupilRy),
+                size = Size(pupilRx * 2f, pupilRy * 2f)
+            )
+        } else {
+            drawRect(
+                color = PipEyeBlack,
+                topLeft = Offset(center.x - rx - 2f, center.y - effectiveRy - 2f),
+                size = Size(rx * 2f + 4f, effectiveRy * 2f + 4f)
+            )
+        }
+
+        // Highlights
+        if (pose.highlightScale > 0.05f && blinkScaleY < 0.5f) {
+            val hScale = pose.highlightScale
+            val hCenter = Offset(
+                center.x - rx * 0.28f + pose.pupilOffsetX * 5f,
+                center.y - effectiveRy * 0.30f + pose.pupilOffsetY * 4f
+            )
+            if (pose.starHighlightAlpha > 0.2f) {
+                val r = 9.5f * hScale
+                val inner = r * 0.35f
+                val star = paths.starHighlight
+                star.reset()
+                star.moveTo(hCenter.x, hCenter.y - r)
+                star.lineTo(hCenter.x + inner, hCenter.y - inner)
+                star.lineTo(hCenter.x + r, hCenter.y)
+                star.lineTo(hCenter.x + inner, hCenter.y + inner)
+                star.lineTo(hCenter.x, hCenter.y + r)
+                star.lineTo(hCenter.x - inner, hCenter.y + inner)
+                star.lineTo(hCenter.x - r, hCenter.y)
+                star.lineTo(hCenter.x - inner, hCenter.y - inner)
+                star.close()
+                drawPath(star, color = Color.White.copy(alpha = pose.starHighlightAlpha.coerceIn(0f, 1f)))
+            } else {
+                drawCircle(
+                    color = Color.White,
+                    radius = 7.2f * hScale,
+                    center = hCenter
+                )
+            }
+            drawCircle(
+                color = Color.White,
+                radius = 3.4f * hScale,
+                center = Offset(
+                    center.x + rx * 0.30f + pose.pupilOffsetX * 4f,
+                    center.y + effectiveRy * 0.28f + pose.pupilOffsetY * 4f
+                )
+            )
+        }
+
+        // Lower lid brimming water highlight (Sad)
+        if (pose.lowerLidWaterAlpha > 0.05f) {
+            val water = paths.waterRimPath
+            water.reset()
+            water.moveTo(center.x - rx * 0.85f, center.y + effectiveRy * 0.45f)
+            water.cubicTo(
+                center.x - rx * 0.35f, center.y + effectiveRy * 1.05f,
+                center.x + rx * 0.35f, center.y + effectiveRy * 1.05f,
+                center.x + rx * 0.85f, center.y + effectiveRy * 0.45f
+            )
+            water.lineTo(center.x + rx, center.y + effectiveRy + 4f)
+            water.lineTo(center.x - rx, center.y + effectiveRy + 4f)
+            water.close()
+            drawPath(water, color = PipTearBlue.copy(alpha = pose.lowerLidWaterAlpha.coerceIn(0f, 1f) * 0.85f))
+        }
+
+        // Heavy slanted upper lid (Angry glare)
+        if (pose.upperLidCover > 0.02f) {
+            val tiltDeg = (if (isLeft) pose.upperLidTiltRad else -pose.upperLidTiltRad) * RAD_TO_DEG
+            val lidBottomY = center.y - effectiveRy + effectiveRy * 2f * pose.upperLidCover
+            withTransform({
+                rotate(degrees = tiltDeg, pivot = Offset(center.x, lidBottomY))
+            }) {
+                drawRect(
+                    color = PipCharcoalBody,
+                    topLeft = Offset(center.x - rx * 2f, lidBottomY - effectiveRy * 2.5f),
+                    size = Size(rx * 4f, effectiveRy * 2.5f)
+                )
+                drawLine(
+                    color = PipOutlineDark,
+                    start = Offset(center.x - rx * 1.8f, lidBottomY),
+                    end = Offset(center.x + rx * 1.8f, lidBottomY),
+                    strokeWidth = 7.5f,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+    }
+
+    if (showSclera || pose.upperLidCover > 0.05f) {
+        drawOval(
+            color = PipOutlineDark,
+            topLeft = Offset(center.x - rx, center.y - effectiveRy),
+            size = Size(rx * 2f, effectiveRy * 2f),
+            style = Stroke(width = 5.5f)
+        )
+    }
+}
+
+private fun DrawScope.drawPipBrows(pose: PipPose) {
+    val strokeWidth = 8.5f * max(0.8f, pose.browThicknessScale)
+    if (pose.leftBrowOpacity > 0.02f) {
+        val center = Offset(198f, 154f + pose.leftBrowYOffset)
+        withTransform({
+            rotate(degrees = pose.leftBrowRotationRad * RAD_TO_DEG, pivot = center)
+        }) {
+            drawLine(
+                color = PipOutlineDark.copy(alpha = pose.leftBrowOpacity.coerceIn(0f, 1f)),
+                start = Offset(center.x - 22f, center.y),
+                end = Offset(center.x + 22f, center.y),
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+    if (pose.rightBrowOpacity > 0.02f) {
+        val center = Offset(314f, 154f + pose.rightBrowYOffset)
+        withTransform({
+            rotate(degrees = pose.rightBrowRotationRad * RAD_TO_DEG, pivot = center)
+        }) {
+            drawLine(
+                color = PipOutlineDark.copy(alpha = pose.rightBrowOpacity.coerceIn(0f, 1f)),
+                start = Offset(center.x - 22f, center.y),
+                end = Offset(center.x + 22f, center.y),
+                strokeWidth = strokeWidth,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+    if (pose.furrowCreaseAlpha > 0.05f) {
+        val alpha = pose.furrowCreaseAlpha.coerceIn(0f, 1f)
+        drawLine(
+            color = PipOutlineDark.copy(alpha = alpha),
+            start = Offset(248f, 150f),
+            end = Offset(252f, 168f),
+            strokeWidth = 5f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = PipOutlineDark.copy(alpha = alpha),
+            start = Offset(264f, 150f),
+            end = Offset(260f, 168f),
+            strokeWidth = 5f,
+            cap = StrokeCap.Round
+        )
+    }
 }
 
 @Preview(name = "Base Neutral Light 28/48/120dp", showBackground = true, backgroundColor = 0xFFF8F9FA)
