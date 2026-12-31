@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
@@ -35,7 +34,6 @@ import com.getabreak.app.ui.screens.about.AboutScreen
 import com.getabreak.app.ui.screens.app_exceptions.ManageAppExceptionsScreen
 import com.getabreak.app.ui.screens.blocking.BlockingScreen
 import com.getabreak.app.ui.screens.feature.FeatureScreen
-import com.getabreak.app.ui.screens.friends.FriendsScreen
 import com.getabreak.app.ui.screens.home.HomeScreen
 import com.getabreak.app.ui.screens.logs.LogViewerScreen
 import com.getabreak.app.ui.screens.onboarding.OnboardingScreen
@@ -88,7 +86,6 @@ private val TopLevelTabs = listOf(
     TopLevelTab(NavigationRoutes.ScrollIntelligence, "Scroll", Icons.Outlined.SlowMotionVideo),
     TopLevelTab(NavigationRoutes.Blocking, "Blocking", Icons.Outlined.Block),
     TopLevelTab(NavigationRoutes.Progress, "Progress", Icons.Outlined.Insights),
-    TopLevelTab(NavigationRoutes.Friends, "Friends", Icons.Outlined.Group),
     TopLevelTab(NavigationRoutes.Settings, "Settings", Icons.Outlined.Settings),
 )
 
@@ -147,8 +144,6 @@ fun NavHostScreen(navViewModel: NavViewModel = viewModel(viewModelStoreOwner = L
                     is NavigationRoutes.Blocking -> BlockingScreen()
 
                     is NavigationRoutes.Progress -> ProgressScreen()
-
-                    is NavigationRoutes.Friends -> FriendsScreen()
 
                     is NavigationRoutes.Settings -> AboutScreen(showBackButton = false)
 

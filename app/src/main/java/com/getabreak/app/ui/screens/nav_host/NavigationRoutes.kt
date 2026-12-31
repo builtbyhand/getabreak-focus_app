@@ -27,9 +27,6 @@ sealed class NavigationRoutes : Parcelable {
     data object Progress : NavigationRoutes()
 
     @Parcelize
-    data object Friends : NavigationRoutes()
-
-    @Parcelize
     data object Settings : NavigationRoutes()
 
     @Parcelize
