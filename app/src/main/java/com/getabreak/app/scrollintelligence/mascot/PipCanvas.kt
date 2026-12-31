@@ -47,7 +47,6 @@ private const val FACE_CENTER_Y = 185f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
 internal val PipCharcoalBody = Color(0xFF3A3A3E)
-internal val PipCharcoalShade = Color(0xFF313135)
 internal val PipOutlineDark = Color(0xFF232326)
 internal val PipCreamFace = Color(0xFFFFF6E3)
 internal val PipCreamBelly = Color(0xFFFFFAEE)
@@ -165,11 +164,6 @@ private class PipPaths {
         close()
     }
 
-    val neutralSmile = Path().apply {
-        moveTo(243f, 249f)
-        cubicTo(249f, 257f, 263f, 257f, 269f, 249f)
-    }
-
     val eyeClipLeft = Path()
     val eyeClipRight = Path()
     val starHighlight = Path()
@@ -177,7 +171,6 @@ private class PipPaths {
     val sleepyArcPath = Path()
     val waterRimPath = Path()
     val mouthPath = Path()
-    val mouthClipPath = Path()
     val effectPath = Path()
     val tearDropPath = Path()
 }
@@ -1060,6 +1053,66 @@ private fun PipBaseDarkPreview() {
                         PipCanvas(pose = PipPoses.forMood(PipMood.CALM), modifier = Modifier.size(sz))
                     }
                     Text("${sz.value.toInt()}dp", fontSize = 10.sp, color = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Preview(name = "All 9 Moods 120dp + 28dp/48dp Strip", showBackground = true, widthDp = 720, heightDp = 520)
+@Composable
+private fun PipAllMoodsAndSizesPreview() {
+    CompositionLocalProvider(LocalDensity provides Density(2f)) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            PipMood.entries.chunked(5).forEach { rowMoods ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowMoods.forEach { mood ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(120.dp)
+                                    .clip(CircleShape)
+                                    .background(moodBackdropColor(mood)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                PipCanvas(
+                                    pose = PipPoses.forMood(mood),
+                                    faceTint = moodAccentColor(mood),
+                                    modifier = Modifier.size(120.dp)
+                                )
+                            }
+                            Text(mood.name.lowercase(), fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PipMood.entries.forEach { mood ->
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(moodBackdropColor(mood)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PipCanvas(pose = PipPoses.forMood(mood), faceTint = moodAccentColor(mood), modifier = Modifier.size(28.dp))
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                PipMood.entries.forEach { mood ->
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(moodBackdropColor(mood)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PipCanvas(pose = PipPoses.forMood(mood), faceTint = moodAccentColor(mood), modifier = Modifier.size(48.dp))
+                    }
                 }
             }
         }
