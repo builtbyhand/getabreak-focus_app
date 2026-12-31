@@ -2,6 +2,7 @@ package com.getabreak.app.scrollintelligence.mascot
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
@@ -82,10 +84,30 @@ fun PenguinRiveMascot(
     showMoodBackdrop: Boolean = false
 ) {
     val context = LocalContext.current
+    val systemReducedMotion = remember(context) {
+        runCatching {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f
+            ) == 0f
+        }.getOrDefault(false)
+    }
+    val skipAnimation = state.reducedMotion || systemReducedMotion
+    val colorSpec = if (skipAnimation) {
+        snap<Color>()
+    } else {
+        tween(durationMillis = 400, easing = FastOutSlowInEasing)
+    }
     val backdropColor by animateColorAsState(
         targetValue = moodBackdropColor(state.pipMood),
-        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        animationSpec = colorSpec,
         label = "pipMoodBackdrop"
+    )
+    val faceTintColor by animateColorAsState(
+        targetValue = moodAccentColor(state.pipMood),
+        animationSpec = colorSpec,
+        label = "pipFaceTint"
     )
 
     val rawResId = remember(context) {
@@ -161,6 +183,9 @@ fun PenguinRiveMascot(
                     }
                 },
                 update = { view ->
+                    if (skipAnimation) {
+                        runCatching { view.pause() }
+                    }
                     val shouldFireReact = state.reactNonce > 0L && state.reactNonce != lastFiredReactNonce
                     if (shouldFireReact) {
                         lastFiredReactNonce = state.reactNonce
@@ -176,10 +201,23 @@ fun PenguinRiveMascot(
                 },
                 modifier = riveModifier
             )
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = this.size.width
+                val h = this.size.height
+                val ovalW = if (zoomFace) w * 0.64f else w * 0.44f
+                val ovalH = if (zoomFace) h * 0.52f else h * 0.34f
+                val topY = if (zoomFace) (h - ovalH) * 0.46f else h * 0.19f
+                drawOval(
+                    color = faceTintColor.copy(alpha = 0.14f),
+                    topLeft = Offset((w - ovalW) / 2f, topY),
+                    size = Size(ovalW, ovalH)
+                )
+            }
         } else {
             PenguinFaceFallback(
                 mood = state.pipMood,
                 backdropColor = backdropColor,
+                faceTintColor = faceTintColor,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -214,6 +252,7 @@ private fun applyStateMachineInputs(
 private fun PenguinFaceFallback(
     mood: PipMood,
     backdropColor: Color,
+    faceTintColor: Color = moodAccentColor(mood),
     modifier: Modifier = Modifier
 ) {
     Canvas(modifier = modifier) {
@@ -232,9 +271,9 @@ private fun PenguinFaceFallback(
             center = Offset(cx, cy + h * 0.04f)
         )
 
-        // White face patch
+        // Mood-tinted face patch
         drawOval(
-            color = Color.White,
+            color = lerp(Color.White, faceTintColor, 0.16f),
             topLeft = Offset(cx - w * 0.28f, cy - h * 0.20f),
             size = Size(w * 0.56f, h * 0.46f)
         )
