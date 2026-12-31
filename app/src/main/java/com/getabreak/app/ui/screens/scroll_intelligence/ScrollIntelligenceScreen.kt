@@ -516,7 +516,7 @@ private fun SupportedAppRow(
 }
 
 @Composable
-private fun PeriodSelectorRow(
+internal fun PeriodSelectorRow(
     selected: ScrollStatsPeriod,
     onSelect: (ScrollStatsPeriod) -> Unit
 ) {
@@ -537,7 +537,7 @@ private fun PeriodSelectorRow(
 }
 
 @Composable
-private fun StatisticsSection(state: ScrollIntelligenceUiState) {
+internal fun StatisticsSection(state: ScrollIntelligenceUiState) {
     val summary = state.periodSummary
     val colors = MaterialTheme.colorScheme
     val dateFormatter = remember { DateTimeFormatter.ofPattern("MMM d") }
@@ -653,7 +653,7 @@ private fun StatMetric(label: String, value: String) {
 }
 
 @Composable
-private fun SessionsAndInsightsSection(state: ScrollIntelligenceUiState) {
+internal fun SessionsAndInsightsSection(state: ScrollIntelligenceUiState) {
     val colors = MaterialTheme.colorScheme
     SettingsGroup {
         Column(
@@ -760,32 +760,13 @@ private fun EditNumberLimitDialog(
     onDismiss: () -> Unit,
     onSave: (Int) -> Unit
 ) {
-    var text by remember { mutableStateOf(if (initialValue > 0) initialValue.toString() else "") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(helperText, style = MaterialTheme.typography.bodySmall)
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { input -> text = input.filter { it.isDigit() } },
-                    label = { Text("Videos per day") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(text.toIntOrNull() ?: 0) }) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        }
+    com.getabreak.app.ui.widgets.NumberPickerDialog(
+        titleText = title,
+        initialValue = initialValue.coerceIn(0, 500),
+        range = (0..500 step 5),
+        label = { if (it == 0) "No limit" else "$it Reels" },
+        onValueSelected = onSave,
+        onDismissRequest = onDismiss
     )
 }
 

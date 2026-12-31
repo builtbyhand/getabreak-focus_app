@@ -42,6 +42,10 @@ import com.getabreak.app.scrollintelligence.habits.DailyGoalStatus
 import com.getabreak.app.scrollintelligence.mascot.PenguinRiveMascot
 import com.getabreak.app.ui.screens.nav_host.NavViewModel
 import com.getabreak.app.ui.screens.nav_host.NavigationRoutes
+import com.getabreak.app.ui.screens.scroll_intelligence.PeriodSelectorRow
+import com.getabreak.app.ui.screens.scroll_intelligence.ScrollIntelligenceViewModel
+import com.getabreak.app.ui.screens.scroll_intelligence.SessionsAndInsightsSection
+import com.getabreak.app.ui.screens.scroll_intelligence.StatisticsSection
 import com.getabreak.app.ui.widgets.SectionHeader
 import com.getabreak.app.ui.widgets.SettingsGroup
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
@@ -52,9 +56,11 @@ import java.time.format.FormatStyle
 @Composable
 fun ProgressScreen(
     navViewModel: NavViewModel = NavViewModel.navViewModel(),
-    viewModel: ProgressViewModel = hiltViewModel()
+    viewModel: ProgressViewModel = hiltViewModel(),
+    siViewModel: ScrollIntelligenceViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val siState by siViewModel.uiState.collectAsState()
     val summary = state.summary
 
     Scaffold(
@@ -125,7 +131,21 @@ fun ProgressScreen(
                 }
             }
 
-            // 2. Achievement Milestones
+            // 2. Reel Statistics, Sessions & Insights
+            item {
+                PeriodSelectorRow(
+                    selected = siState.selectedPeriod,
+                    onSelect = { siViewModel.selectPeriod(it) }
+                )
+            }
+            item {
+                StatisticsSection(state = siState)
+            }
+            item {
+                SessionsAndInsightsSection(state = siState)
+            }
+
+            // 3. Achievement Milestones
             item {
                 SectionHeader(title = "Milestones")
                 SettingsGroup {
@@ -246,23 +266,10 @@ fun ProgressScreen(
                 }
             }
 
-            // 4. Existing Reports Links
+            // 4. Device Screen Time Report
             item {
-                SectionHeader(title = "Reports")
+                SectionHeader(title = "Device Usage")
                 SettingsGroup {
-                    ListItem(
-                        headlineContent = { Text("Scroll Intelligence") },
-                        supportingContent = { Text("Daily, weekly, and monthly Reel counts and sessions") },
-                        leadingContent = {
-                            Icon(Icons.Outlined.SlowMotionVideo, contentDescription = null)
-                        },
-                        trailingContent = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        modifier = Modifier.clickable {
-                            navViewModel.switchTopLevelTab(NavigationRoutes.ScrollIntelligence)
-                        }
-                    )
                     ListItem(
                         headlineContent = { Text("Screen Time & App Usage") },
                         supportingContent = { Text("Device-wide screen time, launches, and scroll distance") },
