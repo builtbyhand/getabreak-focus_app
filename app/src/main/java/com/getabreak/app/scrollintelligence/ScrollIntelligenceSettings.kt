@@ -83,7 +83,7 @@ object ScrollIntelligenceSettings {
 
     private var countEstimatedForBlockingProp: Boolean by DataStoreProperty(
         booleanPreferencesKey("${PREFIX}_countEstimatedForBlocking"),
-        false
+        true
     )
 
     private var fallbackToWholeAppProp: Boolean by DataStoreProperty(

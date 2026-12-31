@@ -31,7 +31,7 @@ data class ScrollBlockingConfig(
     val combinedLimitEnabled: Boolean = true,
     val combinedDailyLimit: Int = 100,
     val perAppLimits: Map<String, Int> = emptyMap(),
-    val countEstimatedForBlocking: Boolean = false,
+    val countEstimatedForBlocking: Boolean = true,
     val fallbackToWholeAppWhenFeedUncertain: Boolean = true,
     val temporaryBlocksUntilTrustedMs: Map<String, Long> = emptyMap(),
     val combinedSchedules: Set<FeatureScheduleRule> = emptySet(),
