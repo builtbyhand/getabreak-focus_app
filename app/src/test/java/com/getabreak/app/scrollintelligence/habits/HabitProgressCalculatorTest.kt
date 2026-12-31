@@ -41,12 +41,12 @@ class HabitProgressCalculatorTest {
 
     @Test
     fun `consecutive completed days compute current and best streak accurately`() {
-        val goals = (0L..4L).map { offset ->
+        val goals = (1L..5L).map { offset ->
             goal(today.minusDays(offset), target = 50, completed = true)
-        }
-        val totals = (0L..4L).map { offset ->
+        } + goal(today, target = 50, completed = false)
+        val totals = (1L..5L).map { offset ->
             total(today.minusDays(offset), 30)
-        }
+        } + total(today, 10)
 
         val summary = HabitProgressCalculator.evaluate(today, goals, totals)
 
@@ -57,6 +57,44 @@ class HabitProgressCalculatorTest {
         assertTrue(summary.achievements.first { it.id == AchievementId.FIRST_DAY }.unlocked)
         assertTrue(summary.achievements.first { it.id == AchievementId.STREAK_3 }.unlocked)
         assertTrue(summary.achievements.first { it.id == AchievementId.WEEKLY_CONSISTENCY }.unlocked)
+    }
+
+    @Test
+    fun `stale isCompleted true does not override over-target past day or mark today completed`() {
+        val goals = listOf(
+            goal(today.minusDays(2), target = 50, completed = true),
+            goal(today.minusDays(1), target = 50, completed = true), // stale isCompleted=true!
+            goal(today, target = 50, completed = true)              // stale isCompleted=true!
+        )
+        val totals = listOf(
+            total(today.minusDays(2), 20),
+            total(today.minusDays(1), 80), // exceeded target -> must be MISSED
+            total(today, 60)               // exceeded target -> must be MISSED, not COMPLETED
+        )
+
+        val summary = HabitProgressCalculator.evaluate(today, goals, totals)
+
+        assertEquals(0, summary.currentStreak)
+        assertEquals(DailyGoalStatus.MISSED, summary.history.first { it.date == today.minusDays(1) }.status)
+        assertEquals(DailyGoalStatus.MISSED, summary.history.first { it.date == today }.status)
+    }
+
+    @Test
+    fun `past day under target counts as completed after rollover even if isCompleted flag was false`() {
+        val goals = listOf(
+            goal(today.minusDays(1), target = 50, completed = false),
+            goal(today, target = 50, completed = false)
+        )
+        val totals = listOf(
+            total(today.minusDays(1), 25),
+            total(today, 10)
+        )
+
+        val summary = HabitProgressCalculator.evaluate(today, goals, totals)
+
+        assertEquals(1, summary.currentStreak)
+        assertEquals(DailyGoalStatus.COMPLETED, summary.history.first { it.date == today.minusDays(1) }.status)
+        assertEquals(DailyGoalStatus.WITHIN_TARGET, summary.history.first { it.date == today }.status)
     }
 
     @Test
@@ -129,10 +167,10 @@ class HabitProgressCalculatorTest {
 
     @Test
     fun `monthly consistency and 7-day 14-day 30-day achievements unlock at exact thresholds`() {
-        val goals = (0L..29L).map { offset ->
+        val goals = (1L..30L).map { offset ->
             goal(today.minusDays(offset), target = 50, completed = true)
         }
-        val totals = (0L..29L).map { offset ->
+        val totals = (1L..30L).map { offset ->
             total(today.minusDays(offset), 25)
         }
 

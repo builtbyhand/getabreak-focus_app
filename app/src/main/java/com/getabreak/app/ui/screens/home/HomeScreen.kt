@@ -407,14 +407,23 @@ private fun HomeScreenContent(it: PaddingValues) {
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
+                        val remaining = siState.remainingAllowance
                         Text(
                             text = when {
                                 siState.isGoalCompleted -> "Daily goal completed"
-                                siState.remainingAllowance != null -> "${siState.remainingAllowance} remaining today"
+                                remaining != null && remaining > 0 ->
+                                    "On track · $remaining left"
+                                target != null && siState.combinedTodayCount <= target ->
+                                    "On track · 0 left"
+                                target != null -> "Target exceeded"
                                 else -> "No daily target set"
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (target != null && siState.combinedTodayCount > target) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
@@ -425,18 +434,6 @@ private fun HomeScreenContent(it: PaddingValues) {
                                 onClick = {},
                                 label = { Text("${progressState.summary.currentStreak}d streak") }
                             )
-                            if (!siState.isGoalCompleted && target != null && siState.combinedTodayCount <= target) {
-                                TextButton(
-                                    onClick = {
-                                        haptics.performHapticFeedback(
-                                            androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress
-                                        )
-                                        siViewModel.markGoalCompletedToday()
-                                    }
-                                ) {
-                                    Text("Complete")
-                                }
-                            }
                         }
                     }
                 }

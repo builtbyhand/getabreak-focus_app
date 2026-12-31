@@ -148,7 +148,7 @@ class ScrollIntelligenceViewModel @Inject constructor(
                 val todayCount = maxOf(persistedCombined, detectionState.combinedDailyCount)
                 val target = siConfig.combinedDailyTarget.takeIf { it > 0 }
                 val remaining = ScrollIntelligenceStatsCalculator.calculateRemainingAllowance(todayCount, target)
-                val goalCompleted = target != null && todayCount <= target && dailyGoal?.isCompleted == true
+                val goalCompleted = false
 
                 val confirmedToday = sessions.sumOf { it.confirmedVideos }
                 val estimatedToday = sessions.sumOf { it.estimatedVideos }
@@ -287,48 +287,6 @@ class ScrollIntelligenceViewModel @Inject constructor(
     fun resetGoals() {
         ScrollIntelligenceSettings.resetGoalsToDefault()
         persistTodayGoal()
-    }
-
-    fun markGoalCompletedToday() {
-        val current = _uiState.value
-        viewModelScope.launch(Dispatchers.IO) {
-            val today = LocalDate.now()
-            val config = ScrollIntelligenceSettings.snapshot()
-            repository.upsertGoal(
-                DailyGoal(
-                    date = today,
-                    combinedTarget = config.combinedDailyTarget,
-                    perAppTargetsJson = ScrollIntelligenceSettings.perAppLimitsAsJson(),
-                    isCompleted = true,
-                    totalDetectedAtCompletion = current.combinedTodayCount
-                )
-            )
-            PenguinMascotController.shared.triggerGoalCompleted()
-            ScrollNotificationDispatcher.notifyGoalCompletedIfNeeded(
-                context = application,
-                today = today,
-                isGoalCompleted = true,
-                todayCount = current.combinedTodayCount,
-                dailyTarget = config.combinedDailyTarget
-            )
-            val goals = repository.getGoalsInRange(today.minusDays(60), today)
-            val totals = repository.getEventsInRange(today.minusDays(60), today)
-                .groupBy { it.localDate }
-                .map { (d, evs) -> com.getabreak.app.data.DailyReelTotal(d, evs.size) }
-            val summary = HabitProgressCalculator.evaluate(
-                today = today,
-                goals = goals,
-                dailyTotals = totals,
-                fallbackDailyTarget = config.combinedDailyTarget
-            )
-            if (summary.currentStreak in com.getabreak.app.scrollintelligence.notifications.ScrollNotificationPolicy.STREAK_MILESTONES) {
-                PenguinMascotController.shared.triggerStreakAchieved()
-                ScrollNotificationDispatcher.notifyStreakMilestoneIfNeeded(
-                    context = application,
-                    currentStreak = summary.currentStreak
-                )
-            }
-        }
     }
 
     fun setFloatingCounterEnabled(enabled: Boolean) {

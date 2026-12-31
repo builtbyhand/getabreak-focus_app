@@ -48,7 +48,6 @@ object HabitProgressCalculator {
             val confirmedCount = confirmedTotalsByDate[date] ?: totalCount
 
             val status = when {
-                goal?.isCompleted == true -> DailyGoalStatus.COMPLETED
                 target <= 0 -> DailyGoalStatus.NO_GOAL
                 date == today -> {
                     if (confirmedCount <= target) DailyGoalStatus.WITHIN_TARGET

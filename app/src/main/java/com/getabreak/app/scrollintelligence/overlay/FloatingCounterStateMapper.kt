@@ -47,7 +47,7 @@ object FloatingCounterStateMapper {
             isBlocked = isBlocked,
             isTakingBreak = false,
             trackingPaused = detectionState.isTrackingPaused,
-            goalCompleted = dailyGoal?.isCompleted == true,
+            goalCompleted = false,
             reducedMotion = reducedMotion
         )
 

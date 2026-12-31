@@ -122,8 +122,7 @@ fun ScrollIntelligenceScreen(
             item {
                 DailyOverviewSection(
                     state = state,
-                    onEditTarget = { showEditCombinedTarget = true },
-                    onMarkGoalCompleted = { viewModel.markGoalCompletedToday() }
+                    onEditTarget = { showEditCombinedTarget = true }
                 )
             }
 
@@ -356,8 +355,7 @@ fun ScrollIntelligenceScreen(
 @Composable
 private fun DailyOverviewSection(
     state: ScrollIntelligenceUiState,
-    onEditTarget: () -> Unit,
-    onMarkGoalCompleted: () -> Unit
+    onEditTarget: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     SettingsGroup {
@@ -449,17 +447,23 @@ private fun DailyOverviewSection(
                     Spacer(Modifier.width(6.dp))
                     Text("Edit target")
                 }
-                if (state.combinedDailyTarget != null && !state.isGoalCompleted && state.combinedTodayCount <= state.combinedDailyTarget) {
-                    OutlinedButton(onClick = onMarkGoalCompleted) {
-                        Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Complete goal")
-                    }
-                } else if (state.isGoalCompleted) {
+                if (state.isGoalCompleted) {
                     Text(
                         text = "Goal completed",
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.primary,
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                } else if (state.combinedDailyTarget != null) {
+                    val onTrack = state.combinedTodayCount <= state.combinedDailyTarget
+                    Text(
+                        text = if (onTrack) {
+                            "On track · ${state.remainingAllowance ?: 0} left"
+                        } else {
+                            "Over target"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (onTrack) colors.onSurfaceVariant else colors.error,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
                 }
