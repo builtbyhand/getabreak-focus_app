@@ -60,10 +60,9 @@ data class PipPose(
     val flushB: Float = 0.63f,
     val flushAlpha: Float = 0f,
 
-    // Head, hair tuft, body, wings & feet
+    // Head, body, wings & feet
     val headTiltRad: Float = 0f,
     val headOffsetY: Float = 0f,
-    val hairTuftSpiky: Float = 0f,
     val bodyRotationRad: Float = 0f,
     val bodyScaleX: Float = 1f,
     val bodyScaleY: Float = 1f,
@@ -96,7 +95,7 @@ data class PipPose(
         beakScaleX, beakScaleY, mouthCurve, mouthOpen, mouthWidthScale,
         mouthWavyAmount, mouthCrookedTilt, teethAlpha, tongueAlpha, blushAlpha, blushR, blushG, blushB,
         faceTintR, faceTintG, faceTintB, faceTintAlpha, flushR, flushG, flushB, flushAlpha,
-        headTiltRad, headOffsetY, hairTuftSpiky,
+        headTiltRad, headOffsetY,
         bodyRotationRad, bodyScaleX, bodyScaleY, bodyOffsetY,
         leftWingRotationRad, rightWingRotationRad, leftWingRaiseY, rightWingRaiseY,
         leftFootLiftY, rightFootLiftY,
@@ -213,7 +212,6 @@ data class PipPose(
                 flushAlpha = f(a.flushAlpha, b.flushAlpha),
                 headTiltRad = f(a.headTiltRad, b.headTiltRad),
                 headOffsetY = f(a.headOffsetY, b.headOffsetY),
-                hairTuftSpiky = f(a.hairTuftSpiky, b.hairTuftSpiky),
                 bodyRotationRad = f(a.bodyRotationRad, b.bodyRotationRad),
                 bodyScaleX = f(a.bodyScaleX, b.bodyScaleX),
                 bodyScaleY = f(a.bodyScaleY, b.bodyScaleY),
@@ -443,7 +441,6 @@ object PipPoses {
             mouthOpen = 0.95f,
             mouthWidthScale = 0.62f,
             blushAlpha = 0.25f,
-            hairTuftSpiky = 1.0f,
             bodyScaleX = 0.95f,
             bodyScaleY = 1.07f,
             bodyOffsetY = -8f,

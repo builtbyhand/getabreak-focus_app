@@ -227,7 +227,7 @@ fun PipCanvas(
 
     Canvas(modifier = modifier) {
         val pose = poseProvider()
-        val faceTint = faceTintProvider()
+        faceTintProvider()
         val bodyYOffset = bodyYOffsetProvider()
         val bodyScaleX = bodyScaleXProvider()
         val bodyScaleY = bodyScaleYProvider()
@@ -380,32 +380,6 @@ fun PipCanvas(
                     }
                     drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
                     if (!silhouetteOnly) {
-                        // Extra spiky hair tuft when Surprised
-                        if (pose.hairTuftSpiky > 0.25f) {
-                            val spikeH = 26f * pose.hairTuftSpiky
-                            drawLine(
-                                color = PipOutlineDark,
-                                start = Offset(256f, 68f),
-                                end = Offset(256f, 68f - spikeH),
-                                strokeWidth = 9f,
-                                cap = StrokeCap.Round
-                            )
-                            drawLine(
-                                color = PipOutlineDark,
-                                start = Offset(246f, 70f),
-                                end = Offset(234f, 70f - spikeH * 0.75f),
-                                strokeWidth = 7.5f,
-                                cap = StrokeCap.Round
-                            )
-                            drawLine(
-                                color = PipOutlineDark,
-                                start = Offset(266f, 70f),
-                                end = Offset(278f, 70f - spikeH * 0.75f),
-                                strokeWidth = 7.5f,
-                                cap = StrokeCap.Round
-                            )
-                        }
-
                         // Blush ovals (raised slightly during happy squint)
                         if (pose.blushAlpha > 0.01f) {
                             val blushLiftY = -6f * pose.happyArcAmount.coerceIn(0f, 1f)
