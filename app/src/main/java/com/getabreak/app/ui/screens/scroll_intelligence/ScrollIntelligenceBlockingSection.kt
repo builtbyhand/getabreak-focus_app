@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -37,6 +38,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,11 +50,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.getabreak.app.feature_types.FeatureScheduleRule
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingConfig
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingMode
+import com.getabreak.app.ui.widgets.NumberPickerDialog
 import com.getabreak.app.ui.widgets.SectionHeader
 import com.getabreak.app.ui.widgets.SettingsGroup
 import kotlinx.coroutines.delay
@@ -522,76 +525,40 @@ fun ScrollIntelligenceBlockingSection(
         )
     }
 
-    // Combined Limit Dialog
+    // Combined Limit Wheel Picker Dialog
     if (showCombinedLimitDialog) {
-        var text by remember { mutableStateOf(config.combinedDailyLimit.toString()) }
-        AlertDialog(
-            onDismissRequest = { showCombinedLimitDialog = false },
-            title = { Text("Combined Daily Reel Limit") },
-            text = {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it.filter(Char::isDigit) },
-                    label = { Text("Max confirmed Reels/Shorts per day") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val parsed = text.toIntOrNull()
-                        if (parsed != null && parsed > 0) {
-                            if (parsed > config.combinedDailyLimit && decision.isBlocked) {
-                                guardWithStrictMode("Raise Combined Limit to $parsed") {
-                                    viewModel.setCombinedDailyLimit(parsed)
-                                }
-                            } else {
-                                viewModel.setCombinedDailyLimit(parsed)
-                            }
-                        }
-                        showCombinedLimitDialog = false
+        NumberPickerDialog(
+            titleText = "Combined Daily Reel Limit",
+            initialValue = config.combinedDailyLimit.coerceIn(5, 500),
+            range = (5..500 step 5),
+            label = { "$it Reels" },
+            onValueSelected = { parsed ->
+                if (parsed > config.combinedDailyLimit && decision.isBlocked) {
+                    guardWithStrictMode("Raise Combined Limit to $parsed") {
+                        viewModel.setCombinedDailyLimit(parsed)
                     }
-                ) { Text("Save") }
+                } else {
+                    viewModel.setCombinedDailyLimit(parsed)
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { showCombinedLimitDialog = false }) { Text("Cancel") }
-            }
+            onDismissRequest = { showCombinedLimitDialog = false }
         )
     }
 
-    // Custom Temporary Block Dialog
+    // Custom Temporary Block Wheel Picker Dialog
     if (showCustomTempBlockDialog) {
-        var minsText by remember { mutableStateOf("45") }
-        AlertDialog(
-            onDismissRequest = { showCustomTempBlockDialog = false },
-            title = { Text("Custom Temporary Block") },
-            text = {
-                OutlinedTextField(
-                    value = minsText,
-                    onValueChange = { minsText = it.filter(Char::isDigit) },
-                    label = { Text("Duration (minutes)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true
+        NumberPickerDialog(
+            titleText = "Custom Temporary Block",
+            initialValue = 45,
+            range = (5..240 step 5),
+            label = { "$it min" },
+            onValueSelected = { mins ->
+                viewModel.startTemporaryBlock(
+                    ScrollBlockingConfig.COMBINED_TEMP_BLOCK_KEY,
+                    mins * 60_000L
                 )
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val mins = minsText.toIntOrNull()
-                        if (mins != null && mins > 0) {
-                            viewModel.startTemporaryBlock(
-                                ScrollBlockingConfig.COMBINED_TEMP_BLOCK_KEY,
-                                mins * 60_000L
-                            )
-                        }
-                        showCustomTempBlockDialog = false
-                    }
-                ) { Text("Start Block") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCustomTempBlockDialog = false }) { Text("Cancel") }
-            }
+            onDismissRequest = { showCustomTempBlockDialog = false }
         )
     }
 
@@ -681,17 +648,16 @@ fun ScrollIntelligenceBlockingSection(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun AddScheduleRuleDialog(
     onDismiss: () -> Unit,
     onSave: (FeatureScheduleRule) -> Unit
 ) {
-    var startHour by remember { mutableIntStateOf(23) }
-    var startMin by remember { mutableIntStateOf(0) }
-    var endHour by remember { mutableIntStateOf(7) }
-    var endMin by remember { mutableIntStateOf(0) }
+    var startTime by remember { mutableStateOf(LocalTime.of(23, 0)) }
+    var endTime by remember { mutableStateOf(LocalTime.of(7, 0)) }
     var selectedDays by remember { mutableStateOf(DayOfWeek.entries.toSet()) }
+    var pickingStart by remember { mutableStateOf<Boolean?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -700,17 +666,19 @@ private fun AddScheduleRuleDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
-                        selected = startHour == 23 && endHour == 7,
+                        selected = startTime == LocalTime.of(23, 0) && endTime == LocalTime.of(7, 0),
                         onClick = {
-                            startHour = 23; startMin = 0; endHour = 7; endMin = 0
+                            startTime = LocalTime.of(23, 0)
+                            endTime = LocalTime.of(7, 0)
                             selectedDays = DayOfWeek.entries.toSet()
                         },
                         label = { Text("Sleep (23:00–07:00)") }
                     )
                     FilterChip(
-                        selected = startHour == 9 && endHour == 17,
+                        selected = startTime == LocalTime.of(9, 0) && endTime == LocalTime.of(17, 0),
                         onClick = {
-                            startHour = 9; startMin = 0; endHour = 17; endMin = 0
+                            startTime = LocalTime.of(9, 0)
+                            endTime = LocalTime.of(17, 0)
                             selectedDays = setOf(
                                 DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
                                 DayOfWeek.THURSDAY, DayOfWeek.FRIDAY
@@ -719,16 +687,12 @@ private fun AddScheduleRuleDialog(
                         label = { Text("Workday") }
                     )
                 }
-                Text(
-                    text = "Window: %02d:%02d – %02d:%02d".format(startHour, startMin, endHour, endMin),
-                    style = MaterialTheme.typography.titleSmall
-                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { startHour = (startHour + 1) % 24 }) {
-                        Text("Start +1h")
+                    OutlinedButton(onClick = { pickingStart = true }) {
+                        Text("Start: %02d:%02d".format(startTime.hour, startTime.minute))
                     }
-                    OutlinedButton(onClick = { endHour = (endHour + 1) % 24 }) {
-                        Text("End +1h")
+                    OutlinedButton(onClick = { pickingStart = false }) {
+                        Text("End: %02d:%02d".format(endTime.hour, endTime.minute))
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -754,8 +718,8 @@ private fun AddScheduleRuleDialog(
                     onSave(
                         FeatureScheduleRule(
                             daysOfWeek = selectedDays.toList().sortedBy { it.value },
-                            start = LocalTime.of(startHour, startMin),
-                            end = LocalTime.of(endHour, endMin)
+                            start = startTime,
+                            end = endTime
                         )
                     )
                 }
@@ -765,6 +729,31 @@ private fun AddScheduleRuleDialog(
             TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
+
+    pickingStart?.let { isStart ->
+        val initial = if (isStart) startTime else endTime
+        val pickerState = rememberTimePickerState(
+            initialHour = initial.hour,
+            initialMinute = initial.minute
+        )
+        AlertDialog(
+            onDismissRequest = { pickingStart = null },
+            title = { Text(if (isStart) "Start Time" else "End Time") },
+            text = { TimePicker(state = pickerState) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val picked = LocalTime.of(pickerState.hour, pickerState.minute)
+                        if (isStart) startTime = picked else endTime = picked
+                        pickingStart = null
+                    }
+                ) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pickingStart = null }) { Text("Cancel") }
+            }
+        )
+    }
 }
 
 private fun formatCompactRemaining(ms: Long): String {
