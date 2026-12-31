@@ -71,12 +71,6 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideSocialSyncTransport(): com.getabreak.app.scrollintelligence.social.SocialSyncTransport {
-        return com.getabreak.app.scrollintelligence.social.OfflineOnlySocialSyncTransport()
-    }
-
-    @Provides
-    @Singleton
     fun provideScrollIntelligenceSink(
         repository: com.getabreak.app.data.repository.ScrollIntelligenceRepository
     ): com.getabreak.app.data.repository.ScrollIntelligenceSink {
