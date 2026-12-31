@@ -43,7 +43,7 @@ private const val BODY_RIG_Y = 360f
 private const val HEAD_CENTER_X = 256f
 private const val HEAD_CENTER_Y = 192f
 private const val FACE_CENTER_X = 256f
-private const val FACE_CENTER_Y = 185f
+private const val FACE_CENTER_Y = 180f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
 internal val PipCharcoalBody = Color(0xFF332F2E)
@@ -248,7 +248,7 @@ fun PipCanvas(
         val detailMultiplier = if (isSmall) 1.5f else 1f
         val eyeBoost = if (isSmall) 1.15f else 1f
         val showFineDetails = !isSmall
-        val zoomFactor = if (zoomFace) 1.48f else 1f
+        val zoomFactor = if (zoomFace) 1.62f else 1f
         val effectiveScale = baseScale * zoomFactor
 
         withTransform({
@@ -427,7 +427,7 @@ fun PipCanvas(
                         drawPipBrows(pose, detailMultiplier)
 
                         // Mouth, teeth, tongue (drawn below/emerging from the bill)
-                        drawPipMouth(pose, paths)
+                        drawPipMouth(pose, detailMultiplier, paths)
 
                         // Two-tone penguin beak (scaled around its center (256, 222))
                         withTransform({
@@ -437,7 +437,11 @@ fun PipCanvas(
                                 pivot = Offset(256f, 222f)
                             )
                         }) {
-                            val beakStroke = Stroke(width = 7f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                            val beakStroke = Stroke(
+                                width = 7f * outlineMultiplier,
+                                cap = StrokeCap.Round,
+                                join = StrokeJoin.Round
+                            )
                             drawPath(paths.beakLower, color = PipBeakOrange)
                             drawPath(paths.beakLower, color = PipOutlineDark, style = beakStroke)
                             drawPath(paths.beakUpper, color = PipBeakUpper)
@@ -723,11 +727,15 @@ private fun DrawScope.drawPipBrows(pose: PipPose, detailMultiplier: Float) {
     }
 }
 
-private fun DrawScope.drawPipMouth(pose: PipPose, paths: PipPaths) {
+private fun DrawScope.drawPipMouth(pose: PipPose, detailMultiplier: Float, paths: PipPaths) {
     val cx = 256f
     val cy = 254f
     val halfW = 22f * pose.mouthWidthScale.coerceIn(0.45f, 1.5f)
-    val mouthStroke = Stroke(width = 6.5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val mouthStroke = Stroke(
+        width = 6.5f * detailMultiplier,
+        cap = StrokeCap.Round,
+        join = StrokeJoin.Round
+    )
 
     // 1. Clenched-teeth snarl (Angry)
     if (pose.teethAlpha > 0.35f) {
