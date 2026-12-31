@@ -1096,6 +1096,10 @@
     <string name="about_github">Contribute on GitHub</string>
     <string name="about_github_link" translatable="false">https://github.com/mizan989/getabreak-focus_app</string>
     <string name="about_reportIssue_link" translatable="false">https://github.com/mizan989/getabreak-focus_app/issues/new</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_developer_subtitle">Md Mizan · @mizan989</string>
+    <string name="about_developer_link" translatable="false">https://github.com/mizan989</string>
+    <string name="about_no_browser">No browser found to open link</string>
     <!-- endregion -->
 
     <!-- region Debug Log -->

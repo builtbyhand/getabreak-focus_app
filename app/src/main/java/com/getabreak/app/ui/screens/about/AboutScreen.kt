@@ -1,6 +1,8 @@
 package com.getabreak.app.ui.screens.about
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -345,6 +347,24 @@ fun AboutScreen(
                         icon = Icons.Default.Code,
                         title = githubTitle,
                         onClick = { uriHandler.openUri(githubLink) }
+                    )
+                    val developerTitle = stringResource(id = R.string.about_developer)
+                    val developerSubtitle = stringResource(id = R.string.about_developer_subtitle)
+                    val developerLink = stringResource(id = R.string.about_developer_link)
+                    val noBrowserMessage = stringResource(id = R.string.about_no_browser)
+                    LinkTile(
+                        icon = Icons.Default.Code,
+                        title = developerTitle,
+                        subtitle = developerSubtitle,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(developerLink))
+                                )
+                            }.onFailure {
+                                Toast.makeText(context, noBrowserMessage, Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     )
                     SwitchTile(
                         icon = Icons.Default.Terminal,
