@@ -44,10 +44,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
+import com.getabreak.app.scrollintelligence.mascot.PenguinMascotState
+import com.getabreak.app.scrollintelligence.mascot.PipMood
 import com.getabreak.app.scrollintelligence.mascot.moodAccentColor
 import com.getabreak.app.scrollintelligence.mascot.moodBackdropColor
 import com.getabreak.app.ui.theme.GetabreakTheme
@@ -277,5 +280,78 @@ fun FloatingCounterOverlayContent(
                 }
             }
         }
+    }
+}
+
+@Preview(name = "Floating Counter Large, Small & Digit Fits", showBackground = true, widthDp = 460)
+@Composable
+private fun FloatingCounterPreview() {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            listOf(0, 8, 99, 100, 999, 1234).forEach { count ->
+                FloatingCounterOverlayContent(
+                    state = FloatingCounterState(
+                        activePackage = "com.instagram.android",
+                        activeAppName = "Instagram",
+                        activeAppCount = count,
+                        activeAppTarget = 300,
+                        size = FloatingCounterSize.LARGE,
+                        mascotState = PenguinMascotState(
+                            pipMood = if (count >= 300) PipMood.ANGRY else PipMood.CALM
+                        )
+                    ),
+                    onToggleExpand = {},
+                    onHide = {},
+                    onDragDelta = { _, _ -> },
+                    onDragEnd = {}
+                )
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf(0, 8, 99, 100, 999, 1234).forEach { count ->
+                FloatingCounterOverlayContent(
+                    state = FloatingCounterState(
+                        activePackage = "com.instagram.android",
+                        activeAppName = "Instagram",
+                        activeAppCount = count,
+                        activeAppTarget = 300,
+                        size = FloatingCounterSize.SMALL,
+                        mascotState = PenguinMascotState(
+                            pipMood = if (count >= 300) PipMood.ANGRY else PipMood.HAPPY
+                        )
+                    ),
+                    onToggleExpand = {},
+                    onHide = {},
+                    onDragDelta = { _, _ -> },
+                    onDragEnd = {}
+                )
+            }
+        }
+        FloatingCounterOverlayContent(
+            state = FloatingCounterState(
+                activePackage = "com.instagram.android",
+                activeAppName = "Instagram",
+                activeAppCount = 8,
+                activeAppTarget = 300,
+                combinedDailyCount = 42,
+                combinedDailyTarget = 300,
+                isExpanded = true,
+                size = FloatingCounterSize.LARGE,
+                mascotState = PenguinMascotState(pipMood = PipMood.CALM)
+            ),
+            onToggleExpand = {},
+            onHide = {},
+            onDragDelta = { _, _ -> },
+            onDragEnd = {}
+        )
     }
 }
