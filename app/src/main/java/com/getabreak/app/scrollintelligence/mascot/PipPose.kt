@@ -466,12 +466,12 @@ object PipPoses {
         )
 
         PipMood.SURPRISED -> PipPose(
-            leftEyeScaleX = 1.16f,
-            leftEyeScaleY = 1.18f,
-            rightEyeScaleX = 1.16f,
-            rightEyeScaleY = 1.18f,
-            pupilScale = 0.42f,
-            highlightScale = 1.15f,
+            leftEyeScaleX = 1.24f,
+            leftEyeScaleY = 1.24f,
+            rightEyeScaleX = 1.24f,
+            rightEyeScaleY = 1.24f,
+            pupilScale = 1.0f,
+            highlightScale = 1.25f,
             leftBrowOpacity = 1.0f,
             rightBrowOpacity = 1.0f,
             leftBrowYOffset = -16f,
@@ -565,13 +565,13 @@ object PipPoses {
         )
 
         PipMood.NERVOUS -> PipPose(
-            leftEyeScaleX = 1.14f,
-            leftEyeScaleY = 1.14f,
-            rightEyeScaleX = 1.14f,
-            rightEyeScaleY = 1.14f,
-            pupilScale = 0.45f,
-            pupilOffsetX = -0.25f,
-            highlightScale = 0.9f,
+            leftEyeScaleX = 0.96f,
+            leftEyeScaleY = 0.96f,
+            rightEyeScaleX = 0.96f,
+            rightEyeScaleY = 0.96f,
+            pupilScale = 1.0f,
+            pupilOffsetX = -0.30f,
+            highlightScale = 0.95f,
             leftBrowOpacity = 1.0f,
             rightBrowOpacity = 1.0f,
             leftBrowYOffset = -8f,

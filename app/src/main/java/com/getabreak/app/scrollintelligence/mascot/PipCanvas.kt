@@ -156,15 +156,15 @@ private class PipPaths {
         close()
     }
 
-    // Rounded cream face with shallow heart-shaped top edge
+    // Enlarged (~15%) rounded cream face with shallow heart-shaped top edge
     val faceLobes = Path().apply {
-        moveTo(256f, 152f)
-        cubicTo(278f, 126f, 324f, 124f, 348f, 148f)
-        cubicTo(368f, 168f, 368f, 224f, 346f, 256f)
-        cubicTo(324f, 282f, 290f, 284f, 256f, 284f)
-        cubicTo(222f, 284f, 188f, 282f, 166f, 256f)
-        cubicTo(144f, 224f, 144f, 168f, 164f, 148f)
-        cubicTo(188f, 124f, 234f, 126f, 256f, 152f)
+        moveTo(256f, 144f)
+        cubicTo(282f, 114f, 336f, 112f, 362f, 140f)
+        cubicTo(382f, 164f, 382f, 228f, 358f, 262f)
+        cubicTo(334f, 286f, 294f, 288f, 256f, 288f)
+        cubicTo(218f, 288f, 178f, 286f, 154f, 262f)
+        cubicTo(130f, 228f, 130f, 164f, 150f, 140f)
+        cubicTo(176f, 112f, 230f, 114f, 256f, 144f)
         close()
     }
 
@@ -486,9 +486,9 @@ fun PipCanvas(
                             )
                         }
 
-                        // Wide-set round glossy eyes
+                        // Wide-set round glossy eyes (enlarged ~15%)
                         drawPipEye(
-                            center = Offset(194f, 194f),
+                            center = Offset(191f, 194f),
                             scaleX = pose.leftEyeScaleX * eyeBoost,
                             scaleY = pose.leftEyeScaleY * eyeBoost,
                             isLeft = true,
@@ -499,7 +499,7 @@ fun PipCanvas(
                             paths = paths
                         )
                         drawPipEye(
-                            center = Offset(318f, 194f),
+                            center = Offset(321f, 194f),
                             scaleX = pose.rightEyeScaleX * eyeBoost,
                             scaleY = pose.rightEyeScaleY * eyeBoost,
                             isLeft = false,
@@ -687,8 +687,8 @@ private fun DrawScope.drawPipEye(
     clipPathBuffer: Path,
     paths: PipPaths
 ) {
-    val rx = 22f * scaleX
-    val ry = 23f * scaleY
+    val rx = 25.5f * scaleX
+    val ry = 26.5f * scaleY
 
     // Happy squint arc
     if (pose.happyArcAmount > 0.55f) {
@@ -739,40 +739,22 @@ private fun DrawScope.drawPipEye(
         )
     )
 
-    val showSclera = pose.pupilScale < 0.92f
     clipPath(clipPathBuffer) {
-        if (showSclera) {
-            drawRect(
-                color = Color.White,
-                topLeft = Offset(center.x - rx - 2f, center.y - effectiveRy - 2f),
-                size = Size(rx * 2f + 4f, effectiveRy * 2f + 4f)
-            )
-            val pupilRx = rx * pose.pupilScale
-            val pupilRy = effectiveRy * pose.pupilScale
-            val px = center.x + pose.pupilOffsetX * (rx - pupilRx) * 0.85f
-            val py = center.y + pose.pupilOffsetY * (effectiveRy - pupilRy) * 0.85f
-            drawOval(
-                color = PipEyeBlack,
-                topLeft = Offset(px - pupilRx, py - pupilRy),
-                size = Size(pupilRx * 2f, pupilRy * 2f)
-            )
-        } else {
-            drawRect(
-                color = PipEyeBlack,
-                topLeft = Offset(center.x - rx - 2f, center.y - effectiveRy - 2f),
-                size = Size(rx * 2f + 4f, effectiveRy * 2f + 4f)
-            )
-        }
+        drawRect(
+            color = PipEyeBlack,
+            topLeft = Offset(center.x - rx - 2f, center.y - effectiveRy - 2f),
+            size = Size(rx * 2f + 4f, effectiveRy * 2f + 4f)
+        )
 
-        // Highlights
+        // Highlights (shift subtly with pupilOffsetX/Y for darting gaze without white-ring sclera)
         if (pose.highlightScale > 0.05f && blinkScaleY < 0.5f) {
             val hScale = pose.highlightScale
             val hCenter = Offset(
-                center.x - rx * 0.28f + pose.pupilOffsetX * 5f,
-                center.y - effectiveRy * 0.30f + pose.pupilOffsetY * 4f
+                center.x - rx * 0.26f + pose.pupilOffsetX * 8f,
+                center.y - effectiveRy * 0.28f + pose.pupilOffsetY * 6f
             )
             if (pose.starHighlightAlpha > 0.2f) {
-                val r = 9.5f * hScale
+                val r = 10.5f * hScale
                 val inner = r * 0.35f
                 val star = paths.starHighlight
                 star.reset()
@@ -789,17 +771,17 @@ private fun DrawScope.drawPipEye(
             } else {
                 drawCircle(
                     color = Color.White,
-                    radius = 9.2f * hScale,
+                    radius = 10.2f * hScale,
                     center = hCenter
                 )
             }
             if (showSmallHighlight) {
                 drawCircle(
                     color = Color.White,
-                    radius = 4.2f * hScale,
+                    radius = 4.6f * hScale,
                     center = Offset(
-                        center.x + rx * 0.30f + pose.pupilOffsetX * 4f,
-                        center.y + effectiveRy * 0.28f + pose.pupilOffsetY * 4f
+                        center.x + rx * 0.28f + pose.pupilOffsetX * 7f,
+                        center.y + effectiveRy * 0.26f + pose.pupilOffsetY * 6f
                     )
                 )
             }
@@ -844,7 +826,7 @@ private fun DrawScope.drawPipEye(
         }
     }
 
-    if (showSclera || pose.upperLidCover > 0.05f) {
+    if (pose.upperLidCover > 0.05f) {
         drawOval(
             color = PipOutlineDark,
             topLeft = Offset(center.x - rx, center.y - effectiveRy),
