@@ -50,7 +50,7 @@ Tracks short-form video feeds locally via Android Accessibility Services with in
 #### 2. Floating Counter & Pip the Penguin Mascot
 - **Context-Aware Floating Overlay:** Appears automatically at top-centre when a Reels/Shorts surface is active and hides cleanly (~2 s after leaving Reels/switching apps, or after 8 s of scroll inactivity).
 - **Two Sizes:** **Large** (zoomed Pip face circle overlapping the counter pill) and **Small** (compact pill only), with draggable position persistence and opacity controls.
-- **Pip the Penguin (Native Compose):** Vector-drawn kawaii chibi penguin companion with continuous mood progression (`moodProgress` + 9 reachable mood poses), spring pose transitions, idle breathing/blinking, react bounce, small-size level of detail, and reduced-motion support.
+- **Pip the Penguin (Native Compose):** Vector-drawn kawaii chibi penguin companion with a purple mountain-emblem scarf, radial mood-backdrop ring, continuous mood progression (`moodProgress` + 9 reachable mood poses), spring pose transitions, idle breathing/blinking, react bounce, small-size level of detail, and reduced-motion support.
 
 #### 3. Limits
 - **Daily Targets & Per-App Limits:** Combined daily Reel target plus independent per-package limits configured via wheel number pickers.

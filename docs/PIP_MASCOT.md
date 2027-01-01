@@ -5,8 +5,8 @@ Pip is GetaBreak's original kawaii chibi penguin companion, rendered natively in
 ## Components
 
 - `PipPose` / `PipPoses` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PipPose.kt`): continuous numeric pose table and `PipPose.lerp(...)` / `PipPose.distanceTo(...)` for all 9 reachable `PipMood` states. See `docs/PIP_MOODS.md` for mood triggers and visual descriptions.
-- `PipCanvas` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PipCanvas.kt`): zero-allocation `Path`-cached vector renderer with `zoomFace` crop centered around `(256, 185)`, per-mood cream face tinting, and small-size (`<=40dp`) level-of-detail scaling (thicker outlines/brows/effects, 15% larger eyes, dropped hairline details).
-- `PenguinMascot` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PenguinMascot.kt`): animates pose transitions via springs (`dampingRatio = 0.68f`, `Spring.StiffnessMedium`), triggers a mid-transition blink, runs idle breathing/blinking and mood loops inside the `Canvas` draw lambda (no per-frame recomposition), and pauses loops when the lifecycle is below `STARTED` or reduced motion is active.
+- `PipCanvas` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PipCanvas.kt`): zero-allocation `drawWithCache` + `onDrawBehind` `Path`-cached vector renderer with `zoomFace` crop centered around `(256, 186)`, purple scarf (`#5B3FC4` with lighter stripe `#7C5CD6` and mountain emblem at `>=48dp`), per-mood cream face tinting, and small-size (`<48dp`) level-of-detail scaling (thicker outlines/brows/effects, 15% larger eyes, dropped hairline/emblem details).
+- `PenguinMascot` (`app/src/main/java/com/getabreak/app/scrollintelligence/mascot/PenguinMascot.kt`): animates pose transitions via springs (`dampingRatio = 0.68f`, `Spring.StiffnessMedium`), triggers a mid-transition blink, drives scarf tail secondary swing/bunching, renders `pipMoodBackdrop` (radial gradient + faint accent ring), runs idle breathing/blinking and mood loops inside the draw phase (no per-frame recomposition), and pauses loops when the lifecycle is below `STARTED` or reduced motion is active.
 
 ## Animation Rules
 

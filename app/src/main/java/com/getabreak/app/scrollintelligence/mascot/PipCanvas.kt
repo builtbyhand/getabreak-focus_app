@@ -1335,7 +1335,7 @@ private fun PipBaseDarkPreview() {
     }
 }
 
-@Preview(name = "All 9 Moods 120dp + 28dp/48dp Strip", showBackground = true, widthDp = 720, heightDp = 520)
+@Preview(name = "All 9 Moods 120dp + 28dp/48dp/62dp Strip", showBackground = true, widthDp = 760, heightDp = 600)
 @Composable
 private fun PipAllMoodsAndSizesPreview() {
     CompositionLocalProvider(LocalDensity provides Density(2f)) {
@@ -1343,24 +1343,43 @@ private fun PipAllMoodsAndSizesPreview() {
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            PipMood.entries.chunked(5).forEach { rowMoods ->
+            val topRowItems: List<PipMood?> = listOf(null) + PipMood.entries.take(4)
+            val bottomRowItems: List<PipMood?> = PipMood.entries.drop(4)
+            listOf(topRowItems, bottomRowItems).forEach { rowItems ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    rowMoods.forEach { mood ->
+                    rowItems.forEach { mood ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(
-                                modifier = Modifier
-                                    .size(120.dp)
-                                    .clip(CircleShape)
-                                    .background(moodBackdropColor(mood)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                PipCanvas(
-                                    pose = PipPoses.forMood(mood),
-                                    faceTint = moodAccentColor(mood),
-                                    modifier = Modifier.size(120.dp)
-                                )
+                            if (mood == null) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(120.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.White),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    PipCanvas(
+                                        pose = PipPoses.forMood(PipMood.CALM),
+                                        modifier = Modifier.size(120.dp),
+                                        silhouetteOnly = true
+                                    )
+                                }
+                                Text("silhouette", fontSize = 11.sp)
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(120.dp)
+                                        .clip(CircleShape)
+                                        .pipMoodBackdrop(moodBackdropColor(mood), moodAccentColor(mood)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    PipCanvas(
+                                        pose = PipPoses.forMood(mood),
+                                        faceTint = moodAccentColor(mood),
+                                        modifier = Modifier.size(120.dp)
+                                    )
+                                }
+                                Text(mood.name.lowercase(), fontSize = 11.sp)
                             }
-                            Text(mood.name.lowercase(), fontSize = 11.sp)
                         }
                     }
                 }
@@ -1371,7 +1390,7 @@ private fun PipAllMoodsAndSizesPreview() {
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(moodBackdropColor(mood)),
+                            .pipMoodBackdrop(moodBackdropColor(mood), moodAccentColor(mood)),
                         contentAlignment = Alignment.Center
                     ) {
                         PipCanvas(pose = PipPoses.forMood(mood), faceTint = moodAccentColor(mood), modifier = Modifier.size(28.dp))
@@ -1384,10 +1403,28 @@ private fun PipAllMoodsAndSizesPreview() {
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(moodBackdropColor(mood)),
+                            .pipMoodBackdrop(moodBackdropColor(mood), moodAccentColor(mood)),
                         contentAlignment = Alignment.Center
                     ) {
                         PipCanvas(pose = PipPoses.forMood(mood), faceTint = moodAccentColor(mood), modifier = Modifier.size(48.dp))
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(PipMood.HAPPY, PipMood.ANGRY, PipMood.SAD).forEach { mood ->
+                    Box(
+                        modifier = Modifier
+                            .size(62.dp)
+                            .clip(CircleShape)
+                            .pipMoodBackdrop(moodBackdropColor(mood), moodAccentColor(mood)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PipCanvas(
+                            pose = PipPoses.forMood(mood),
+                            faceTint = moodAccentColor(mood),
+                            zoomFace = true,
+                            modifier = Modifier.size(62.dp)
+                        )
                     }
                 }
             }
