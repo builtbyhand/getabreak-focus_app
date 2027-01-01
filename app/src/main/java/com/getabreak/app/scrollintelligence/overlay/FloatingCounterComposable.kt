@@ -1,11 +1,19 @@
 package com.getabreak.app.scrollintelligence.overlay
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -148,14 +156,29 @@ fun FloatingCounterOverlayContent(
                 }
             }
 
-            val pillWidthModifier = if (state.isExpanded) {
-                Modifier.widthIn(min = 64.dp, max = 168.dp)
+            val skipMotion = state.mascotState.reducedMotion
+            val expandSpec = if (skipMotion) {
+                snap<androidx.compose.ui.unit.Dp>()
             } else {
-                Modifier.width(64.dp)
+                spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
             }
+            val pillWidth by animateDpAsState(
+                targetValue = if (state.isExpanded) 168.dp else 64.dp,
+                animationSpec = expandSpec,
+                label = "floatingCounterPillWidth"
+            )
+            val pillHorizontalPadding by animateDpAsState(
+                targetValue = if (state.isExpanded) 12.dp else 6.dp,
+                animationSpec = expandSpec,
+                label = "floatingCounterPillPadding"
+            )
 
             Surface(
-                modifier = pillWidthModifier
+                modifier = Modifier
+                    .width(pillWidth)
                     .clickable(onClick = onToggleExpand),
                 shape = RoundedCornerShape(24.dp),
                 color = colors.surfaceContainerHigh,
@@ -170,7 +193,7 @@ fun FloatingCounterOverlayContent(
                             shape = RoundedCornerShape(24.dp)
                         )
                         .padding(
-                            horizontal = if (state.isExpanded) 12.dp else 6.dp,
+                            horizontal = pillHorizontalPadding,
                             vertical = 6.dp
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -206,8 +229,30 @@ fun FloatingCounterOverlayContent(
 
                     AnimatedVisibility(
                         visible = state.isExpanded,
-                        enter = fadeIn(),
-                        exit = fadeOut()
+                        enter = if (skipMotion) {
+                            EnterTransition.None
+                        } else {
+                            fadeIn(tween(durationMillis = 200, delayMillis = 40)) +
+                                expandVertically(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioNoBouncy,
+                                        stiffness = Spring.StiffnessMediumLow
+                                    ),
+                                    expandFrom = Alignment.Top
+                                )
+                        },
+                        exit = if (skipMotion) {
+                            ExitTransition.None
+                        } else {
+                            fadeOut(tween(durationMillis = 130)) +
+                                shrinkVertically(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioNoBouncy,
+                                        stiffness = Spring.StiffnessMedium
+                                    ),
+                                    shrinkTowards = Alignment.Top
+                                )
+                        }
                     ) {
                         Column(
                             modifier = Modifier
