@@ -42,7 +42,7 @@ private const val BODY_RIG_Y = 360f
 private const val HEAD_CENTER_X = 256f
 private const val HEAD_CENTER_Y = 192f
 private const val FACE_CENTER_X = 256f
-private const val FACE_CENTER_Y = 180f
+private const val FACE_CENTER_Y = 186f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
 internal val PipCharcoalBody = Color(0xFF1E1A26)
@@ -305,9 +305,9 @@ fun PipCanvas(
         val showScarfEmblem = sizeDp >= 48f
         val outlineMultiplier = if (isCompactOrSmall) 1.4f else 1f
         val detailMultiplier = if (isCompactOrSmall) 1.5f else 1f
-        val eyeBoost = if (isCompactOrSmall) 1.12f else 1f
-        val showFineDetails = sizeDp > 36f
-        val zoomFactor = if (zoomFace) 1.60f else 1f
+        val eyeBoost = if (isCompactOrSmall) 1.15f else 1f
+        val showFineDetails = sizeDp >= 48f
+        val zoomFactor = if (zoomFace) 1.55f else 1f
         val effectiveScale = baseScale * zoomFactor
 
         withTransform({
