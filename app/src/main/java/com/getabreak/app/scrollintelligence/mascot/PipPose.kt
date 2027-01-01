@@ -323,10 +323,10 @@ object PipPoses {
             flushAlpha = 0.14f,
             headTiltRad = -0.04f,
             bodyOffsetY = -6f,
-            leftWingRotationRad = -0.55f,
-            rightWingRotationRad = 0.55f,
-            leftWingRaiseY = -4f,
-            rightWingRaiseY = -4f,
+            leftWingRotationRad = -0.92f,
+            rightWingRotationRad = 0.92f,
+            leftWingRaiseY = -6f,
+            rightWingRaiseY = -6f,
             sparkLineStrength = 0.65f
         )
 
@@ -361,13 +361,13 @@ object PipPoses {
             flushAlpha = 0.16f,
             bodyScaleX = 0.98f,
             bodyScaleY = 1.03f,
-            bodyOffsetY = -10f,
-            leftWingRotationRad = -1.95f,
-            rightWingRotationRad = 1.95f,
-            leftWingRaiseY = -6f,
-            rightWingRaiseY = -6f,
-            leftFootLiftY = -12f,
-            rightFootLiftY = -12f,
+            bodyOffsetY = -12f,
+            leftWingRotationRad = -2.05f,
+            rightWingRotationRad = 2.05f,
+            leftWingRaiseY = -8f,
+            rightWingRaiseY = -8f,
+            leftFootLiftY = -14f,
+            rightFootLiftY = -14f,
             scarfTailSwingRad = -0.22f,
             sparkLineStrength = 1.0f
         )
@@ -409,10 +409,10 @@ object PipPoses {
             bodyScaleX = 1.05f,
             bodyScaleY = 0.92f,
             bodyOffsetY = 12f,
-            leftWingRotationRad = 0.14f,
-            rightWingRotationRad = -0.14f,
-            leftWingRaiseY = 6f,
-            rightWingRaiseY = 6f,
+            leftWingRotationRad = 0.08f,
+            rightWingRotationRad = -0.08f,
+            leftWingRaiseY = 10f,
+            rightWingRaiseY = 10f,
             tearStrength = 1.0f,
             rainTickStrength = 1.0f
         )
@@ -456,10 +456,10 @@ object PipPoses {
             headOffsetY = 6f,
             bodyScaleX = 1.06f,
             bodyScaleY = 0.96f,
-            leftWingRotationRad = -0.22f,
-            rightWingRotationRad = 0.22f,
-            leftWingRaiseY = 6f,
-            rightWingRaiseY = 6f,
+            leftWingRotationRad = -0.18f,
+            rightWingRotationRad = 0.18f,
+            leftWingRaiseY = 8f,
+            rightWingRaiseY = 8f,
             scarfBunchScale = 1.16f,
             angerMarkStrength = 1.0f,
             steamStrength = 1.0f
@@ -486,9 +486,9 @@ object PipPoses {
             blushAlpha = 0.28f,
             bodyScaleX = 0.98f,
             bodyScaleY = 1.03f,
-            bodyOffsetY = -8f,
-            leftWingRotationRad = -1.45f,
-            rightWingRotationRad = 1.45f,
+            bodyOffsetY = -10f,
+            leftWingRotationRad = -1.55f,
+            rightWingRotationRad = 1.55f,
             leftWingRaiseY = -4f,
             rightWingRaiseY = -4f,
             exclamationStrength = 1.0f
@@ -526,10 +526,10 @@ object PipPoses {
             bodyScaleX = 1.07f,
             bodyScaleY = 0.88f,
             bodyOffsetY = 22f,
-            leftWingRotationRad = 0.55f,
-            rightWingRotationRad = -0.55f,
-            leftWingRaiseY = -6f,
-            rightWingRaiseY = -6f,
+            leftWingRotationRad = 0.68f,
+            rightWingRotationRad = -0.68f,
+            leftWingRaiseY = -2f,
+            rightWingRaiseY = -2f,
             sleepZzzStrength = 1.0f,
             snoreBubbleStrength = 1.0f
         )
@@ -559,8 +559,8 @@ object PipPoses {
             headTiltRad = 0.24f,
             bodyRotationRad = 0.05f,
             leftWingRotationRad = 1.95f,
-            rightWingRotationRad = -0.06f,
-            leftWingRaiseY = -12f,
+            rightWingRotationRad = 0.18f,
+            leftWingRaiseY = -14f,
             questionMarkStrength = 1.0f
         )
 
@@ -596,10 +596,10 @@ object PipPoses {
             headOffsetY = 6f,
             bodyScaleX = 0.92f,
             bodyScaleY = 0.96f,
-            leftWingRotationRad = 0.95f,
-            rightWingRotationRad = -0.95f,
-            leftWingRaiseY = -12f,
-            rightWingRaiseY = -12f,
+            leftWingRotationRad = 1.25f,
+            rightWingRotationRad = -1.25f,
+            leftWingRaiseY = -16f,
+            rightWingRaiseY = -16f,
             sweatStrength = 1.0f,
             trembleLinesStrength = 1.0f
         )

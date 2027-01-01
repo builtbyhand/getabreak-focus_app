@@ -55,6 +55,29 @@ class PipPoseTest {
     }
 
     @Test
+    fun `flipper poses match mood character language`() {
+        val calm = PipPoses.forMood(PipMood.CALM)
+        val happy = PipPoses.forMood(PipMood.HAPPY)
+        val excited = PipPoses.forMood(PipMood.EXCITED)
+        val surprised = PipPoses.forMood(PipMood.SURPRISED)
+        val angry = PipPoses.forMood(PipMood.ANGRY)
+        val sad = PipPoses.forMood(PipMood.SAD)
+        val nervous = PipPoses.forMood(PipMood.NERVOUS)
+        val curious = PipPoses.forMood(PipMood.CURIOUS)
+        val sleepy = PipPoses.forMood(PipMood.SLEEPY)
+
+        assertTrue("Calm hangs outward ~20deg", calm.leftWingRotationRad < -0.3f && calm.rightWingRotationRad > 0.3f)
+        assertTrue("Happy waves out further than Calm", happy.leftWingRotationRad < calm.leftWingRotationRad && happy.rightWingRotationRad > calm.rightWingRotationRad)
+        assertTrue("Excited raises highest and hops", excited.leftWingRotationRad < surprised.leftWingRotationRad && excited.bodyOffsetY < -10f)
+        assertTrue("Surprised flings wide", surprised.leftWingRotationRad < happy.leftWingRotationRad)
+        assertTrue("Angry holds stiff/down", angry.leftWingRaiseY > 0f && angry.rightWingRaiseY > 0f)
+        assertTrue("Sad hangs limp", sad.leftWingRaiseY > 0f && sad.leftWingRotationRad > angry.leftWingRotationRad)
+        assertTrue("Nervous pulls in to cheeks", nervous.leftWingRotationRad > 1f && nervous.rightWingRotationRad < -1f)
+        assertTrue("Curious puts one flipper to chin", curious.leftWingRotationRad > 1.5f && curious.rightWingRotationRad > 0f)
+        assertTrue("Sleepy rests flippers on belly", sleepy.leftWingRotationRad in 0.4f..0.9f && sleepy.rightWingRotationRad in -0.9f..-0.4f)
+    }
+
+    @Test
     fun `interpolating between any two moods yields finite values`() {
         val moods = PipMood.entries
         val fractions = floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)
