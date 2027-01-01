@@ -7,8 +7,9 @@ import com.getabreak.app.scrollintelligence.model.ScrollSignal
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.util.ShortVideoRuns
 
-class FacebookDetectionStrategy : FeedDetectionStrategy {
+class FacebookDetectionStrategy(
     override val packageName: String = SupportedAppsRegistry.FACEBOOK
+) : FeedDetectionStrategy {
 
     override val limitationsNote: String =
         "Relies on Facebook Reels pager IDs (reels_viewer_pager / fb_shorts_viewer_pager) and " +

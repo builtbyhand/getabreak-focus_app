@@ -24,7 +24,8 @@ data class SupportedAppRowState(
     val estimatedToday: Int,
     val isTracked: Boolean,
     val supportsConfirmedPagerId: Boolean,
-    val strategyLimitationsNote: String
+    val strategyLimitationsNote: String,
+    val isCustom: Boolean = false
 )
 
 data class DailyBarPoint(

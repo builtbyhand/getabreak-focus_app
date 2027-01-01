@@ -11,16 +11,20 @@ import com.getabreak.app.feature_types.FeatureScheduleRule
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingCodec
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingConfig
 import com.getabreak.app.scrollintelligence.blocking.ScrollBlockingMode
+import com.getabreak.app.scrollintelligence.model.CustomAppPreset
+import com.getabreak.app.scrollintelligence.model.SupportedApp
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class ScrollIntelligenceConfig(
     val trackedPackages: Set<String> = SupportedAppsRegistry.allPackageNames(),
     val combinedDailyTarget: Int = 100,
-    val perAppLimits: Map<String, Int> = emptyMap()
+    val perAppLimits: Map<String, Int> = emptyMap(),
+    val customApps: List<SupportedApp> = emptyList()
 )
 
 /**
@@ -34,6 +38,11 @@ object ScrollIntelligenceSettings {
     private var trackedPackagesProp: Set<String> by DataStoreProperty(
         stringSetPreferencesKey("${PREFIX}_trackedPackages"),
         SupportedAppsRegistry.allPackageNames()
+    )
+
+    private var customAppsJsonProp: String by DataStoreProperty(
+        stringPreferencesKey("${PREFIX}_customAppsJson"),
+        "[]"
     )
 
     private var combinedDailyTargetProp: Int by DataStoreProperty(
@@ -136,11 +145,16 @@ object ScrollIntelligenceSettings {
     private val _blockingConfig = MutableStateFlow(blockingSnapshot())
     val blockingConfig: StateFlow<ScrollBlockingConfig> = _blockingConfig.asStateFlow()
 
-    fun snapshot(): ScrollIntelligenceConfig = ScrollIntelligenceConfig(
-        trackedPackages = trackedPackagesProp,
-        combinedDailyTarget = combinedDailyTargetProp.coerceAtLeast(0),
-        perAppLimits = parseLimits(perAppLimitsJsonProp)
-    )
+    fun snapshot(): ScrollIntelligenceConfig {
+        val customApps = parseCustomApps(customAppsJsonProp)
+        SupportedAppsRegistry.syncCustomApps(customApps)
+        return ScrollIntelligenceConfig(
+            trackedPackages = trackedPackagesProp,
+            combinedDailyTarget = combinedDailyTargetProp.coerceAtLeast(0),
+            perAppLimits = parseLimits(perAppLimitsJsonProp),
+            customApps = customApps
+        )
+    }
 
     fun blockingSnapshot(): ScrollBlockingConfig = ScrollBlockingConfig(
         isBlockingEnabled = blockingEnabledProp,
@@ -171,6 +185,80 @@ object ScrollIntelligenceSettings {
             trackedPackagesProp - packageName
         }
         publish()
+    }
+
+    fun isValidPackageName(packageName: String): Boolean {
+        val trimmed = packageName.trim()
+        if (trimmed.length < 3 || '.' !in trimmed) return false
+        return trimmed.matches(Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"))
+    }
+
+    fun addCustomPackage(
+        packageName: String,
+        displayName: String? = null,
+        preset: CustomAppPreset = SupportedAppsRegistry.inferPreset(packageName)
+    ): Boolean {
+        val cleanPkg = packageName.trim()
+        if (!isValidPackageName(cleanPkg) || SupportedAppsRegistry.isBuiltIn(cleanPkg)) {
+            return false
+        }
+        val app = SupportedAppsRegistry.createCustomApp(
+            packageName = cleanPkg,
+            displayName = displayName,
+            preset = preset
+        )
+        val updated = parseCustomApps(customAppsJsonProp)
+            .filterNot { it.packageName == cleanPkg } + app
+        customAppsJsonProp = encodeCustomApps(updated)
+        SupportedAppsRegistry.syncCustomApps(updated)
+        trackedPackagesProp = trackedPackagesProp + cleanPkg
+        blockedPackagesProp = blockedPackagesProp + cleanPkg
+        publish()
+        return true
+    }
+
+    fun removeCustomPackage(packageName: String) {
+        if (SupportedAppsRegistry.isBuiltIn(packageName)) return
+        val updated = parseCustomApps(customAppsJsonProp)
+            .filterNot { it.packageName == packageName }
+        customAppsJsonProp = encodeCustomApps(updated)
+        SupportedAppsRegistry.syncCustomApps(updated)
+        trackedPackagesProp = trackedPackagesProp - packageName
+        blockedPackagesProp = blockedPackagesProp - packageName
+        publish()
+    }
+
+    internal fun parseCustomApps(json: String?): List<SupportedApp> {
+        if (json.isNullOrBlank()) return emptyList()
+        return runCatching {
+            val arr = JSONArray(json)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val pkg = obj.optString("packageName").trim()
+                    if (!isValidPackageName(pkg) || SupportedAppsRegistry.isBuiltIn(pkg)) continue
+                    val name = obj.optString("displayName").takeIf { it.isNotBlank() }
+                    val presetName = obj.optString("preset")
+                    val preset = CustomAppPreset.entries.firstOrNull { it.name == presetName }
+                        ?: SupportedAppsRegistry.inferPreset(pkg)
+                    add(SupportedAppsRegistry.createCustomApp(pkg, name, preset))
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    internal fun encodeCustomApps(apps: List<SupportedApp>): String {
+        val arr = JSONArray()
+        apps.forEach { app ->
+            arr.put(
+                JSONObject().apply {
+                    put("packageName", app.packageName)
+                    put("displayName", app.displayName)
+                    put("preset", (app.preset ?: SupportedAppsRegistry.inferPreset(app.packageName)).name)
+                }
+            )
+        }
+        return arr.toString()
     }
 
     fun updateCombinedDailyTarget(target: Int) {

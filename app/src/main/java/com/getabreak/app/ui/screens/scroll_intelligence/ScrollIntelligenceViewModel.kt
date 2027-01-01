@@ -23,6 +23,7 @@ import com.getabreak.app.scrollintelligence.notifications.ScrollNotificationDisp
 import com.getabreak.app.scrollintelligence.model.DetectionConfidence
 import com.getabreak.app.scrollintelligence.model.DetectionDiagnostics
 import com.getabreak.app.scrollintelligence.model.DetectionState
+import com.getabreak.app.scrollintelligence.model.CustomAppPreset
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterConfig
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterController
@@ -171,7 +172,8 @@ class ScrollIntelligenceViewModel @Inject constructor(
                         estimatedToday = pkgSessions.sumOf { it.estimatedVideos },
                         isTracked = pkg in siConfig.trackedPackages,
                         supportsConfirmedPagerId = app.supportsConfirmedPagerId,
-                        strategyLimitationsNote = limitations[pkg].orEmpty()
+                        strategyLimitationsNote = limitations[pkg].orEmpty(),
+                        isCustom = !SupportedAppsRegistry.isBuiltIn(pkg)
                     )
                 }
 
@@ -272,6 +274,16 @@ class ScrollIntelligenceViewModel @Inject constructor(
 
     fun setPackageTracked(packageName: String, tracked: Boolean) {
         ScrollIntelligenceSettings.setPackageTracked(packageName, tracked)
+    }
+
+    fun addCustomPackage(
+        packageName: String,
+        displayName: String?,
+        preset: CustomAppPreset
+    ): Boolean = ScrollIntelligenceSettings.addCustomPackage(packageName, displayName, preset)
+
+    fun removeCustomPackage(packageName: String) {
+        ScrollIntelligenceSettings.removeCustomPackage(packageName)
     }
 
     fun updateCombinedDailyTarget(target: Int) {

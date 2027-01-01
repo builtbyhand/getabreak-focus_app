@@ -1,5 +1,13 @@
 package com.getabreak.app.scrollintelligence.model
 
+enum class CustomAppPreset(val label: String, val defaultFeedLabel: String) {
+    YOUTUBE_SHORTS("YouTube / Morphe / ReVanced", "Shorts"),
+    INSTAGRAM_REELS("Instagram / Clone", "Reels"),
+    FACEBOOK_REELS("Facebook / Clone", "Reels"),
+    SNAPCHAT_SPOTLIGHT("Snapchat", "Spotlight"),
+    GENERIC_PAGER("Generic Short-Video Pager", "Shorts")
+}
+
 /**
  * Metadata for an application supported by Scroll Intelligence.
  *
@@ -11,7 +19,8 @@ data class SupportedApp(
     val displayName: String,
     val shortFeedLabel: String,
     val knownPagerIds: Set<String> = emptySet(),
-    val supportsConfirmedPagerId: Boolean = true
+    val supportsConfirmedPagerId: Boolean = true,
+    val preset: CustomAppPreset? = null
 )
 
 /**
@@ -84,6 +93,9 @@ object SupportedAppsRegistry {
         )
     )
 
+    const val MORPHE_YOUTUBE = "app.morphe.android.youtube"
+    const val REVANCED_YOUTUBE = "app.revanced.android.youtube"
+
     private val customApps = linkedMapOf<String, SupportedApp>()
 
     @Synchronized
@@ -94,6 +106,75 @@ object SupportedAppsRegistry {
     @Synchronized
     fun unregisterCustom(packageName: String) {
         customApps.remove(packageName)
+    }
+
+    @Synchronized
+    fun syncCustomApps(apps: List<SupportedApp>) {
+        customApps.clear()
+        apps.forEach { app ->
+            if (app.packageName !in defaultApps) {
+                customApps[app.packageName] = app
+            }
+        }
+    }
+
+    fun isBuiltIn(packageName: String): Boolean = packageName in defaultApps
+
+    @Synchronized
+    fun customAppsList(): List<SupportedApp> = customApps.values.toList()
+
+    fun createCustomApp(
+        packageName: String,
+        displayName: String? = null,
+        preset: CustomAppPreset = inferPreset(packageName)
+    ): SupportedApp {
+        val cleanPkg = packageName.trim()
+        val resolvedName = displayName?.trim()?.takeIf { it.isNotEmpty() }
+            ?: when (cleanPkg) {
+                MORPHE_YOUTUBE -> "YouTube (Morphe)"
+                REVANCED_YOUTUBE -> "YouTube (ReVanced)"
+                else -> cleanPkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
+            }
+        val pagerIds = when (preset) {
+            CustomAppPreset.YOUTUBE_SHORTS -> setOf(
+                "$cleanPkg:id/reel_recycler",
+                "$cleanPkg:id/reel_player_page_container",
+                "$cleanPkg:id/reel_watch_pager",
+                "$cleanPkg:id/shorts_player_pager"
+            )
+            CustomAppPreset.INSTAGRAM_REELS -> setOf(
+                "$cleanPkg:id/clips_viewer_view_pager",
+                "$cleanPkg:id/clips_viewer_recycler_view"
+            )
+            CustomAppPreset.FACEBOOK_REELS -> setOf(
+                "$cleanPkg:id/reels_viewer_pager",
+                "$cleanPkg:id/fb_shorts_viewer_pager"
+            )
+            CustomAppPreset.SNAPCHAT_SPOTLIGHT -> setOf(
+                "$cleanPkg:id/spotlight_container",
+                "$cleanPkg:id/spotlight_view_pager"
+            )
+            CustomAppPreset.GENERIC_PAGER -> emptySet()
+        }
+        return SupportedApp(
+            packageName = cleanPkg,
+            displayName = resolvedName,
+            shortFeedLabel = preset.defaultFeedLabel,
+            knownPagerIds = pagerIds,
+            supportsConfirmedPagerId = preset != CustomAppPreset.GENERIC_PAGER,
+            preset = preset
+        )
+    }
+
+    fun inferPreset(packageName: String): CustomAppPreset {
+        val lower = packageName.lowercase()
+        return when {
+            "youtube" in lower || "morphe" in lower || "revanced" in lower -> CustomAppPreset.YOUTUBE_SHORTS
+            "instagram" in lower || "insta" in lower -> CustomAppPreset.INSTAGRAM_REELS
+            "facebook" in lower -> CustomAppPreset.FACEBOOK_REELS
+            "snapchat" in lower -> CustomAppPreset.SNAPCHAT_SPOTLIGHT
+            else -> CustomAppPreset.GENERIC_PAGER
+        }
     }
 
     @Synchronized

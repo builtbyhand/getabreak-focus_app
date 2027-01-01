@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessibilityNew
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -62,6 +64,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.getabreak.app.data.ScrollingSession
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
+import com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings
+import com.getabreak.app.scrollintelligence.model.CustomAppPreset
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterPermissionCard
 import com.getabreak.app.ui.widgets.SectionHeader
@@ -83,6 +87,7 @@ fun ScrollIntelligenceScreen(
     var editingAppLimit by remember { mutableStateOf<SupportedAppRowState?>(null) }
     var showResetConfirm by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
+    var showAddCustomPackage by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -145,9 +150,22 @@ fun ScrollIntelligenceScreen(
                             onToggleTracked = { tracked ->
                                 viewModel.setPackageTracked(app.packageName, tracked)
                             },
-                            onEditLimit = { editingAppLimit = app }
+                            onEditLimit = { editingAppLimit = app },
+                            onRemoveCustom = if (app.isCustom) {
+                                { viewModel.removeCustomPackage(app.packageName) }
+                            } else {
+                                null
+                            }
                         )
                     }
+                    ListItem(
+                        modifier = Modifier.clickable { showAddCustomPackage = true },
+                        headlineContent = { Text("Add custom package") },
+                        supportingContent = { Text("Track Morphe YouTube, ReVanced, or any custom app package") },
+                        leadingContent = {
+                            Icon(Icons.Outlined.Add, contentDescription = null)
+                        }
+                    )
                 }
             }
 
@@ -350,6 +368,17 @@ fun ScrollIntelligenceScreen(
             }
         )
     }
+
+    if (showAddCustomPackage) {
+        AddCustomPackageDialog(
+            onDismiss = { showAddCustomPackage = false },
+            onAdd = { pkg, name, preset ->
+                val added = viewModel.addCustomPackage(pkg, name, preset)
+                if (added) showAddCustomPackage = false
+                added
+            }
+        )
+    }
 }
 
 @Composable
@@ -476,7 +505,8 @@ private fun DailyOverviewSection(
 private fun SupportedAppRow(
     app: SupportedAppRowState,
     onToggleTracked: (Boolean) -> Unit,
-    onEditLimit: () -> Unit
+    onEditLimit: () -> Unit,
+    onRemoveCustom: (() -> Unit)? = null
 ) {
     ListItem(
         headlineContent = {
@@ -503,6 +533,15 @@ private fun SupportedAppRow(
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onRemoveCustom != null) {
+                    IconButton(onClick = onRemoveCustom) {
+                        Icon(
+                            imageVector = Icons.Outlined.DeleteOutline,
+                            contentDescription = "Remove ${app.displayName}",
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
                 IconButton(onClick = onEditLimit) {
                     Icon(
                         imageVector = Icons.Outlined.Edit,
@@ -514,6 +553,117 @@ private fun SupportedAppRow(
                     checked = app.isTracked,
                     onCheckedChange = onToggleTracked
                 )
+            }
+        }
+    )
+}
+
+@Composable
+private fun AddCustomPackageDialog(
+    onDismiss: () -> Unit,
+    onAdd: (packageName: String, displayName: String?, preset: CustomAppPreset) -> Boolean
+) {
+    var packageInput by remember { mutableStateOf("") }
+    var displayNameInput by remember { mutableStateOf("") }
+    var selectedPreset by remember { mutableStateOf(CustomAppPreset.YOUTUBE_SHORTS) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add custom package") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Enter an Android package ID to track Shorts or Reels independently.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = packageInput.trim() == SupportedAppsRegistry.MORPHE_YOUTUBE,
+                        onClick = {
+                            packageInput = SupportedAppsRegistry.MORPHE_YOUTUBE
+                            if (displayNameInput.isBlank()) displayNameInput = "YouTube (Morphe)"
+                            selectedPreset = CustomAppPreset.YOUTUBE_SHORTS
+                            errorText = null
+                        },
+                        label = { Text("Morphe YT") }
+                    )
+                    FilterChip(
+                        selected = packageInput.trim() == SupportedAppsRegistry.REVANCED_YOUTUBE,
+                        onClick = {
+                            packageInput = SupportedAppsRegistry.REVANCED_YOUTUBE
+                            if (displayNameInput.isBlank()) displayNameInput = "YouTube (ReVanced)"
+                            selectedPreset = CustomAppPreset.YOUTUBE_SHORTS
+                            errorText = null
+                        },
+                        label = { Text("ReVanced YT") }
+                    )
+                }
+                OutlinedTextField(
+                    value = packageInput,
+                    onValueChange = {
+                        packageInput = it
+                        selectedPreset = SupportedAppsRegistry.inferPreset(it)
+                        errorText = null
+                    },
+                    label = { Text("Package name") },
+                    placeholder = { Text("app.morphe.android.youtube") },
+                    singleLine = true,
+                    isError = errorText != null,
+                    supportingText = errorText?.let { err -> { Text(err) } },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = displayNameInput,
+                    onValueChange = { displayNameInput = it },
+                    label = { Text("Display name (optional)") },
+                    placeholder = { Text("YouTube (Morphe)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Detection style",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            CustomAppPreset.YOUTUBE_SHORTS to "Shorts",
+                            CustomAppPreset.INSTAGRAM_REELS to "Reels",
+                            CustomAppPreset.GENERIC_PAGER to "Generic"
+                        ).forEach { (preset, label) ->
+                            FilterChip(
+                                selected = selectedPreset == preset,
+                                onClick = { selectedPreset = preset },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val clean = packageInput.trim()
+                    when {
+                        !ScrollIntelligenceSettings.isValidPackageName(clean) ->
+                            errorText = "Enter a valid package ID (e.g. app.morphe.android.youtube)"
+                        SupportedAppsRegistry.isBuiltIn(clean) ->
+                            errorText = "This package is already built in"
+                        !onAdd(clean, displayNameInput.trim().takeIf { it.isNotEmpty() }, selectedPreset) ->
+                            errorText = "Could not add package"
+                    }
+                }
+            ) {
+                Text("Add")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
             }
         }
     )

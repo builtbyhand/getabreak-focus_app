@@ -72,3 +72,63 @@ internal fun evaluatePagerWithRuns(
         StrategyResult.DuplicateOrMomentumSuppressed(feedVisibility)
     }
 }
+
+/**
+ * Fallback strategy for user-added custom short-video packages that use a ViewPager or
+ * single-item RecyclerView pager.
+ */
+class GenericShortVideoDetectionStrategy(
+    override val packageName: String
+) : FeedDetectionStrategy {
+    override val limitationsNote: String =
+        "Custom package detection relies on ViewPager / single-item pager scroll events and " +
+            "reel/shorts window hints."
+
+    override fun evaluateWindowChange(
+        className: String,
+        currentVisibility: FeedVisibility
+    ): FeedVisibility {
+        val lower = className.lowercase()
+        return when {
+            "reel" in lower || "shorts" in lower || "clips" in lower || "spotlight" in lower ->
+                FeedVisibility.IN_SHORT_FEED_ESTIMATED
+            "comment" in lower || "chat" in lower || "search" in lower || "settings" in lower ->
+                FeedVisibility.NOT_IN_SHORT_FEED
+            else -> currentVisibility
+        }
+    }
+
+    override fun evaluateScroll(
+        signal: ScrollSignal,
+        shortVideoRuns: ShortVideoRuns,
+        currentVisibility: FeedVisibility
+    ): StrategyResult {
+        val viewId = signal.viewIdResourceName?.lowercase().orEmpty()
+        if ("reel" in viewId || "shorts" in viewId || "clips" in viewId || "spotlight" in viewId) {
+            return evaluatePagerWithRuns(
+                packageName = packageName,
+                surfaceKey = signal.viewIdResourceName ?: "custom_id_pager",
+                signal = signal,
+                shortVideoRuns = shortVideoRuns,
+                confidence = DetectionConfidence.CONFIRMED,
+                source = DetectionSource.VIEW_ID_INDEX,
+                feedVisibility = FeedVisibility.IN_SHORT_FEED_CONFIRMED
+            )
+        }
+        val lowerClass = signal.className.lowercase()
+        val isSingleItemPager = signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1
+        val isPager = "viewpager" in lowerClass || "pager" in lowerClass
+        if (isPager || (isSingleItemPager && currentVisibility == FeedVisibility.IN_SHORT_FEED_ESTIMATED)) {
+            return evaluatePagerWithRuns(
+                packageName = packageName,
+                surfaceKey = "custom_generic_pager",
+                signal = signal,
+                shortVideoRuns = shortVideoRuns,
+                confidence = DetectionConfidence.ESTIMATED,
+                source = DetectionSource.HEURISTIC_SCROLL,
+                feedVisibility = FeedVisibility.IN_SHORT_FEED_ESTIMATED
+            )
+        }
+        return StrategyResult.UncertainOrNonShortFeed(FeedVisibility.UNKNOWN)
+    }
+}

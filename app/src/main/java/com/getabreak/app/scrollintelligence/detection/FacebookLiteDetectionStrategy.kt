@@ -7,17 +7,24 @@ import com.getabreak.app.scrollintelligence.model.ScrollSignal
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.util.ShortVideoRuns
 
-class FacebookLiteDetectionStrategy : FeedDetectionStrategy {
+class FacebookLiteDetectionStrategy(
     override val packageName: String = SupportedAppsRegistry.FACEBOOK_LITE
-
+) : FeedDetectionStrategy {
     override val limitationsNote: String =
         "Facebook Lite renders its UI with custom lightweight views that rarely expose standard " +
-            "viewIdResourceName values. Only explicit Reels pager IDs or confirmed ViewPager " +
-            "transitions are counted (as ESTIMATED); ambiguous News Feed scrolls are suppressed."
+            "viewIdResourceName values. Only explicit Reels pager IDs or confirmed ViewPager/single-item " +
+            "pager transitions are counted (as ESTIMATED); ambiguous News Feed scrolls are suppressed."
 
     private val confirmedPagerIds = setOf(
-        "$packageName:id/reels_viewer_pager"
+        "$packageName:id/reels_viewer_pager",
+        "$packageName:id/fb_shorts_viewer_pager"
     )
+
+    private fun isConfirmedReelsId(viewId: String): Boolean {
+        if (viewId in confirmedPagerIds) return true
+        val lower = viewId.lowercase()
+        return ("reels_viewer" in lower || "fb_shorts" in lower) && "comment" !in lower
+    }
 
     override fun evaluateWindowChange(
         className: String,
@@ -38,7 +45,7 @@ class FacebookLiteDetectionStrategy : FeedDetectionStrategy {
         currentVisibility: FeedVisibility
     ): StrategyResult {
         val viewId = signal.viewIdResourceName
-        if (viewId != null && viewId in confirmedPagerIds) {
+        if (viewId != null && isConfirmedReelsId(viewId)) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = viewId,
@@ -50,9 +57,13 @@ class FacebookLiteDetectionStrategy : FeedDetectionStrategy {
             )
         }
 
-        if ("viewpager" in signal.className.lowercase() &&
-            currentVisibility == FeedVisibility.IN_SHORT_FEED_ESTIMATED
-        ) {
+        val lowerClass = signal.className.lowercase()
+        val isPagerLike = "viewpager" in lowerClass || "pager" in lowerClass ||
+            (signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1)
+        val inReelsWindow = currentVisibility == FeedVisibility.IN_SHORT_FEED_ESTIMATED ||
+            currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED
+
+        if (isPagerLike && (inReelsWindow || (viewId == null && signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1))) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = "fb_lite_pager",

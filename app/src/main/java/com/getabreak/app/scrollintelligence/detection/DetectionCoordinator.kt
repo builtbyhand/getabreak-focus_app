@@ -3,6 +3,7 @@ package com.getabreak.app.scrollintelligence.detection
 import com.getabreak.app.data.ReelEvent
 import com.getabreak.app.data.ScrollingSession
 import com.getabreak.app.data.repository.ScrollIntelligenceSink
+import com.getabreak.app.scrollintelligence.model.CustomAppPreset
 import com.getabreak.app.scrollintelligence.model.DetectionConfidence
 import com.getabreak.app.scrollintelligence.model.DetectionDiagnostics
 import com.getabreak.app.scrollintelligence.model.DetectionState
@@ -52,8 +53,22 @@ class DetectionCoordinator(
         isPackageTracked = com.getabreak.app.scrollintelligence.ScrollIntelligenceSettings::isPackageTracked
     )
 
-    private val strategyMap: Map<String, FeedDetectionStrategy> =
-        strategies.associateBy { it.packageName }
+    private val strategyMap: MutableMap<String, FeedDetectionStrategy> =
+        strategies.associateByTo(HashMap()) { it.packageName }
+
+    private fun resolveStrategy(packageName: String): FeedDetectionStrategy? {
+        strategyMap[packageName]?.let { return it }
+        val app = SupportedAppsRegistry.findByPackage(packageName) ?: return null
+        val created = when (app.preset) {
+            CustomAppPreset.YOUTUBE_SHORTS -> YouTubeDetectionStrategy(packageName)
+            CustomAppPreset.INSTAGRAM_REELS -> InstagramDetectionStrategy(packageName)
+            CustomAppPreset.FACEBOOK_REELS -> FacebookDetectionStrategy(packageName)
+            CustomAppPreset.SNAPCHAT_SPOTLIGHT -> SnapchatDetectionStrategy(packageName)
+            CustomAppPreset.GENERIC_PAGER, null -> GenericShortVideoDetectionStrategy(packageName)
+        }
+        strategyMap[packageName] = created
+        return created
+    }
 
     private val shortVideoRuns = ShortVideoRuns(nowMs = nowMs)
     private val scrollSessionMonitor = ScrollSessionMonitor(screenHeightPx = 1080, nowMs = nowMs)
@@ -159,7 +174,7 @@ class DetectionCoordinator(
         }
         activePackage = packageName
 
-        val strategy = strategyMap[packageName]
+        val strategy = resolveStrategy(packageName)
         if (strategy != null && className.isNotEmpty()) {
             val prev = feedVisibilityByPackage[packageName] ?: FeedVisibility.UNKNOWN
             val updated = strategy.evaluateWindowChange(className, prev)
@@ -192,7 +207,7 @@ class DetectionCoordinator(
         if (!isPackageTracked(signal.packageName)) return null
 
         val pkg = signal.packageName
-        val strategy = strategyMap[pkg] ?: return null
+        val strategy = resolveStrategy(pkg) ?: return null
 
         // Keep ScrollSessionMonitor in sync for scroll-intensity telemetry
         scrollSessionMonitor.onScrollEvent(pkg, estimatedDistancePx, signal.isForward)
@@ -425,7 +440,9 @@ class DetectionCoordinator(
     }
 
     fun getStrategyLimitations(): Map<String, String> =
-        strategyMap.mapValues { it.value.limitationsNote }
+        SupportedAppsRegistry.allPackageNames()
+            .mapNotNull { pkg -> resolveStrategy(pkg)?.let { pkg to it.limitationsNote } }
+            .toMap()
 
     companion object {
         fun defaultStrategies(): List<FeedDetectionStrategy> = listOf(

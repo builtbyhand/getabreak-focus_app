@@ -268,4 +268,66 @@ class ScrollIntelligenceDetectionTest {
         coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, igPager, fromIndex = 1))
         assertTrue(coordinator.state.value.isShortFormSurfaceActive)
     }
+
+    @Test
+    fun `youtube shorts tracks viewpager fallback and newer ids while ignoring watch list`() {
+        val (coordinator, _) = createCoordinator()
+        coordinator.onForegroundApp(SupportedAppsRegistry.YOUTUBE, "WatchWhileActivity")
+
+        // Watch list must NOT count
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, "${SupportedAppsRegistry.YOUTUBE}:id/watch_list", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 0, toIndex = 4))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, "${SupportedAppsRegistry.YOUTUBE}:id/watch_list", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 4, toIndex = 8))
+        assertEquals(0, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+
+        // Full-screen ViewPager2 without ID (tab switch without window event) -> ESTIMATED Shorts
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, viewId = null, fromIndex = 0, toIndex = 0, itemCount = 10))
+        elapsedMs += 2_000
+        val res = coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, viewId = null, fromIndex = 1, toIndex = 1, itemCount = 10))
+        assertTrue(res is StrategyResult.VideoDetected)
+        assertEquals(DetectionConfidence.ESTIMATED, (res as StrategyResult.VideoDetected).confidence)
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+    }
+
+    @Test
+    fun `facebook lite and snapchat opera fallback track without exact viewpager or spotlight id`() {
+        val (coordinator, _) = createCoordinator()
+
+        // Facebook Lite single-item pager without ViewPager className
+        coordinator.onForegroundApp(SupportedAppsRegistry.FACEBOOK_LITE, "LiteMainActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK_LITE, viewId = null, className = "com.facebook.lite.CustomPager", fromIndex = 0, toIndex = 0, itemCount = 8))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK_LITE, viewId = null, className = "com.facebook.lite.CustomPager", fromIndex = 1, toIndex = 1, itemCount = 8))
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.FACEBOOK_LITE))
+
+        // Snapchat OperaPageView without spotlight window class
+        coordinator.onForegroundApp(SupportedAppsRegistry.SNAPCHAT, "MainActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.SNAPCHAT, viewId = null, className = "com.snap.opera.view.OperaPageView", fromIndex = 0, toIndex = 0, itemCount = 8))
+        elapsedMs += 2_000
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.SNAPCHAT, viewId = null, className = "com.snap.opera.view.OperaPageView", fromIndex = 1, toIndex = 1, itemCount = 8))
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.SNAPCHAT))
+    }
+
+    @Test
+    fun `custom morphe youtube package tracks independently from stock youtube`() {
+        val morphePkg = SupportedAppsRegistry.MORPHE_YOUTUBE
+        val customApp = SupportedAppsRegistry.createCustomApp(morphePkg)
+        SupportedAppsRegistry.register(customApp)
+        try {
+            val (coordinator, _) = createCoordinator()
+            val morphePager = "$morphePkg:id/reel_recycler"
+            coordinator.onForegroundApp(morphePkg, "ShortsActivity")
+            coordinator.onScrollEvent(signal(morphePkg, morphePager, fromIndex = 0))
+            elapsedMs += 2_000
+            coordinator.onScrollEvent(signal(morphePkg, morphePager, fromIndex = 1))
+            elapsedMs += 2_000
+            coordinator.onScrollEvent(signal(morphePkg, morphePager, fromIndex = 2))
+
+            assertEquals(2, coordinator.state.value.countFor(morphePkg))
+            assertEquals(0, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+            assertEquals(2, coordinator.state.value.combinedDailyCount)
+        } finally {
+            SupportedAppsRegistry.unregisterCustom(morphePkg)
+        }
+    }
 }

@@ -49,11 +49,18 @@ object ScrollSurfaces {
         context: Context, packageName: String?, source: AccessibilityNodeInfo, climb: Boolean
     ): String? {
         val own = source.viewIdResourceName
-        if (own != null || !climb) return own
-        val known = packageName?.let { tableOf(context)[it] } ?: return null
-        val key = "$packageName|${source.hashCode()}"
-        if (climbed.containsKey(key)) return climbed[key]
-        return climbFrom(source, known).also { climbed[key] = it }
+        if (!climb || packageName == null) return own
+        val xmlKnown = tableOf(context)[packageName].orEmpty()
+        val registryKnown = com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+            .findByPackage(packageName)?.knownPagerIds.orEmpty()
+        val known = if (registryKnown.isEmpty()) xmlKnown else xmlKnown + registryKnown
+        if (known.isEmpty()) return own
+        if (own != null && own in known) return own
+        val key = "$packageName|${source.hashCode()}|${own.orEmpty()}"
+        if (climbed.containsKey(key)) return climbed[key] ?: own
+        val found = climbFrom(source, known)
+        climbed[key] = found
+        return found ?: own
     }
 
     /** The first id of [known] among the nearest ancestors of [source], or null. */

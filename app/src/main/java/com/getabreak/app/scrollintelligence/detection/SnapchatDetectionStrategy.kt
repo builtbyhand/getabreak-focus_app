@@ -7,17 +7,30 @@ import com.getabreak.app.scrollintelligence.model.ScrollSignal
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.util.ShortVideoRuns
 
-class SnapchatDetectionStrategy : FeedDetectionStrategy {
+class SnapchatDetectionStrategy(
     override val packageName: String = SupportedAppsRegistry.SNAPCHAT
-
+) : FeedDetectionStrategy {
     override val limitationsNote: String =
-        "Relies on Snapchat's spotlight_container view ID and Spotlight window hints. " +
-            "Chat, Camera, Map, and non-Spotlight Stories are excluded."
+        "Relies on Snapchat's spotlight_container / spotlight_view_pager IDs and Opera/Spotlight " +
+            "window hints. Chat, Camera, Map, and non-Spotlight Stories are excluded."
 
     private val confirmedPagerIds = setOf(
         "$packageName:id/spotlight_container",
-        "$packageName:id/spotlight_view_pager"
+        "$packageName:id/spotlight_view_pager",
+        "$packageName:id/opera_page_view"
     )
+
+    private fun isConfirmedSpotlightId(viewId: String): Boolean {
+        if (viewId in confirmedPagerIds) return true
+        val lower = viewId.lowercase()
+        return ("spotlight" in lower || "opera_page" in lower) &&
+            "chat" !in lower && "camera" !in lower && "map" !in lower && "stories" !in lower
+    }
+
+    private fun isExcludedId(viewId: String): Boolean {
+        val lower = viewId.lowercase()
+        return "chat" in lower || "camera" in lower || "map" in lower || "stories" in lower
+    }
 
     override fun evaluateWindowChange(
         className: String,
@@ -38,7 +51,7 @@ class SnapchatDetectionStrategy : FeedDetectionStrategy {
         currentVisibility: FeedVisibility
     ): StrategyResult {
         val viewId = signal.viewIdResourceName
-        if (viewId != null && viewId in confirmedPagerIds) {
+        if (viewId != null && isConfirmedSpotlightId(viewId)) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = viewId,
@@ -49,9 +62,17 @@ class SnapchatDetectionStrategy : FeedDetectionStrategy {
                 feedVisibility = FeedVisibility.IN_SHORT_FEED_CONFIRMED
             )
         }
-        if (currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED &&
-            viewId == null &&
-            ("viewpager" in signal.className.lowercase() || "opera" in signal.className.lowercase())
+        if (viewId != null && isExcludedId(viewId)) {
+            return StrategyResult.UncertainOrNonShortFeed(FeedVisibility.NOT_IN_SHORT_FEED)
+        }
+
+        val lowerClass = signal.className.lowercase()
+        val isSingleItemPager = signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1
+        val isOperaOrPager = "viewpager" in lowerClass || "opera" in lowerClass || "pager" in lowerClass
+
+        if ((currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED ||
+                currentVisibility == FeedVisibility.IN_SHORT_FEED_ESTIMATED) &&
+            (isOperaOrPager || isSingleItemPager)
         ) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
@@ -63,6 +84,19 @@ class SnapchatDetectionStrategy : FeedDetectionStrategy {
                 feedVisibility = FeedVisibility.IN_SHORT_FEED_ESTIMATED
             )
         }
+
+        if (viewId == null && "opera" in lowerClass && isSingleItemPager) {
+            return evaluatePagerWithRuns(
+                packageName = packageName,
+                surfaceKey = "snap_spotlight_fallback",
+                signal = signal,
+                shortVideoRuns = shortVideoRuns,
+                confidence = DetectionConfidence.ESTIMATED,
+                source = DetectionSource.HEURISTIC_SCROLL,
+                feedVisibility = FeedVisibility.IN_SHORT_FEED_ESTIMATED
+            )
+        }
+
         return StrategyResult.UncertainOrNonShortFeed(FeedVisibility.UNKNOWN)
     }
 }

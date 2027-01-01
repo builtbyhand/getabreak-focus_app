@@ -7,8 +7,9 @@ import com.getabreak.app.scrollintelligence.model.ScrollSignal
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.util.ShortVideoRuns
 
-class InstagramDetectionStrategy : FeedDetectionStrategy {
+class InstagramDetectionStrategy(
     override val packageName: String = SupportedAppsRegistry.INSTAGRAM
+) : FeedDetectionStrategy {
 
     override val limitationsNote: String =
         "Relies on Instagram's clips_viewer_view_pager resource ID and Reels window class hints. " +

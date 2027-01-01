@@ -7,8 +7,9 @@ import com.getabreak.app.scrollintelligence.model.ScrollSignal
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.util.ShortVideoRuns
 
-class InstagramLiteDetectionStrategy : FeedDetectionStrategy {
+class InstagramLiteDetectionStrategy(
     override val packageName: String = SupportedAppsRegistry.INSTAGRAM_LITE
+) : FeedDetectionStrategy {
 
     override val limitationsNote: String =
         "Instagram Lite uses a lightweight rendering shell that frequently omits viewIdResourceName. " +
