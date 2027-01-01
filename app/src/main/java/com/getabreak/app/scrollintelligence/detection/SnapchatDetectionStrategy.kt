@@ -12,7 +12,8 @@ class SnapchatDetectionStrategy(
 ) : FeedDetectionStrategy {
     override val limitationsNote: String =
         "Relies on Snapchat's spotlight_container / spotlight_view_pager IDs and Opera/Spotlight " +
-            "window hints. Chat, Camera, Map, and non-Spotlight Stories are excluded."
+            "window hints, with single-item pager and ContentTreeProbe full-screen pager fallbacks. " +
+            "Chat, Camera, Map, and non-Spotlight Stories are excluded."
 
     private val confirmedPagerIds = setOf(
         "$packageName:id/spotlight_container",

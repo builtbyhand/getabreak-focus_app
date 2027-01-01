@@ -12,8 +12,9 @@ class FacebookLiteDetectionStrategy(
 ) : FeedDetectionStrategy {
     override val limitationsNote: String =
         "Facebook Lite renders its UI with custom lightweight views that rarely expose standard " +
-            "viewIdResourceName values. Only explicit Reels pager IDs or confirmed ViewPager/single-item " +
-            "pager transitions are counted (as ESTIMATED); ambiguous News Feed scrolls are suppressed."
+            "viewIdResourceName values. Explicit Reels pager IDs, confirmed ViewPager/single-item " +
+            "pager transitions, or ContentTreeProbe full-screen pagers are counted (as ESTIMATED); " +
+            "ambiguous News Feed scrolls are suppressed."
 
     private val confirmedPagerIds = setOf(
         "$packageName:id/reels_viewer_pager",

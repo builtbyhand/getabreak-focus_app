@@ -13,7 +13,8 @@ class FacebookDetectionStrategy(
 
     override val limitationsNote: String =
         "Relies on Facebook Reels pager IDs (reels_viewer_pager / fb_shorts_viewer_pager) and " +
-            "Reels window class hints. Inline Reels previews inside the main News Feed are excluded."
+            "Reels window class hints, with single-item pager and ContentTreeProbe full-screen pager " +
+            "fallbacks when IDs are renamed. Inline Reels previews inside the main News Feed are excluded."
 
     private val confirmedPagerIds = setOf(
         "$packageName:id/reels_viewer_pager",

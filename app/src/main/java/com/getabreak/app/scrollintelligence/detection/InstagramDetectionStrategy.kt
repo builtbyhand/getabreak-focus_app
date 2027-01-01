@@ -12,8 +12,9 @@ class InstagramDetectionStrategy(
 ) : FeedDetectionStrategy {
 
     override val limitationsNote: String =
-        "Relies on Instagram's clips_viewer_view_pager resource ID and Reels window class hints. " +
-            "A/B tests or obfuscated releases that rename view IDs may fall back to non-counting."
+        "Relies on Instagram's clips_viewer_view_pager resource ID and Reels window class hints, " +
+            "with single-item pager and ContentTreeProbe full-screen pager fallbacks when view IDs " +
+            "are omitted or renamed. Main feed, DMs, and comments are excluded."
 
     private val confirmedPagerIds = setOf(
         "$packageName:id/clips_viewer_view_pager",

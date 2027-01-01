@@ -12,8 +12,9 @@ class YouTubeDetectionStrategy(
 ) : FeedDetectionStrategy {
     override val limitationsNote: String =
         "Relies on YouTube's reel_recycler / reel_player_page_container IDs for confirmed Shorts " +
-            "tracking, with a ViewPager/single-item pager fallback when YouTube omits or renames IDs. " +
-            "Long-form video watch pages, home feed, and comments are excluded."
+            "tracking, with ViewPager/single-item pager and ContentTreeProbe full-screen pager " +
+            "fallbacks when YouTube omits or renames IDs. Long-form video watch pages, home feed, " +
+            "and comments are excluded."
 
     private val confirmedPagerIds = setOf(
         "$packageName:id/reel_recycler",
