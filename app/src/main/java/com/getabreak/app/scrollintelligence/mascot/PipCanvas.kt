@@ -1099,12 +1099,12 @@ private fun DrawScope.drawPipEffects(
         }
     }
 
-    // 3. Sweat drop sliding down temple (blue with lighter core)
+    // 3. Sweat drop sliding down temple (blue with lighter core, bigger for 28dp readability)
     if (pose.sweatStrength > 0.05f) {
         val alpha = pose.sweatStrength.coerceIn(0f, 1f)
         val sx = 392f
         val sy = 136f + p * 20f
-        val s = detailMultiplier
+        val s = detailMultiplier * 1.28f
         val drop = paths.tearDropPath
         drop.reset()
         drop.moveTo(sx, sy - 15f * s)
@@ -1176,21 +1176,21 @@ private fun DrawScope.drawPipEffects(
         }
     }
 
-    // 5. Curious purple "?" bobbing at upper right
+    // 5. Curious purple "?" bobbing at upper right (bold for 28dp readability)
     if (pose.questionMarkStrength > 0.05f) {
         val alpha = pose.questionMarkStrength.coerceIn(0f, 1f)
         val bob = wave * 6f
-        val qx = 376f
+        val qx = 374f
         val qy = 84f + bob
-        val qs = detailMultiplier
+        val qs = detailMultiplier * 1.15f
         val qColor = PipPurpleEffect.copy(alpha = alpha)
         val qPath = paths.effectPath
         qPath.reset()
         qPath.moveTo(qx - 10f * qs, qy - 14f * qs)
         qPath.cubicTo(qx - 10f * qs, qy - 28f * qs, qx + 14f * qs, qy - 28f * qs, qx + 14f * qs, qy - 14f * qs)
         qPath.cubicTo(qx + 14f * qs, qy - 4f * qs, qx + 2f * qs, qy - 2f * qs, qx + 2f * qs, qy + 8f * qs)
-        drawPath(qPath, color = qColor, style = Stroke(width = 7.5f * detailMultiplier, cap = StrokeCap.Round))
-        drawCircle(color = qColor, radius = 4.2f * detailMultiplier, center = Offset(qx + 2f * qs, qy + 19f * qs))
+        drawPath(qPath, color = qColor, style = Stroke(width = 9.2f * detailMultiplier, cap = StrokeCap.Round))
+        drawCircle(color = qColor, radius = 5.2f * detailMultiplier, center = Offset(qx + 2f * qs, qy + 20f * qs))
     }
 
     // 6. Surprised orange "!" at upper right and shake lines at sides

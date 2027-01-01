@@ -78,6 +78,19 @@ class PipPoseTest {
     }
 
     @Test
+    fun `calm, curious, and nervous are strongly distinct at 28dp`() {
+        val calm = PipPoses.forMood(PipMood.CALM)
+        val curious = PipPoses.forMood(PipMood.CURIOUS)
+        val nervous = PipPoses.forMood(PipMood.NERVOUS)
+
+        assertTrue("Curious should tilt ~20 degrees", curious.headTiltRad >= 0.33f)
+        assertTrue("Nervous should hunch lower", nervous.bodyScaleY <= 0.91f && nervous.bodyOffsetY >= 6f)
+        assertTrue("Calm vs Curious smallSizeDist", calm.smallSizeDistanceTo(curious) >= 2.0f)
+        assertTrue("Calm vs Nervous smallSizeDist", calm.smallSizeDistanceTo(nervous) >= 2.0f)
+        assertTrue("Curious vs Nervous smallSizeDist", curious.smallSizeDistanceTo(nervous) >= 2.0f)
+    }
+
+    @Test
     fun `interpolating between any two moods yields finite values`() {
         val moods = PipMood.entries
         val fractions = floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)
