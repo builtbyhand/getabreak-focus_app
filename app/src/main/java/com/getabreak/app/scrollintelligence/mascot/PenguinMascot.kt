@@ -33,7 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +58,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 fun moodBackdropColor(mood: PipMood): Color = when (mood) {
-    PipMood.CALM -> Color(0xFFE3F2F1)
+    PipMood.CALM -> Color(0xFFECE9FA)
     PipMood.HAPPY -> Color(0xFFDDF5E4)
     PipMood.EXCITED -> Color(0xFFFFF3CC)
     PipMood.CURIOUS -> Color(0xFFE1F0FF)
@@ -75,6 +79,29 @@ fun moodAccentColor(mood: PipMood): Color = when (mood) {
     PipMood.SAD -> Color(0xFF64748B)
     PipMood.ANGRY -> Color(0xFFDC2626)
     PipMood.SURPRISED -> Color(0xFFE11D48)
+}
+
+fun Modifier.pipMoodBackdrop(
+    backdropColor: Color,
+    accentColor: Color
+): Modifier = drawBehind {
+    val centerColor = lerp(Color.White, backdropColor, 0.35f)
+    val edgeColor = backdropColor.copy(alpha = 0.72f)
+    val radius = size.minDimension * 0.5f
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(centerColor, backdropColor, edgeColor),
+            center = center,
+            radius = radius.coerceAtLeast(1f)
+        ),
+        radius = radius
+    )
+    val ringStroke = 1.5.dp.toPx()
+    drawCircle(
+        color = accentColor.copy(alpha = 0.16f),
+        radius = (radius - ringStroke * 0.5f).coerceAtLeast(1f),
+        style = Stroke(width = ringStroke)
+    )
 }
 
 private val PoseTransitionSpring = spring<Float>(
@@ -242,7 +269,9 @@ fun PenguinMascot(
             .semantics { contentDescription = description }
             .size(size)
             .clip(CircleShape)
-            .let { if (showMoodBackdrop) it.background(backdropColor) else it }
+            .let {
+                if (showMoodBackdrop) it.pipMoodBackdrop(backdropColor, faceTintColorState.value) else it
+            }
     ) {
         PipCanvas(
             poseProvider = {
