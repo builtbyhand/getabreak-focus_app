@@ -46,8 +46,8 @@ private const val FACE_CENTER_Y = 186f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
 internal val PipCharcoalBody = Color(0xFF1E1A26)
-internal val PipFlipperCharcoal = Color(0xFF2D2838)
-internal val PipRimHighlight = Color(0xFF474056)
+internal val PipFlipperCharcoal = Color(0xFF332D40)
+internal val PipRimHighlight = Color(0xFF564E68)
 internal val PipOutlineDark = Color(0xFF1B1626)
 internal val PipCreamFace = Color(0xFFFFF6E6)
 internal val PipCreamBelly = Color(0xFFFFF6E6)
@@ -93,31 +93,31 @@ private class PipPaths {
         close()
     }
 
-    // Short rounded paddle flippers attached low at the sides of the body (y = 324)
+    // Real paddle flippers (~45% of body height = ~85px, clearly thick with rounded tips) attached low at body sides
     val leftWing = Path().apply {
-        moveTo(146f, 318f)
-        cubicTo(120f, 330f, 106f, 360f, 114f, 380f)
-        cubicTo(120f, 394f, 138f, 392f, 146f, 376f)
-        cubicTo(154f, 360f, 154f, 336f, 146f, 318f)
+        moveTo(132f, 322f)
+        cubicTo(98f, 334f, 76f, 372f, 84f, 398f)
+        cubicTo(90f, 414f, 114f, 414f, 128f, 394f)
+        cubicTo(140f, 376f, 144f, 344f, 132f, 322f)
         close()
     }
 
     val leftWingRim = Path().apply {
-        moveTo(140f, 326f)
-        cubicTo(122f, 336f, 112f, 360f, 118f, 376f)
+        moveTo(124f, 330f)
+        cubicTo(98f, 344f, 84f, 374f, 90f, 396f)
     }
 
     val rightWing = Path().apply {
-        moveTo(366f, 318f)
-        cubicTo(392f, 330f, 406f, 360f, 398f, 380f)
-        cubicTo(392f, 394f, 374f, 392f, 366f, 376f)
-        cubicTo(358f, 360f, 358f, 336f, 366f, 318f)
+        moveTo(380f, 322f)
+        cubicTo(414f, 334f, 436f, 372f, 428f, 398f)
+        cubicTo(422f, 414f, 398f, 414f, 384f, 394f)
+        cubicTo(372f, 376f, 368f, 344f, 380f, 322f)
         close()
     }
 
     val rightWingRim = Path().apply {
-        moveTo(372f, 326f)
-        cubicTo(390f, 336f, 400f, 360f, 394f, 376f)
+        moveTo(388f, 330f)
+        cubicTo(414f, 344f, 428f, 374f, 422f, 396f)
     }
 
     // Chunky orange feet with 3 toe lines
@@ -380,7 +380,7 @@ fun PipCanvas(
                     drawWing(
                         path = paths.leftWing,
                         rimPath = paths.leftWingRim,
-                        pivot = Offset(144f, 324f),
+                        pivot = Offset(128f, 330f),
                         raiseY = pose.leftWingRaiseY,
                         rotationRad = pose.leftWingRotationRad,
                         outlineStroke = outlineStroke,
@@ -391,7 +391,7 @@ fun PipCanvas(
                     drawWing(
                         path = paths.rightWing,
                         rimPath = paths.rightWingRim,
-                        pivot = Offset(368f, 324f),
+                        pivot = Offset(384f, 330f),
                         raiseY = pose.rightWingRaiseY,
                         rotationRad = pose.rightWingRotationRad,
                         outlineStroke = outlineStroke,
