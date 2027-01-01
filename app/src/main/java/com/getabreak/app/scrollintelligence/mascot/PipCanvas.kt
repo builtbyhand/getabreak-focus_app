@@ -73,23 +73,23 @@ internal val PipShadowColor = Color(0x221B1626)
 private const val OUTLINE_WIDTH = 15f
 
 private class PipPaths {
-    // Round chubby body (wider than tall at the base), neck hidden by scarf
+    // Wide chubby egg body, widest near the bottom (~112% of 260px head width = 292px), lower centre of mass
     val body = Path().apply {
-        moveTo(166f, 268f)
-        cubicTo(138f, 304f, 128f, 356f, 134f, 392f)
-        cubicTo(142f, 434f, 188f, 448f, 256f, 448f)
-        cubicTo(324f, 448f, 370f, 434f, 378f, 392f)
-        cubicTo(384f, 356f, 374f, 304f, 346f, 268f)
+        moveTo(156f, 264f)
+        cubicTo(122f, 304f, 106f, 360f, 110f, 398f)
+        cubicTo(116f, 440f, 174f, 452f, 256f, 452f)
+        cubicTo(338f, 452f, 396f, 440f, 402f, 398f)
+        cubicTo(406f, 360f, 390f, 304f, 356f, 264f)
         close()
     }
 
-    // Large cream belly oval
+    // Large cream belly oval matching the wide chubby body
     val belly = Path().apply {
-        moveTo(256f, 294f)
-        cubicTo(190f, 294f, 162f, 334f, 166f, 386f)
-        cubicTo(170f, 426f, 206f, 438f, 256f, 438f)
-        cubicTo(306f, 438f, 342f, 426f, 346f, 386f)
-        cubicTo(350f, 334f, 322f, 294f, 256f, 294f)
+        moveTo(256f, 292f)
+        cubicTo(176f, 292f, 138f, 336f, 142f, 390f)
+        cubicTo(148f, 430f, 194f, 442f, 256f, 442f)
+        cubicTo(318f, 442f, 364f, 430f, 370f, 390f)
+        cubicTo(374f, 336f, 336f, 292f, 256f, 292f)
         close()
     }
 
@@ -399,53 +399,32 @@ fun PipCanvas(
                     )
                 }
 
+                // Outlines first for body + head so their fills cover any internal neck seam
+                drawPath(paths.body, color = PipOutlineDark, style = outlineStroke)
+                withTransform({
+                    translate(left = 0f, top = pose.headOffsetY)
+                    rotate(
+                        degrees = pose.headTiltRad * RAD_TO_DEG,
+                        pivot = Offset(HEAD_CENTER_X, HEAD_CENTER_Y)
+                    )
+                }) {
+                    drawPath(paths.head, color = PipOutlineDark, style = outlineStroke)
+                }
+
                 // Body + belly with soft inner shade at the bottom
                 drawPath(paths.body, color = if (silhouetteOnly) PipOutlineDark else PipCharcoalBody)
-                drawPath(paths.body, color = PipOutlineDark, style = outlineStroke)
                 if (!silhouetteOnly) {
                     drawPath(paths.belly, color = PipCreamBelly)
                     clipPath(paths.belly) {
                         drawOval(
                             color = PipBellyShade,
-                            topLeft = Offset(152f, 398f),
-                            size = Size(208f, 64f)
+                            topLeft = Offset(132f, 400f),
+                            size = Size(248f, 66f)
                         )
                     }
-                    // Purple scarf with swinging tail & mountain emblem (>=48dp)
-                    drawPipScarf(
-                        paths = paths,
-                        tailSwingRad = pose.scarfTailSwingRad,
-                        bunchScale = pose.scarfBunchScale,
-                        outlineStroke = outlineStroke,
-                        showEmblem = showScarfEmblem
-                    )
                 }
 
-                // Inward-tucked flippers (Curious chin, Sleepy belly, Nervous cheeks)
-                if (leftInFront) {
-                    drawWing(
-                        path = paths.leftWing,
-                        rimPath = paths.leftWingRim,
-                        pivot = Offset(144f, 324f),
-                        raiseY = pose.leftWingRaiseY,
-                        rotationRad = pose.leftWingRotationRad,
-                        outlineStroke = outlineStroke,
-                        silhouetteOnly = false
-                    )
-                }
-                if (rightInFront) {
-                    drawWing(
-                        path = paths.rightWing,
-                        rimPath = paths.rightWingRim,
-                        pivot = Offset(368f, 324f),
-                        raiseY = pose.rightWingRaiseY,
-                        rotationRad = pose.rightWingRotationRad,
-                        outlineStroke = outlineStroke,
-                        silhouetteOnly = false
-                    )
-                }
-
-                // Head group (independent headOffsetY + headTiltRad)
+                // Head fill + face mask + flush + blush + eyes + brows + beak (drawn over body fill with no seam)
                 withTransform({
                     translate(left = 0f, top = pose.headOffsetY)
                     rotate(
@@ -485,7 +464,6 @@ fun PipCanvas(
                             }
                         }
                     }
-                    drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
                     if (!silhouetteOnly) {
                         // Blush ovals (raised slightly during happy squint)
                         if (pose.blushAlpha > 0.01f) {
@@ -555,8 +533,49 @@ fun PipCanvas(
                             drawPath(paths.beakHighlight, color = PipBeakHighlight)
                             drawPath(paths.beakUpper, color = PipOutlineDark, style = beakStroke)
                         }
+                    }
+                }
 
-                        // Head-anchored effects (anger mark, steam, tears, sweat, sparkles, confetti, ?, !, Zzz, bubble)
+                if (!silhouetteOnly) {
+                    // Purple scarf with swinging tail & mountain emblem (>=48dp)
+                    drawPipScarf(
+                        paths = paths,
+                        tailSwingRad = pose.scarfTailSwingRad,
+                        bunchScale = pose.scarfBunchScale,
+                        outlineStroke = outlineStroke,
+                        showEmblem = showScarfEmblem
+                    )
+                    // Inward-tucked flippers (Curious chin, Sleepy belly, Nervous cheeks)
+                    if (leftInFront) {
+                        drawWing(
+                            path = paths.leftWing,
+                            rimPath = paths.leftWingRim,
+                            pivot = Offset(128f, 330f),
+                            raiseY = pose.leftWingRaiseY,
+                            rotationRad = pose.leftWingRotationRad,
+                            outlineStroke = outlineStroke,
+                            silhouetteOnly = false
+                        )
+                    }
+                    if (rightInFront) {
+                        drawWing(
+                            path = paths.rightWing,
+                            rimPath = paths.rightWingRim,
+                            pivot = Offset(384f, 330f),
+                            raiseY = pose.rightWingRaiseY,
+                            rotationRad = pose.rightWingRotationRad,
+                            outlineStroke = outlineStroke,
+                            silhouetteOnly = false
+                        )
+                    }
+                    // Head-anchored effects (drawn on top of scarf & flippers)
+                    withTransform({
+                        translate(left = 0f, top = pose.headOffsetY)
+                        rotate(
+                            degrees = pose.headTiltRad * RAD_TO_DEG,
+                            pivot = Offset(HEAD_CENTER_X, HEAD_CENTER_Y)
+                        )
+                    }) {
                         drawPipEffects(pose, effectPhase, detailMultiplier, paths)
                     }
                 }
