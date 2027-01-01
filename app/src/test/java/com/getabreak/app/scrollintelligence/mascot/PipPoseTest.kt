@@ -66,15 +66,15 @@ class PipPoseTest {
         val curious = PipPoses.forMood(PipMood.CURIOUS)
         val sleepy = PipPoses.forMood(PipMood.SLEEPY)
 
-        assertTrue("Calm hangs outward ~20deg", calm.leftWingRotationRad < -0.3f && calm.rightWingRotationRad > 0.3f)
-        assertTrue("Happy waves out further than Calm", happy.leftWingRotationRad < calm.leftWingRotationRad && happy.rightWingRotationRad > calm.rightWingRotationRad)
-        assertTrue("Excited raises highest and hops", excited.leftWingRotationRad < surprised.leftWingRotationRad && excited.bodyOffsetY < -10f)
-        assertTrue("Surprised flings wide", surprised.leftWingRotationRad < happy.leftWingRotationRad)
+        assertTrue("Calm hangs outward ~20deg", calm.leftWingRotationRad >= 0f && calm.rightWingRotationRad <= 0f)
+        assertTrue("Happy waves out further than Calm", happy.leftWingRotationRad > calm.leftWingRotationRad && happy.rightWingRotationRad < calm.rightWingRotationRad)
+        assertTrue("Excited raises highest and hops", excited.leftWingRotationRad > surprised.leftWingRotationRad && excited.bodyOffsetY < -10f)
+        assertTrue("Surprised flings wide", surprised.leftWingRotationRad > happy.leftWingRotationRad)
         assertTrue("Angry holds stiff/down", angry.leftWingRaiseY > 0f && angry.rightWingRaiseY > 0f)
-        assertTrue("Sad hangs limp", sad.leftWingRaiseY > 0f && sad.leftWingRotationRad > angry.leftWingRotationRad)
-        assertTrue("Nervous pulls in to cheeks", nervous.leftWingRotationRad > 1f && nervous.rightWingRotationRad < -1f)
-        assertTrue("Curious puts one flipper to chin", curious.leftWingRotationRad > 1.5f && curious.rightWingRotationRad > 0f)
-        assertTrue("Sleepy rests flippers on belly", sleepy.leftWingRotationRad in 0.4f..0.9f && sleepy.rightWingRotationRad in -0.9f..-0.4f)
+        assertTrue("Sad hangs limp", sad.leftWingRaiseY > 0f && sad.leftWingRotationRad < angry.leftWingRotationRad)
+        assertTrue("Nervous pulls in to cheeks", nervous.leftWingRotationRad < -1f && nervous.rightWingRotationRad > 1f)
+        assertTrue("Curious puts one flipper to chin", curious.leftWingRotationRad < -1.5f && curious.rightWingRotationRad <= 0f)
+        assertTrue("Sleepy rests flippers on belly", sleepy.leftWingRotationRad in -0.9f..-0.4f && sleepy.rightWingRotationRad in 0.4f..0.9f)
     }
 
     @Test

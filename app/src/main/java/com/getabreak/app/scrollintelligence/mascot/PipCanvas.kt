@@ -373,8 +373,8 @@ fun PipCanvas(
                     )
                 }
 
-                val leftInFront = pose.leftWingRotationRad > 0.35f && !silhouetteOnly
-                val rightInFront = pose.rightWingRotationRad < -0.35f && !silhouetteOnly
+                val leftInFront = pose.leftWingRotationRad < -0.35f && !silhouetteOnly
+                val rightInFront = pose.rightWingRotationRad > 0.35f && !silhouetteOnly
 
                 // Shoulder-mounted paddle flippers (behind body when outward/downward)
                 if (!leftInFront) {
