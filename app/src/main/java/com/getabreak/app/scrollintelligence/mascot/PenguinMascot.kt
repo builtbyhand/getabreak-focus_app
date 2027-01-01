@@ -66,7 +66,7 @@ fun moodBackdropColor(mood: PipMood): Color = when (mood) {
     PipMood.NERVOUS -> Color(0xFFFFEDD5)
     PipMood.SAD -> Color(0xFFE0E7EF)
     PipMood.ANGRY -> Color(0xFFFEE2E2)
-    PipMood.SURPRISED -> Color(0xFFFFE8D6)
+    PipMood.SURPRISED -> Color(0xFFFFF0C2)
 }
 
 fun moodAccentColor(mood: PipMood): Color = when (mood) {
@@ -78,7 +78,7 @@ fun moodAccentColor(mood: PipMood): Color = when (mood) {
     PipMood.NERVOUS -> Color(0xFFEA580C)
     PipMood.SAD -> Color(0xFF64748B)
     PipMood.ANGRY -> Color(0xFFDC2626)
-    PipMood.SURPRISED -> Color(0xFFE11D48)
+    PipMood.SURPRISED -> Color(0xFFF59E0B)
 }
 
 fun Modifier.pipMoodBackdrop(
