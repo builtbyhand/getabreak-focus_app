@@ -253,12 +253,9 @@ class FloatingCounterTest {
     }
 
     @Test
-    fun `window math uses fixed collapsed and expanded dimensions`() {
-        assertEquals(66, FloatingCounterWindowMath.windowWidthDp(isExpanded = false))
-        assertEquals(176, FloatingCounterWindowMath.windowWidthDp(isExpanded = true))
-        assertEquals(92, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.LARGE, isExpanded = false))
-        assertEquals(140, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.LARGE, isExpanded = true))
-        assertEquals(36, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.SMALL, isExpanded = false))
-        assertEquals(96, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.SMALL, isExpanded = true))
+    fun `window math uses fixed pre-sized dimensions so expand never resizes window`() {
+        assertEquals(176, FloatingCounterWindowMath.windowWidthDp())
+        assertEquals(140, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.LARGE))
+        assertEquals(96, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.SMALL))
     }
 }

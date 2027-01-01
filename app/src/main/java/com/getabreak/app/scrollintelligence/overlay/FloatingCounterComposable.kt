@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -92,21 +94,16 @@ internal data class FloatingCounterWindowBounds(
 
 internal object FloatingCounterWindowMath {
     const val COLLAPSED_WIDTH_DP = 66
-    const val COLLAPSED_HEIGHT_LARGE_DP = 92
-    const val COLLAPSED_HEIGHT_SMALL_DP = 36
-    const val EXPANDED_WIDTH_DP = 176
-    const val EXPANDED_HEIGHT_LARGE_DP = 140
-    const val EXPANDED_HEIGHT_SMALL_DP = 96
+    const val WINDOW_WIDTH_DP = 176
+    const val WINDOW_HEIGHT_LARGE_DP = 140
+    const val WINDOW_HEIGHT_SMALL_DP = 96
     const val EXPAND_DURATION_MS = 280
 
-    fun windowWidthDp(isExpanded: Boolean): Int =
-        if (isExpanded) EXPANDED_WIDTH_DP else COLLAPSED_WIDTH_DP
+    fun windowWidthDp(): Int = WINDOW_WIDTH_DP
 
-    fun windowHeightDp(size: FloatingCounterSize, isExpanded: Boolean): Int = when {
-        isExpanded && size == FloatingCounterSize.LARGE -> EXPANDED_HEIGHT_LARGE_DP
-        isExpanded && size == FloatingCounterSize.SMALL -> EXPANDED_HEIGHT_SMALL_DP
-        !isExpanded && size == FloatingCounterSize.LARGE -> COLLAPSED_HEIGHT_LARGE_DP
-        else -> COLLAPSED_HEIGHT_SMALL_DP
+    fun windowHeightDp(size: FloatingCounterSize): Int = when (size) {
+        FloatingCounterSize.LARGE -> WINDOW_HEIGHT_LARGE_DP
+        FloatingCounterSize.SMALL -> WINDOW_HEIGHT_SMALL_DP
     }
 
     fun computeWindowBounds(
@@ -185,7 +182,11 @@ fun FloatingCounterOverlayContent(
                         .clip(CircleShape)
                         .background(moodBackdrop)
                         .border(2.dp, moodAccent, CircleShape)
-                        .clickable(onClick = onToggleExpand)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onToggleExpand
+                        )
                 ) {
                     PenguinMascot(
                         state = state.mascotState,
@@ -239,7 +240,11 @@ fun FloatingCounterOverlayContent(
             Surface(
                 modifier = Modifier
                     .width(pillWidth)
-                    .clickable(onClick = onToggleExpand),
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onToggleExpand
+                    ),
                 shape = RoundedCornerShape(24.dp),
                 color = colors.surfaceContainerHigh,
                 tonalElevation = 4.dp,

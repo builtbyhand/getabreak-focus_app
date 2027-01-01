@@ -24,8 +24,6 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,7 +79,6 @@ class FloatingCounterOverlayService :
     private var currentSize: FloatingCounterSize = FloatingCounterSettings.snapshot().size
     private var localIsExpanded: Boolean = FloatingCounterSettings.snapshot().isExpanded
     private var lastConfigIsExpanded: Boolean = localIsExpanded
-    private var pendingShrinkJob: Job? = null
 
     private fun dpToPx(dp: Int): Int =
         (dp * resources.displayMetrics.density).roundToInt()
@@ -95,7 +92,7 @@ class FloatingCounterOverlayService :
         statusBarHeightPx() + dpToPx(10)
 
     private fun resolveAnchorAndY(config: FloatingCounterConfig): Pair<Int, Int> {
-        val collapsedW = dpToPx(FloatingCounterWindowMath.windowWidthDp(false))
+        val collapsedW = dpToPx(FloatingCounterWindowMath.COLLAPSED_WIDTH_DP)
         val anchorX = if (config.positionX == FloatingCounterSettings.POSITION_UNSET) {
             resources.displayMetrics.widthPixels / 2
         } else {
@@ -109,15 +106,13 @@ class FloatingCounterOverlayService :
         return anchorX to y
     }
 
-    private fun windowBoundsFor(
-        size: FloatingCounterSize,
-        expanded: Boolean
-    ): FloatingCounterWindowBounds = FloatingCounterWindowMath.computeWindowBounds(
-        anchorCenterX = anchorCenterX,
-        screenWidthPx = resources.displayMetrics.widthPixels,
-        windowWidthPx = dpToPx(FloatingCounterWindowMath.windowWidthDp(expanded)),
-        windowHeightPx = dpToPx(FloatingCounterWindowMath.windowHeightDp(size, expanded))
-    )
+    private fun windowBoundsFor(size: FloatingCounterSize): FloatingCounterWindowBounds =
+        FloatingCounterWindowMath.computeWindowBounds(
+            anchorCenterX = anchorCenterX,
+            screenWidthPx = resources.displayMetrics.widthPixels,
+            windowWidthPx = dpToPx(FloatingCounterWindowMath.windowWidthDp()),
+            windowHeightPx = dpToPx(FloatingCounterWindowMath.windowHeightDp(size))
+        )
 
     override fun createLayoutParams(): WindowManager.LayoutParams {
         val config = FloatingCounterSettings.snapshot()
@@ -127,7 +122,7 @@ class FloatingCounterOverlayService :
         val (anchorX, y) = resolveAnchorAndY(config)
         anchorCenterX = anchorX
         currentY = y
-        val bounds = windowBoundsFor(currentSize, localIsExpanded)
+        val bounds = windowBoundsFor(currentSize)
         currentX = bounds.x
         _contentOffsetXPx.value = bounds.contentOffsetXPx
         val params = WindowManager.LayoutParams(
@@ -180,7 +175,7 @@ class FloatingCounterOverlayService :
         if (anchorCenterX != anchorX || currentY != targetY || sizeChanged) {
             anchorCenterX = anchorX
             currentY = targetY
-            val bounds = windowBoundsFor(currentSize, localIsExpanded)
+            val bounds = windowBoundsFor(currentSize)
             currentX = bounds.x
             _contentOffsetXPx.value = bounds.contentOffsetXPx
             updateWindowBounds(bounds.x, currentY, bounds.widthPx, bounds.heightPx)
@@ -217,7 +212,7 @@ class FloatingCounterOverlayService :
 
                 if (config.size != currentSize) {
                     currentSize = config.size
-                    val bounds = windowBoundsFor(currentSize, localIsExpanded)
+                    val bounds = windowBoundsFor(currentSize)
                     currentX = bounds.x
                     _contentOffsetXPx.value = bounds.contentOffsetXPx
                     updateWindowBounds(bounds.x, currentY, bounds.widthPx, bounds.heightPx)
@@ -229,7 +224,7 @@ class FloatingCounterOverlayService :
                 ) {
                     anchorCenterX = anchorX
                     currentY = targetY
-                    val bounds = windowBoundsFor(currentSize, localIsExpanded)
+                    val bounds = windowBoundsFor(currentSize)
                     currentX = bounds.x
                     _contentOffsetXPx.value = bounds.contentOffsetXPx
                     updateWindowBounds(bounds.x, currentY, bounds.widthPx, bounds.heightPx)
@@ -270,28 +265,7 @@ class FloatingCounterOverlayService :
     private fun setExpanded(expanded: Boolean, persist: Boolean) {
         if (localIsExpanded == expanded) return
         localIsExpanded = expanded
-        pendingShrinkJob?.cancel()
-        pendingShrinkJob = null
-
-        if (expanded) {
-            val bounds = windowBoundsFor(currentSize, expanded = true)
-            currentX = bounds.x
-            _contentOffsetXPx.value = bounds.contentOffsetXPx
-            updateWindowBounds(bounds.x, currentY, bounds.widthPx, bounds.heightPx)
-            _uiState.value = _uiState.value.copy(isExpanded = true)
-        } else {
-            _uiState.value = _uiState.value.copy(isExpanded = false)
-            val reducedMotion = PenguinMascotController.isReducedMotionEnabled(this)
-            pendingShrinkJob = lifecycleScope.launch {
-                if (!reducedMotion) {
-                    delay(FloatingCounterWindowMath.EXPAND_DURATION_MS + 16L)
-                }
-                val bounds = windowBoundsFor(currentSize, expanded = false)
-                currentX = bounds.x
-                _contentOffsetXPx.value = bounds.contentOffsetXPx
-                updateWindowBounds(bounds.x, currentY, bounds.widthPx, bounds.heightPx)
-            }
-        }
+        _uiState.value = _uiState.value.copy(isExpanded = expanded)
 
         if (persist) {
             lastConfigIsExpanded = expanded
@@ -301,8 +275,8 @@ class FloatingCounterOverlayService :
 
     fun onDragDelta(dx: Float, dy: Float) {
         val metrics = resources.displayMetrics
-        val viewWidth = dpToPx(FloatingCounterWindowMath.windowWidthDp(localIsExpanded))
-        val viewHeight = dpToPx(FloatingCounterWindowMath.windowHeightDp(currentSize, localIsExpanded))
+        val viewWidth = dpToPx(FloatingCounterWindowMath.windowWidthDp())
+        val viewHeight = dpToPx(FloatingCounterWindowMath.windowHeightDp(currentSize))
         val (clampedX, clampedY) = FloatingCounterStateMapper.clampPosition(
             x = (currentX + dx).roundToInt(),
             y = (currentY + dy).roundToInt(),
@@ -319,7 +293,7 @@ class FloatingCounterOverlayService :
 
     fun onDragEnd() {
         val metrics = resources.displayMetrics
-        val collapsedW = dpToPx(FloatingCounterWindowMath.windowWidthDp(false))
+        val collapsedW = dpToPx(FloatingCounterWindowMath.COLLAPSED_WIDTH_DP)
         val maxCollapsedX = (metrics.widthPixels - collapsedW).coerceAtLeast(0)
         val collapsedX = (anchorCenterX - collapsedW / 2).coerceIn(0, maxCollapsedX)
         FloatingCounterSettings.updatePosition(
@@ -331,7 +305,6 @@ class FloatingCounterOverlayService :
     }
 
     override fun onDestroy() {
-        pendingShrinkJob?.cancel()
         if (instance === this) {
             instance = null
         }
