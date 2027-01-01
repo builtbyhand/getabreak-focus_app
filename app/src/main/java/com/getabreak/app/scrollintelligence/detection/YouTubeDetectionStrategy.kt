@@ -48,7 +48,6 @@ class YouTubeDetectionStrategy(
         val lower = className.lowercase()
         return when {
             "reel" in lower || "shorts" in lower -> FeedVisibility.IN_SHORT_FEED_CONFIRMED
-            "watch" in lower || "search" in lower -> FeedVisibility.NOT_IN_SHORT_FEED
             else -> currentVisibility
         }
     }

@@ -291,6 +291,10 @@ class ScrollIntelligenceDetectionTest {
         // Full-screen single-item RecyclerView without ID in WatchWhileActivity -> ESTIMATED Shorts
         coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, viewId = null, className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 2, toIndex = 2, itemCount = 10))
         assertEquals(2, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+
+        // Generic WatchWhileActivity window change does not clear Shorts visibility
+        coordinator.onForegroundApp(SupportedAppsRegistry.YOUTUBE, "com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity")
+        assertTrue(coordinator.state.value.isShortFormSurfaceActive)
     }
 
     @Test
