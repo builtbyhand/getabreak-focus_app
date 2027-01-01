@@ -11,4 +11,14 @@
             android:targetClass="com.getabreak.app.system_integration.PullBrakeActivity"
             android:targetPackage="com.getabreak.app" />
     </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_publik_bug_shortcut"
+        android:shortcutId="report-a-bug"
+        android:shortcutShortLabel="@string/publik_report_a_bug">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.getabreak.app.ReportActivity"
+            android:targetPackage="com.getabreak.app" />
+    </shortcut>
 </shortcuts>

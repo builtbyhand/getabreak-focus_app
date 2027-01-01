@@ -20,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.getabreak.app.feature_types.FeatureId
 import com.getabreak.app.features.FeaturesProvider
+import com.getabreak.app.publik.Publik
+import com.getabreak.app.publik.PublikGate
 import com.getabreak.app.rules.GroupId
 import com.getabreak.app.rules.RuleGroups
 import com.getabreak.app.ui.screens.nav_host.NavHostScreen
@@ -52,13 +54,15 @@ class MainActivity : ComponentActivity() {
                 Surface(
                     modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background
                 ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        NavHostScreen()
-                        if (showSplash) {
-                            SplashScreen(
-                                stayOnSplash = stayOnSplash,
-                                onDismiss = { showSplash = false }
-                            )
+                    PublikGate {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            NavHostScreen()
+                            if (showSplash) {
+                                SplashScreen(
+                                    stayOnSplash = stayOnSplash,
+                                    onDismiss = { showSplash = false }
+                                )
+                            }
                         }
                     }
                 }
@@ -66,6 +70,16 @@ class MainActivity : ComponentActivity() {
         }
         // a recreated activity has its backstack back already, link included
         if (savedInstanceState == null) followLink(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Publik.onForegroundChanged(this, true)
+    }
+
+    override fun onStop() {
+        Publik.onForegroundChanged(this, false)
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {

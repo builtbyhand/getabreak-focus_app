@@ -46,21 +46,24 @@ Tracks short-form video feeds locally via Android Accessibility Services with in
 - **Facebook Reels** (`com.facebook.katana`)
 - **Facebook Lite** (`com.facebook.lite`)
 - **Snapchat Spotlight** (`com.snapchat.android`)
+- **Custom Apps:** Add extra short-video apps in Scroll Intelligence settings to track them independently.
+- **Resilient Detection & Privacy-Safe Diagnostics:** Combines resource-ID matching, `RecyclerView`/single-item pager heuristics, swipe-burst tracking, and a throttled `ContentTreeProbe` full-screen pager fallback (`flagIncludeNotImportantViews`). Includes an optional in-memory **Detection Trace** under **Settings → Advanced & Diagnostics** (off by default, auto-disables after 10 min, never persisted, and never records text or content descriptions).
 
 #### 2. Floating Counter & Pip the Penguin Mascot
-- **Context-Aware Floating Overlay:** Appears automatically at top-centre when a Reels/Shorts surface is active and hides cleanly (~2 s after leaving Reels/switching apps, or after 8 s of scroll inactivity).
-- **Two Sizes:** **Large** (zoomed Pip face circle overlapping the counter pill) and **Small** (compact pill only), with draggable position persistence and opacity controls.
+- **Context-Aware Floating Overlay:** Appears automatically at top-centre when a Reels/Shorts surface is active and hides immediately when you leave the app (or after 8 s of scroll inactivity).
+- **Smooth Fixed-Window Expansion:** Animates inside a pre-sized overlay window (`280 ms` `FastOutSlowInEasing`) with edge-anchored positioning so tapping to expand or collapse never shifts the counter horizontally.
+- **Two Sizes & Compact Formatting:** **Large** (zoomed Pip face circle overlapping the counter pill) and **Small** (compact pill only), with compact number formatting (`1.2k`), draggable position persistence, opacity controls, and a **Show counter** toggle in settings to restore it after tapping `✕`.
 - **Pip the Penguin (Native Compose):** Vector-drawn kawaii chibi penguin companion with a purple mountain-emblem scarf, radial mood-backdrop ring, continuous mood progression (`moodProgress` + 9 reachable mood poses), spring pose transitions, idle breathing/blinking, react bounce, small-size level of detail, and reduced-motion support.
 
 #### 3. Limits
-- **Daily Targets & Per-App Limits:** Combined daily Reel target plus independent per-package limits configured via wheel number pickers.
+- **Daily Targets & Per-App Limits:** Combined daily Reel target plus independent per-package limits up to **2,000** Reels/day, configured via wheel number pickers.
 - **Reel-Only vs Whole-App Blocking:** Reel-only mode exits the Reels surface (`GLOBAL_ACTION_BACK`) while keeping the rest of the app usable; whole-app mode blocks the entire app once its limit is reached.
 - **Schedules & Temporary Blocks:** Multiple recurring schedules (Material `TimePicker`), weekday/weekend rules, and 15 min / 30 min / 1 hr / custom temporary blocks.
 - **Strict Mode & Emergency Override:** Optional wait-timer guard before weakening active blocks, plus time-boxed emergency overrides.
 
 #### 4. Progress
 - **Daily, Weekly & Monthly Analytics:** Persisted Reel counts, confirmed vs estimated breakdowns, session counts, total/average/longest session duration, and daily trends.
-- **Streaks & Achievements:** Tracks consecutive days within target (including zero-Reel days when the service is connected), best streak, consistency percentages, and milestone achievements, paired with respectful WorkManager notifications.
+- **Count-Derived Goals, Streaks & Achievements:** Daily goal completion is derived strictly from persisted counts (live on-track status during the day, finalized at rollover), tracking consecutive days within target, best streak, consistency percentages, and milestone achievements with respectful WorkManager notifications.
 
 #### 5. More Tools (in Settings)
 Inherited system-level digital wellbeing tools remain accessible under **Settings → More tools**:

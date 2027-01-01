@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- INTERNET permission for Sign in with publik and Report a Bug -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- WRITE_SECURE_SETTINGS permission in order to enable/disable the accessibility service and grayscale mode -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -63,6 +66,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Getabreak"
         tools:targetApi="31">
+        <activity
+            android:name=".ReportActivity"
+            android:autoRemoveFromRecents="true"
+            android:exported="false"
+            android:label="@string/publik_report_a_bug"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

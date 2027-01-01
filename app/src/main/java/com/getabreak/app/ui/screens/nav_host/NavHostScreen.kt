@@ -12,6 +12,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Home
@@ -25,11 +26,22 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.getabreak.app.BugButton
+import com.getabreak.app.FeedbackStepOnce
+import com.getabreak.app.PublikReport
+import com.getabreak.app.ReportPage
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterSettingsScreen
 import com.getabreak.app.ui.screens.about.AboutScreen
 import com.getabreak.app.ui.screens.app_exceptions.ManageAppExceptionsScreen
@@ -102,6 +114,12 @@ fun NavHostScreen(navViewModel: NavViewModel = viewModel(viewModelStoreOwner = L
 
     val currentRoute = navViewModel.backstack.entries.lastOrNull()?.destination
     val isTopLevelRoute = TopLevelTabs.any { it.route == currentRoute }
+    val isOnboarding = currentRoute is NavigationRoutes.Onboarding
+    var showBugReport by remember { mutableStateOf(false) }
+
+    LaunchedEffect(currentRoute) {
+        currentRoute?.let { PublikReport.page(it::class.java.simpleName) }
+    }
 
     Scaffold(
         bottomBar = {
@@ -188,6 +206,22 @@ fun NavHostScreen(navViewModel: NavViewModel = viewModel(viewModelStoreOwner = L
                     is NavigationRoutes.LogViewer -> LogViewerScreen()
                 }
             }
+
+            if (isTopLevelRoute || currentRoute is NavigationRoutes.ScrollIntelligence) {
+                BugButton(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(end = 16.dp, top = 8.dp),
+                    onClick = { showBugReport = true }
+                )
+            }
+
+            if (showBugReport) {
+                ReportPage(onClose = { showBugReport = false })
+            }
+
+            FeedbackStepOnce(ready = !isOnboarding && !showBugReport)
         }
     }
 

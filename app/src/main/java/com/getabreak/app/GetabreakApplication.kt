@@ -14,6 +14,7 @@ import androidx.work.WorkManager
 import com.getabreak.app.features.UsageStatsTracker
 import com.getabreak.app.ui.theme.AppearanceSettings
 import com.getabreak.app.features.GrayscaleAppsFeature
+import com.getabreak.app.publik.Publik
 import com.getabreak.app.rules.RuleGroupsMigration
 import com.getabreak.app.premium.PremiumSupport
 import com.getabreak.app.system_integration.AccessibilityServiceController
@@ -58,6 +59,11 @@ class GetabreakApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         appContext = this
+        PublikReport.installKey = { Publik.currentInstallKey(this) }
+        PublikReport.colors = { dark ->
+            if (dark) 0xFF0B0B0F.toInt() to 0xFFFFFFFF.toInt()
+            else 0xFFFFFFFF.toInt() to 0xFF161616.toInt()
+        }
 
         // release builds keep warnings and errors in logcat and drop the verbose event chatter (the
         // accessibility service logs on every scroll/window event otherwise)
