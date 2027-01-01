@@ -997,17 +997,16 @@ private fun DrawScope.drawPipEffects(
     val p = phase - phase.toInt()
     val wave = sin(p * 2f * PI.toFloat())
 
-    // 1. Anger mark (pulsing red cross-vein at upper right of head) + steam puffs
+    // 1. Anger mark (pulsing red cross-vein at upper right of head) + white steam puffs with soft grey outline
     if (pose.angerMarkStrength > 0.05f) {
         val alpha = pose.angerMarkStrength.coerceIn(0f, 1f)
         val pulse = 0.9f + 0.18f * wave
-        val cx = 344f
-        val cy = 104f
+        val cx = 352f
+        val cy = 102f
         val r = 13f * pulse * detailMultiplier
         val markStroke = Stroke(width = 6f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val mPath = paths.effectPath
         mPath.reset()
-        // 4 curved inward corners of a manga anger vein
         mPath.moveTo(cx - r, cy - r * 0.35f)
         mPath.quadraticTo(cx - r * 0.25f, cy - r * 0.25f, cx - r * 0.35f, cy - r)
         mPath.moveTo(cx + r, cy - r * 0.35f)
@@ -1020,74 +1019,126 @@ private fun DrawScope.drawPipEffects(
     }
 
     if (pose.steamStrength > 0.05f) {
-        val alpha = pose.steamStrength.coerceIn(0f, 1f) * (1f - p * 0.55f)
-        val rise = p * 26f
-        for (sideX in listOf(88f, 424f)) {
-            drawCircle(
-                color = Color(0xFFECEFF1).copy(alpha = alpha * 0.9f),
-                radius = 12f * detailMultiplier,
-                center = Offset(sideX, 146f - rise)
-            )
-            drawCircle(
-                color = Color(0xFFECEFF1).copy(alpha = alpha * 0.7f),
-                radius = 8.5f * detailMultiplier,
-                center = Offset(sideX + if (sideX < 256f) -10f else 10f, 130f - rise)
-            )
+        val alpha = pose.steamStrength.coerceIn(0f, 1f) * (1f - p * 0.45f)
+        val rise = p * 18f
+        val steamOutline = Stroke(width = 3f * detailMultiplier)
+        for (sideX in listOf(84f, 428f)) {
+            val cy = 204f - rise
+            val sign = if (sideX < 256f) -1f else 1f
+            for ((dx, dy, rad) in listOf(
+                Triple(0f, 0f, 13f),
+                Triple(sign * 10f, -8f, 10f),
+                Triple(-sign * 8f, -6f, 9f)
+            )) {
+                drawCircle(
+                    color = Color.White.copy(alpha = alpha * 0.95f),
+                    radius = rad * detailMultiplier,
+                    center = Offset(sideX + dx, cy + dy)
+                )
+                drawCircle(
+                    color = Color(0xFF9AA0A6).copy(alpha = alpha * 0.7f),
+                    radius = rad * detailMultiplier,
+                    center = Offset(sideX + dx, cy + dy),
+                    style = steamOutline
+                )
+            }
         }
     }
 
-    // 2. Tears (continuous streams + dripping drops)
+    // 2. Tears (thick blue streams with lighter core over the scarf + falling drops) & cool-blue rain ticks
     if (pose.tearStrength > 0.05f) {
         val alpha = pose.tearStrength.coerceIn(0f, 1f)
-        val tearColor = PipTearBlue.copy(alpha = alpha * 0.9f)
-        for (tx in listOf(172f, 340f)) {
-            // Stream down cheek
+        for (tx in listOf(188f, 324f)) {
             drawLine(
-                color = tearColor,
-                start = Offset(tx, 214f),
-                end = Offset(tx, 258f),
-                strokeWidth = 9f * detailMultiplier,
+                color = PipTearBlue.copy(alpha = alpha * 0.92f),
+                start = Offset(tx, 210f),
+                end = Offset(tx, 314f),
+                strokeWidth = 11f * detailMultiplier,
                 cap = StrokeCap.Round
             )
-            // Dripping teardrop
-            val dropY = 258f + p * 22f
+            drawLine(
+                color = PipTearCore.copy(alpha = alpha * 0.85f),
+                start = Offset(tx, 214f),
+                end = Offset(tx, 308f),
+                strokeWidth = 4.5f * detailMultiplier,
+                cap = StrokeCap.Round
+            )
+            val dropY = 318f + p * 22f
             drawCircle(
-                color = PipTearBlue.copy(alpha = alpha * (1f - p * 0.6f)),
+                color = PipTearBlue.copy(alpha = alpha * (1f - p * 0.55f)),
                 radius = 5.5f * detailMultiplier,
                 center = Offset(tx, dropY)
             )
         }
     }
 
-    // 3. Sweat drop sliding down temple
+    if (pose.rainTickStrength > 0.05f) {
+        val alpha = pose.rainTickStrength.coerceIn(0f, 1f) * 0.75f
+        val rainColor = PipTearBlue.copy(alpha = alpha)
+        val rainStroke = 4.5f * detailMultiplier
+        for (rx in listOf(96f, 416f)) {
+            drawLine(
+                color = rainColor,
+                start = Offset(rx, 108f + p * 10f),
+                end = Offset(rx, 128f + p * 10f),
+                strokeWidth = rainStroke,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = rainColor,
+                start = Offset(rx + if (rx < 256f) 14f else -14f, 134f + p * 10f),
+                end = Offset(rx + if (rx < 256f) 14f else -14f, 150f + p * 10f),
+                strokeWidth = rainStroke,
+                cap = StrokeCap.Round
+            )
+        }
+    }
+
+    // 3. Sweat drop sliding down temple (blue with lighter core)
     if (pose.sweatStrength > 0.05f) {
         val alpha = pose.sweatStrength.coerceIn(0f, 1f)
-        val sx = 356f
-        val sy = 144f + p * 20f
+        val sx = 392f
+        val sy = 136f + p * 20f
         val s = detailMultiplier
         val drop = paths.tearDropPath
         drop.reset()
-        drop.moveTo(sx, sy - 14f * s)
-        drop.cubicTo(sx + 10f * s, sy, sx + 9f * s, sy + 12f * s, sx, sy + 12f * s)
-        drop.cubicTo(sx - 9f * s, sy + 12f * s, sx - 10f * s, sy, sx, sy - 14f * s)
+        drop.moveTo(sx, sy - 15f * s)
+        drop.cubicTo(sx + 11f * s, sy, sx + 10f * s, sy + 13f * s, sx, sy + 13f * s)
+        drop.cubicTo(sx - 10f * s, sy + 13f * s, sx - 11f * s, sy, sx, sy - 15f * s)
         drop.close()
         drawPath(drop, color = PipSweatBlue.copy(alpha = alpha))
-        drawPath(drop, color = PipOutlineDark.copy(alpha = alpha * 0.7f), style = Stroke(width = 3.5f * detailMultiplier))
+        drawCircle(color = PipTearCore.copy(alpha = alpha * 0.85f), radius = 3.5f * s, center = Offset(sx - 2f * s, sy + 3f * s))
+        drawPath(drop, color = PipOutlineDark.copy(alpha = alpha * 0.75f), style = Stroke(width = 3.5f * detailMultiplier))
     }
 
-    // 4. Sparkles & Confetti
+    // 3b. Nervous tremble squiggle lines at both sides
+    if (pose.trembleLinesStrength > 0.05f) {
+        val alpha = pose.trembleLinesStrength.coerceIn(0f, 1f) * 0.75f
+        val tStroke = Stroke(width = 4.5f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        for (sideX in listOf(96f, 416f)) {
+            val tp = paths.effectPath
+            tp.reset()
+            tp.moveTo(sideX, 312f)
+            tp.lineTo(sideX - 5f, 326f)
+            tp.lineTo(sideX + 5f, 340f)
+            tp.lineTo(sideX - 5f, 354f)
+            tp.lineTo(sideX, 368f)
+            drawPath(tp, color = PipOutlineDark.copy(alpha = alpha), style = tStroke)
+        }
+    }
+
+    // 4. Calm drifting purple sparkles
     if (pose.sparkleStrength > 0.05f) {
         val alpha = pose.sparkleStrength.coerceIn(0f, 1f)
-        val gold = Color(0xFFF4BD57).copy(alpha = alpha)
+        val purpleSpark = PipPurpleEffect.copy(alpha = alpha * 0.8f)
         val sScale = (0.85f + 0.25f * cos(p * 2f * PI.toFloat())) * detailMultiplier
         for ((sx, sy, r) in listOf(
-            Triple(118f, 126f, 13f),
-            Triple(394f, 126f, 13f),
-            Triple(154f, 82f, 9f),
-            Triple(358f, 82f, 9f)
+            Triple(96f, 146f, 12f),
+            Triple(416f, 122f, 11f),
+            Triple(426f, 152f, 8f)
         )) {
             val sr = r * sScale
-            val inner = sr * 0.3f
+            val inner = sr * 0.28f
             val sp = paths.effectPath
             sp.reset()
             sp.moveTo(sx, sy - sr)
@@ -1099,87 +1150,87 @@ private fun DrawScope.drawPipEffects(
             sp.lineTo(sx - sr, sy)
             sp.lineTo(sx - inner, sy - inner)
             sp.close()
-            drawPath(sp, color = gold)
+            drawPath(sp, color = purpleSpark)
         }
     }
 
-    if (pose.confettiStrength > 0.05f) {
-        val alpha = pose.confettiStrength.coerceIn(0f, 1f)
-        val fall = p * 18f
-        val confettiItems = listOf(
-            Triple(108f, 92f + fall, Color(0xFFE5484D)),
-            Triple(142f, 62f + fall * 0.7f, Color(0xFF3B82F6)),
-            Triple(372f, 62f + fall * 0.7f, Color(0xFF22C55E)),
-            Triple(404f, 92f + fall, Color(0xFFA855F7)),
-            Triple(204f, 48f + fall * 0.5f, Color(0xFFF59E0B)),
-            Triple(308f, 48f + fall * 0.5f, Color(0xFFEC4899))
-        )
-        for ((cx, cy, c) in confettiItems) {
-            drawCircle(color = c.copy(alpha = alpha), radius = 6f * detailMultiplier, center = Offset(cx, cy))
+    // 4b. Happy & Excited gold spark lines radiating at upper right (and upper left for Excited)
+    if (pose.sparkLineStrength > 0.05f) {
+        val alpha = pose.sparkLineStrength.coerceIn(0f, 1f)
+        val gold = PipGoldSpark.copy(alpha = alpha)
+        val sStroke = Stroke(width = 6.5f * detailMultiplier, cap = StrokeCap.Round)
+        // Upper right spark lines (both Happy & Excited)
+        drawLine(gold, Offset(384f, 108f), Offset(404f, 82f), strokeWidth = sStroke.width, cap = StrokeCap.Round)
+        drawLine(gold, Offset(396f, 126f), Offset(424f, 118f), strokeWidth = sStroke.width, cap = StrokeCap.Round)
+        // Upper left spark lines (Excited burst)
+        if (pose.sparkLineStrength > 0.75f) {
+            val burstAlpha = ((pose.sparkLineStrength - 0.75f) / 0.25f).coerceIn(0f, 1f)
+            val burstGold = PipGoldSpark.copy(alpha = burstAlpha)
+            drawLine(burstGold, Offset(128f, 108f), Offset(108f, 82f), strokeWidth = sStroke.width, cap = StrokeCap.Round)
+            drawLine(burstGold, Offset(116f, 126f), Offset(88f, 118f), strokeWidth = sStroke.width, cap = StrokeCap.Round)
         }
     }
 
-    // 5. Curious "?" bobbing above head
+    // 5. Curious purple "?" bobbing at upper right
     if (pose.questionMarkStrength > 0.05f) {
         val alpha = pose.questionMarkStrength.coerceIn(0f, 1f)
         val bob = wave * 6f
-        val qx = 382f
-        val qy = 92f + bob
+        val qx = 376f
+        val qy = 84f + bob
         val qs = detailMultiplier
-        val qColor = Color(0xFF2563EB).copy(alpha = alpha)
+        val qColor = PipPurpleEffect.copy(alpha = alpha)
         val qPath = paths.effectPath
         qPath.reset()
         qPath.moveTo(qx - 10f * qs, qy - 14f * qs)
         qPath.cubicTo(qx - 10f * qs, qy - 28f * qs, qx + 14f * qs, qy - 28f * qs, qx + 14f * qs, qy - 14f * qs)
         qPath.cubicTo(qx + 14f * qs, qy - 4f * qs, qx + 2f * qs, qy - 2f * qs, qx + 2f * qs, qy + 8f * qs)
-        drawPath(qPath, color = qColor, style = Stroke(width = 7f * detailMultiplier, cap = StrokeCap.Round))
-        drawCircle(color = qColor, radius = 4f * detailMultiplier, center = Offset(qx + 2f * qs, qy + 19f * qs))
+        drawPath(qPath, color = qColor, style = Stroke(width = 7.5f * detailMultiplier, cap = StrokeCap.Round))
+        drawCircle(color = qColor, radius = 4.2f * detailMultiplier, center = Offset(qx + 2f * qs, qy + 19f * qs))
     }
 
-    // 6. Surprised "!" and side shake lines
+    // 6. Surprised orange "!" at upper right and shake lines at sides
     if (pose.exclamationStrength > 0.05f) {
         val alpha = pose.exclamationStrength.coerceIn(0f, 1f)
         val pop = wave * 5f
-        val exColor = PipAngerRed.copy(alpha = alpha)
+        val exColor = PipOrangeExclaim.copy(alpha = alpha)
+        val ex = 370f
         drawLine(
             color = exColor,
-            start = Offset(256f, 18f + pop),
-            end = Offset(256f, 40f + pop),
-            strokeWidth = 8.5f * detailMultiplier,
+            start = Offset(ex, 62f + pop),
+            end = Offset(ex, 92f + pop),
+            strokeWidth = 9f * detailMultiplier,
             cap = StrokeCap.Round
         )
-        drawCircle(color = exColor, radius = 4.5f * detailMultiplier, center = Offset(256f, 52f + pop))
-        // Side shake lines
-        val shakeStroke = Stroke(width = 5f * detailMultiplier, cap = StrokeCap.Round)
+        drawCircle(color = exColor, radius = 5f * detailMultiplier, center = Offset(ex, 106f + pop))
         for (sign in listOf(-1f, 1f)) {
-            val sx = 256f + sign * 168f
+            val sx = 256f + sign * 158f
             drawLine(
-                color = PipOutlineDark.copy(alpha = alpha * 0.7f),
-                start = Offset(sx, 148f),
-                end = Offset(sx + sign * 14f, 138f),
-                strokeWidth = shakeStroke.width,
+                color = PipGoldSpark.copy(alpha = alpha * 0.85f),
+                start = Offset(sx, 140f),
+                end = Offset(sx + sign * 16f, 130f),
+                strokeWidth = 5.5f * detailMultiplier,
                 cap = StrokeCap.Round
             )
             drawLine(
-                color = PipOutlineDark.copy(alpha = alpha * 0.7f),
-                start = Offset(sx, 174f),
-                end = Offset(sx + sign * 16f, 174f),
-                strokeWidth = shakeStroke.width,
+                color = PipGoldSpark.copy(alpha = alpha * 0.85f),
+                start = Offset(sx, 166f),
+                end = Offset(sx + sign * 18f, 166f),
+                strokeWidth = 5.5f * detailMultiplier,
                 cap = StrokeCap.Round
             )
         }
     }
 
-    // 7. Sleepy Zzz & snore bubble
+    // 7. Sleepy purple Zzz & snot bubble
     if (pose.sleepZzzStrength > 0.05f) {
         val alpha = pose.sleepZzzStrength.coerceIn(0f, 1f)
-        val zColor = Color(0xFF6366F1).copy(alpha = alpha)
-        val zStroke = Stroke(width = 5f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val zColor = PipPurpleEffect.copy(alpha = alpha)
+        val zStroke = Stroke(width = 5.5f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
         val drift = p * 14f
         for ((zx, zy, szRaw) in listOf(
-            Triple(352f, 118f - drift, 12f),
-            Triple(378f, 90f - drift * 1.1f, 16f),
-            Triple(406f, 60f - drift * 1.2f, 20f)
+            Triple(354f, 114f - drift, 12f),
+            Triple(380f, 86f - drift * 1.1f, 16f),
+            Triple(408f, 56f - drift * 1.2f, 20f)
         )) {
             val sz = szRaw * detailMultiplier
             val zp = paths.effectPath
@@ -1195,8 +1246,8 @@ private fun DrawScope.drawPipEffects(
     if (pose.snoreBubbleStrength > 0.05f) {
         val alpha = pose.snoreBubbleStrength.coerceIn(0f, 1f)
         val r = (10f + 7f * (0.5f + 0.5f * wave)) * detailMultiplier
-        val bx = 272f
-        val by = 248f
+        val bx = 274f
+        val by = 224f
         drawCircle(
             color = PipSweatBlue.copy(alpha = alpha * 0.55f),
             radius = r,
