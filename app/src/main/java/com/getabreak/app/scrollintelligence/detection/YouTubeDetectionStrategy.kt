@@ -94,8 +94,8 @@ class YouTubeDetectionStrategy(
         }
 
         // Single-Activity tab switches into Shorts may not emit a Shorts window class name;
-        // a full-screen ViewPager without a non-short ID is treated as ESTIMATED Shorts.
-        if (viewId == null && isViewPager && isSingleItemPager) {
+        // a full-screen ViewPager or single-item RecyclerView pager without a non-short ID is treated as ESTIMATED Shorts.
+        if (viewId == null && isSingleItemPager && (isViewPager || "recycler" in lowerClass)) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = "yt_shorts_pager_fallback",

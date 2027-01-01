@@ -447,24 +447,34 @@ open class GetabreakAccessibilityService : AccessibilityService() {
             return
         }
         if (accessibilityEvent.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
+            val pkg = accessibilityEvent.packageName?.toString()
+            val isSupportedScrollPkg = pkg != null &&
+                com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(pkg)
             // every read of the source hands out a fresh copy of the node, and scrolling sends up
             // to ten events a second, so it is read once here and recycled (which still frees
-            // native memory below API 33). Without a source the event says too little to count.
-            val source = accessibilityEvent.source ?: return
-            if (AccessibilityEventUtil.isTextFieldScrollEvent(source)) {
+            // native memory below API 33). If source is null, still allow supported Scroll
+            // Intelligence packages to be evaluated via className / index fallback.
+            val source = accessibilityEvent.source
+            if (source == null && !isSupportedScrollPkg) {
+                return
+            }
+            if (source != null && AccessibilityEventUtil.isTextFieldScrollEvent(source)) {
                 source.recycle()
                 return
             }
             // the short-video pager a known app scrolls inside of counts as the surface, where
             // there is one, so a break on it is scoped to it (see ScrollSurfaces). Only looked
             // for while a group breaks up scrolling at all: the look costs calls into the app.
-            val pkg = accessibilityEvent.packageName?.toString()
-            val viewIdResourceName = ScrollSurfaces.surfaceOf(
-                this, pkg, source,
-                climb = BreakDoomScrollingFeature in FeaturesProvider.activeFeatures ||
-                    (pkg != null && com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(pkg))
-            )
-            source.recycle()
+            val viewIdResourceName = if (source != null) {
+                val found = ScrollSurfaces.surfaceOf(
+                    this, pkg, source,
+                    climb = BreakDoomScrollingFeature in FeaturesProvider.activeFeatures || isSupportedScrollPkg
+                )
+                source.recycle()
+                found
+            } else {
+                null
+            }
             // usage statistics and Scroll Intelligence are pure measurement and keep counting
             // independently of blocking or pause states
             if (pkg != null) {

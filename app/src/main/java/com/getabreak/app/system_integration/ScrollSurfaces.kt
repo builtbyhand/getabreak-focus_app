@@ -21,7 +21,7 @@ object ScrollSurfaces {
      * How many ancestors of a scrolled view without an id are looked at for a known one. A
      * ViewPager2 scrolls an inner list that has no id, and a pager can sit a level or two deeper.
      */
-    private const val MAX_CLIMB = 4
+    private const val MAX_CLIMB = 6
 
     /** How many scrolled views the climb's answer is remembered for, see [surfaceOf]. */
     private const val REMEMBERED_CLIMBS = 32

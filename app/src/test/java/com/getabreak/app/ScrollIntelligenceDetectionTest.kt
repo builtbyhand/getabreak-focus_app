@@ -287,6 +287,10 @@ class ScrollIntelligenceDetectionTest {
         assertTrue(res is StrategyResult.VideoDetected)
         assertEquals(DetectionConfidence.ESTIMATED, (res as StrategyResult.VideoDetected).confidence)
         assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+
+        // Full-screen single-item RecyclerView without ID in WatchWhileActivity -> ESTIMATED Shorts
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.YOUTUBE, viewId = null, className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 2, toIndex = 2, itemCount = 10))
+        assertEquals(2, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
     }
 
     @Test
