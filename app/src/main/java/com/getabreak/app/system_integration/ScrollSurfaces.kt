@@ -102,8 +102,12 @@ object ScrollSurfaces {
     }
 
     /** Whether [surfaceId] is a short-video pager of [packageName]. */
-    fun isShortVideoPager(context: Context, packageName: String, surfaceId: String?): Boolean =
-        surfaceId != null && tableOf(context)[packageName]?.contains(surfaceId) == true
+    fun isShortVideoPager(context: Context, packageName: String, surfaceId: String?): Boolean {
+        if (surfaceId == null) return false
+        val inRegistry = com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+            .findByPackage(packageName)?.knownPagerIds?.contains(surfaceId) == true
+        return inRegistry || tableOf(context)[packageName]?.contains(surfaceId) == true
+    }
 
     private fun tableOf(context: Context): Map<String, Set<String>> =
         table ?: load(context).also { table = it }

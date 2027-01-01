@@ -20,7 +20,5 @@
     <app package="app.morphe.android.youtube"><shortVideos id="id/reel_recycler" /></app>
     <app package="com.facebook.katana"><shortVideos id="id/reels_viewer_pager" /><shortVideos id="id/fb_shorts_viewer_pager" /></app>
     <app package="com.facebook.lite"><shortVideos id="id/reels_viewer_pager" /></app>
-    <app package="com.zhiliaoapp.musically"><shortVideos id="id/view_pager_layout_wrapper" /></app>
-    <app package="com.ss.android.ugc.trill"><shortVideos id="id/view_pager_layout_wrapper" /></app>
     <app package="com.snapchat.android"><shortVideos id="id/spotlight_container" /></app>
 </surfaces>
