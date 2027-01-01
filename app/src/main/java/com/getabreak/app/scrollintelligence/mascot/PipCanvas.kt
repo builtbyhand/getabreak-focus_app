@@ -46,116 +46,126 @@ private const val FACE_CENTER_X = 256f
 private const val FACE_CENTER_Y = 180f
 private const val RAD_TO_DEG = (180.0 / PI).toFloat()
 
-internal val PipCharcoalBody = Color(0xFF332F2E)
-internal val PipFlipperCharcoal = Color(0xFF474240)
-internal val PipRimHighlight = Color(0xFF635D5A)
-internal val PipOutlineDark = Color(0xFF221F1E)
-internal val PipCreamFace = Color(0xFFFFF8EA)
-internal val PipCreamBelly = Color(0xFFFFF8EA)
-internal val PipBellyShade = Color(0xFFF3E7D0)
-internal val PipBlushPink = Color(0xFFF7A9A0)
-internal val PipBeakUpper = Color(0xFFE68A24)
-internal val PipBeakOrange = Color(0xFFF5A33B)
-internal val PipBeakHighlight = Color(0xFFFFD08A)
-internal val PipMouthInterior = Color(0xFF7A2E3A)
-internal val PipTonguePink = Color(0xFFE8707A)
-internal val PipTearBlue = Color(0xFF7CC6F0)
-internal val PipSweatBlue = Color(0xFF9ED8F5)
+internal val PipCharcoalBody = Color(0xFF1E1A26)
+internal val PipFlipperCharcoal = Color(0xFF2D2838)
+internal val PipRimHighlight = Color(0xFF474056)
+internal val PipOutlineDark = Color(0xFF1B1626)
+internal val PipCreamFace = Color(0xFFFFF6E6)
+internal val PipCreamBelly = Color(0xFFFFF6E6)
+internal val PipBellyShade = Color(0xFFF3E7D2)
+internal val PipBlushPink = Color(0xFFF7A9B0)
+internal val PipBeakUpper = Color(0xFFE08C18)
+internal val PipBeakOrange = Color(0xFFF5A524)
+internal val PipBeakHighlight = Color(0xFFFFD27A)
+internal val PipMouthInterior = Color(0xFFE8543F)
+internal val PipTonguePink = Color(0xFFFF8A80)
+internal val PipScarfPurple = Color(0xFF5B3FC4)
+internal val PipScarfStripe = Color(0xFF7C5CD6)
+internal val PipTearBlue = Color(0xFF5AA9F0)
+internal val PipTearCore = Color(0xFFA6D8FF)
+internal val PipSweatBlue = Color(0xFF5AA9F0)
+internal val PipPurpleEffect = Color(0xFF6B4FD8)
+internal val PipOrangeExclaim = Color(0xFFF59E0B)
 internal val PipAngerRed = Color(0xFFE5484D)
-internal val PipEyeBlack = Color(0xFF18181B)
-internal val PipShadowColor = Color(0x24000000)
+internal val PipGoldSpark = Color(0xFFF6B93B)
+internal val PipEyeBlack = Color(0xFF181420)
+internal val PipShadowColor = Color(0x221B1626)
 
 private const val OUTLINE_WIDTH = 15f
 
 private class PipPaths {
-    // Round, chubby egg body wider at the bottom (~65% of body height), ~96% of head width
+    // Round chubby body (wider than tall at the base), neck hidden by scarf
     val body = Path().apply {
-        moveTo(168f, 258f)
-        cubicTo(140f, 294f, 128f, 348f, 134f, 386f)
-        cubicTo(140f, 434f, 188f, 452f, 256f, 452f)
-        cubicTo(324f, 452f, 372f, 434f, 378f, 386f)
-        cubicTo(384f, 348f, 372f, 294f, 344f, 258f)
+        moveTo(166f, 268f)
+        cubicTo(138f, 304f, 128f, 356f, 134f, 392f)
+        cubicTo(142f, 434f, 188f, 448f, 256f, 448f)
+        cubicTo(324f, 448f, 370f, 434f, 378f, 392f)
+        cubicTo(384f, 356f, 374f, 304f, 346f, 268f)
         close()
     }
 
-    // Large rounded oval belly filling most of the front
+    // Large cream belly oval
     val belly = Path().apply {
-        moveTo(256f, 282f)
-        cubicTo(186f, 282f, 156f, 328f, 160f, 384f)
-        cubicTo(164f, 428f, 204f, 442f, 256f, 442f)
-        cubicTo(308f, 442f, 348f, 428f, 352f, 384f)
-        cubicTo(356f, 328f, 326f, 282f, 256f, 282f)
+        moveTo(256f, 294f)
+        cubicTo(190f, 294f, 162f, 334f, 166f, 386f)
+        cubicTo(170f, 426f, 206f, 438f, 256f, 438f)
+        cubicTo(306f, 438f, 342f, 426f, 346f, 386f)
+        cubicTo(350f, 334f, 322f, 294f, 256f, 294f)
         close()
     }
 
-    // Short, thick, rounded paddle flippers (~55% length), attached ~35% below head line at (144, 318)
+    // Short rounded paddle flippers attached low at the sides of the body (y = 324)
     val leftWing = Path().apply {
-        moveTo(148f, 310f)
-        cubicTo(124f, 324f, 108f, 356f, 114f, 378f)
-        cubicTo(118f, 392f, 136f, 392f, 146f, 374f)
-        cubicTo(154f, 358f, 156f, 330f, 148f, 310f)
+        moveTo(146f, 318f)
+        cubicTo(120f, 330f, 106f, 360f, 114f, 380f)
+        cubicTo(120f, 394f, 138f, 392f, 146f, 376f)
+        cubicTo(154f, 360f, 154f, 336f, 146f, 318f)
         close()
     }
 
     val leftWingRim = Path().apply {
-        moveTo(142f, 318f)
-        cubicTo(124f, 330f, 114f, 356f, 118f, 374f)
+        moveTo(140f, 326f)
+        cubicTo(122f, 336f, 112f, 360f, 118f, 376f)
     }
 
     val rightWing = Path().apply {
-        moveTo(364f, 310f)
-        cubicTo(388f, 324f, 404f, 356f, 398f, 378f)
-        cubicTo(394f, 392f, 376f, 392f, 366f, 374f)
-        cubicTo(358f, 358f, 356f, 330f, 364f, 310f)
+        moveTo(366f, 318f)
+        cubicTo(392f, 330f, 406f, 360f, 398f, 380f)
+        cubicTo(392f, 394f, 374f, 392f, 366f, 376f)
+        cubicTo(358f, 360f, 358f, 336f, 366f, 318f)
         close()
     }
 
     val rightWingRim = Path().apply {
-        moveTo(370f, 318f)
-        cubicTo(388f, 330f, 398f, 356f, 394f, 374f)
+        moveTo(372f, 326f)
+        cubicTo(390f, 336f, 400f, 360f, 394f, 376f)
     }
 
-    // Chunky, wide, rounded orange feet (~1.4x larger), clearly visible at 48dp
+    // Chunky orange feet with 3 toe lines
     val leftFoot = Path().apply {
-        moveTo(176f, 432f)
-        cubicTo(146f, 440f, 138f, 468f, 158f, 478f)
-        cubicTo(182f, 486f, 228f, 484f, 242f, 468f)
-        cubicTo(248f, 456f, 238f, 436f, 218f, 430f)
-        cubicTo(202f, 427f, 186f, 429f, 176f, 432f)
+        moveTo(176f, 434f)
+        cubicTo(150f, 442f, 144f, 466f, 162f, 474f)
+        cubicTo(184f, 482f, 226f, 480f, 238f, 466f)
+        cubicTo(244f, 456f, 234f, 438f, 216f, 432f)
+        cubicTo(202f, 429f, 186f, 431f, 176f, 434f)
         close()
     }
 
     val rightFoot = Path().apply {
-        moveTo(336f, 432f)
-        cubicTo(366f, 440f, 374f, 468f, 354f, 478f)
-        cubicTo(330f, 486f, 284f, 484f, 270f, 468f)
-        cubicTo(264f, 456f, 274f, 436f, 294f, 430f)
-        cubicTo(310f, 427f, 326f, 429f, 336f, 432f)
+        moveTo(336f, 434f)
+        cubicTo(362f, 442f, 368f, 466f, 350f, 474f)
+        cubicTo(328f, 482f, 286f, 480f, 274f, 466f)
+        cubicTo(268f, 456f, 278f, 438f, 296f, 432f)
+        cubicTo(310f, 429f, 326f, 431f, 336f, 434f)
         close()
     }
 
-    // Smooth round head with no ear-like side bumps
+    // Big round head (~52% of total height) with tiny curved cowlick tuft on top
     val head = Path().apply {
-        moveTo(256f, 64f)
-        cubicTo(334f, 64f, 384f, 114f, 384f, 184f)
-        cubicTo(384f, 252f, 334f, 294f, 256f, 294f)
-        cubicTo(178f, 294f, 128f, 252f, 128f, 184f)
-        cubicTo(128f, 114f, 178f, 64f, 256f, 64f)
+        moveTo(256f, 68f)
+        // Small curved cowlick tuft (2 feathers)
+        cubicTo(250f, 50f, 260f, 40f, 268f, 46f)
+        cubicTo(264f, 56f, 268f, 62f, 274f, 68f)
+        cubicTo(282f, 56f, 292f, 52f, 294f, 58f)
+        cubicTo(288f, 64f, 284f, 68f, 282f, 70f)
+        // Right side of head
+        cubicTo(346f, 78f, 386f, 124f, 386f, 186f)
+        cubicTo(386f, 250f, 338f, 288f, 256f, 288f)
+        // Left side of head
+        cubicTo(174f, 288f, 126f, 250f, 126f, 186f)
+        cubicTo(126f, 122f, 172f, 72f, 256f, 68f)
         close()
     }
 
+    // Rounded cream face with shallow heart-shaped top edge
     val faceLobes = Path().apply {
-        // Pronounced penguin forehead notch coming down between the eyes to (256, 190),
-        // framing wide-set big eyes with clear cream cheeks
-        moveTo(256f, 190f)
-        // Right lobe arch over right eye
-        cubicTo(268f, 126f, 326f, 118f, 358f, 148f)
-        cubicTo(380f, 170f, 378f, 228f, 356f, 260f)
-        cubicTo(334f, 286f, 294f, 288f, 256f, 288f)
-        // Left lobe bottom-to-top
-        cubicTo(218f, 288f, 178f, 286f, 156f, 260f)
-        cubicTo(134f, 228f, 132f, 170f, 154f, 148f)
-        cubicTo(186f, 118f, 244f, 126f, 256f, 190f)
+        moveTo(256f, 152f)
+        cubicTo(278f, 126f, 324f, 124f, 348f, 148f)
+        cubicTo(368f, 168f, 368f, 224f, 346f, 256f)
+        cubicTo(324f, 282f, 290f, 284f, 256f, 284f)
+        cubicTo(222f, 284f, 188f, 282f, 166f, 256f)
+        cubicTo(144f, 224f, 144f, 168f, 164f, 148f)
+        cubicTo(188f, 124f, 234f, 126f, 256f, 152f)
         close()
     }
 
@@ -326,11 +336,11 @@ fun PipCanvas(
                     )
                 }
 
-                // Shoulder-mounted paddle flippers (~35% below head line)
+                // Shoulder-mounted paddle flippers
                 drawWing(
                     path = paths.leftWing,
                     rimPath = paths.leftWingRim,
-                    pivot = Offset(144f, 318f),
+                    pivot = Offset(144f, 324f),
                     raiseY = pose.leftWingRaiseY,
                     rotationRad = pose.leftWingRotationRad,
                     outlineStroke = outlineStroke,
@@ -339,7 +349,7 @@ fun PipCanvas(
                 drawWing(
                     path = paths.rightWing,
                     rimPath = paths.rightWingRim,
-                    pivot = Offset(368f, 318f),
+                    pivot = Offset(368f, 324f),
                     raiseY = pose.rightWingRaiseY,
                     rotationRad = pose.rightWingRotationRad,
                     outlineStroke = outlineStroke,
@@ -347,8 +357,8 @@ fun PipCanvas(
                 )
 
                 // Body + belly with soft inner shade at the bottom
-                drawPath(paths.body, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
-                drawPath(paths.body, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
+                drawPath(paths.body, color = if (silhouetteOnly) PipOutlineDark else PipCharcoalBody)
+                drawPath(paths.body, color = PipOutlineDark, style = outlineStroke)
                 if (!silhouetteOnly) {
                     drawPath(paths.belly, color = PipCreamBelly)
                     clipPath(paths.belly) {
@@ -368,7 +378,7 @@ fun PipCanvas(
                         pivot = Offset(HEAD_CENTER_X, HEAD_CENTER_Y)
                     )
                 }) {
-                    drawPath(paths.head, color = if (silhouetteOnly) Color.Black else PipCharcoalBody)
+                    drawPath(paths.head, color = if (silhouetteOnly) PipOutlineDark else PipCharcoalBody)
                     if (!silhouetteOnly) {
                         drawPath(paths.faceLobes, color = facePatchColor)
                         // Soft translucent flush over cheek and brow area (alpha at most 0.25)
@@ -493,7 +503,7 @@ private fun DrawScope.drawWing(
         translate(left = 0f, top = raiseY)
         rotate(degrees = rotationRad * RAD_TO_DEG, pivot = pivot)
     }) {
-        drawPath(path, color = if (silhouetteOnly) Color.Black else PipFlipperCharcoal)
+        drawPath(path, color = if (silhouetteOnly) PipOutlineDark else PipFlipperCharcoal)
         if (!silhouetteOnly) {
             drawPath(
                 rimPath,
@@ -501,7 +511,7 @@ private fun DrawScope.drawWing(
                 style = Stroke(width = 4.5f, cap = StrokeCap.Round)
             )
         }
-        drawPath(path, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
+        drawPath(path, color = PipOutlineDark, style = outlineStroke)
     }
 }
 
@@ -513,8 +523,8 @@ private fun DrawScope.drawFoot(
     showToes: Boolean,
     silhouetteOnly: Boolean
 ) {
-    drawPath(path, color = if (silhouetteOnly) Color.Black else PipBeakOrange)
-    drawPath(path, color = if (silhouetteOnly) Color.Black else PipOutlineDark, style = outlineStroke)
+    drawPath(path, color = if (silhouetteOnly) PipOutlineDark else PipBeakOrange)
+    drawPath(path, color = PipOutlineDark, style = outlineStroke)
     if (!showToes) return
     val toeStrokeWidth = 6f
     for (i in 0..2) {
