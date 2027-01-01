@@ -7,11 +7,12 @@ import android.os.SystemClock
  * swiping on one surface; it ends after [GAP_MS] without a swipe, or when the swiping moves to
  * another surface.
  *
- * A video counts when the pager reports a higher first visible position than before, which the
- * list widgets do, so the many events of one swipe's momentum count once. A pager that reports no
- * position counts one video per forward swipe instead, the events closer together than
- * [BURST_SPACING_MS] taken as one swipe. Swiping back counts nothing either way: that is watching
- * again, not moving on.
+ * A video counts when the pager moves forward past the highest index already counted ([Run.maxIndex]),
+ * so momentum events and back-and-forth swiping never double count. If `fromIndex` is present
+ * but stays constant across forward non-zero-delta events at least [CONSTANT_INDEX_SPACING_MS]
+ * apart, the run switches to swipe-burst counting after 2 such events. A pager that reports no
+ * position (`fromIndex < 0`) counts one video per forward swipe spaced at least [BURST_SPACING_MS]
+ * apart. Backward swipes never count.
  */
 class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealtime() }) {
     /**
@@ -28,7 +29,11 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
 
     private class Run(val surfaceId: String, val startMs: Long) {
         var lastEventMs = startMs
-        var lastIndex = -1
+        var maxIndex = -1
+        var firstEventCounted = false
+        var constantIndexSwipes = 0
+        var lastConstantSwipeMs = startMs
+        var useSwipeBurstFallback = false
 
         /** Far enough back that the first forward event of the run is a swipe of its own. */
         var lastSwipeMs = startMs - BURST_SPACING_MS
@@ -42,13 +47,15 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
      * @param fromIndex the pager's first visible position after the event, or -1 where it reports
      * none
      * @param forward whether the event moved on rather than back
+     * @param scrollDeltaY vertical scroll delta in pixels/units (non-zero indicates actual motion)
      */
     @Synchronized
     fun onScrollEvent(
         packageName: String,
         surfaceId: String,
         fromIndex: Int,
-        forward: Boolean
+        forward: Boolean,
+        scrollDeltaY: Int = 1
     ): Snapshot {
         val now = nowMs()
         var run = runs[packageName]
@@ -59,13 +66,45 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
         }
         run.lastEventMs = now
         val beforeVideos = run.videos
-        if (fromIndex >= 0) {
-            if (run.lastIndex >= 0 && fromIndex > run.lastIndex) run.videos++
-            run.lastIndex = fromIndex
+
+        if (fromIndex >= 0 && !run.useSwipeBurstFallback) {
+            when {
+                run.maxIndex < 0 -> {
+                    run.maxIndex = fromIndex
+                    run.lastConstantSwipeMs = now
+                    if (fromIndex >= 1 && forward) {
+                        run.videos++
+                        run.firstEventCounted = true
+                        run.lastSwipeMs = now
+                    }
+                }
+                fromIndex > run.maxIndex -> {
+                    val isInitialMomentum =
+                        run.firstEventCounted && run.videos == 1 && (now - run.startMs) < INITIAL_MOMENTUM_MS
+                    run.maxIndex = fromIndex
+                    run.constantIndexSwipes = 0
+                    if (!isInitialMomentum && forward) {
+                        run.videos++
+                        run.lastSwipeMs = now
+                    }
+                }
+                fromIndex == run.maxIndex && forward && scrollDeltaY != 0 -> {
+                    if (now - run.lastConstantSwipeMs >= CONSTANT_INDEX_SPACING_MS) {
+                        run.constantIndexSwipes++
+                        run.lastConstantSwipeMs = now
+                        if (run.constantIndexSwipes >= 2) {
+                            run.useSwipeBurstFallback = true
+                            run.lastSwipeMs = now
+                            run.videos++
+                        }
+                    }
+                }
+            }
         } else if (forward && now - run.lastSwipeMs >= BURST_SPACING_MS) {
             run.lastSwipeMs = now
             run.videos++
         }
+
         return Snapshot(now - run.startMs, run.videos, fresh, newVideos = run.videos - beforeVideos)
     }
 
@@ -79,7 +118,13 @@ class ShortVideoRuns(private val nowMs: () -> Long = { SystemClock.elapsedRealti
         /** A pause this long without a swipe ends the run. */
         const val GAP_MS = 45_000L
 
-        /** Events closer together than this belong to one swipe. */
-        const val BURST_SPACING_MS = 800L
+        /** Events closer than this are one swipe's momentum when no position is reported. */
+        const val BURST_SPACING_MS = 600L
+
+        /** Minimum gap between constant-index forward swipes before switching to burst mode. */
+        const val CONSTANT_INDEX_SPACING_MS = 800L
+
+        /** Window in which an index advance after a `fromIndex >= 1` start is treated as the same swipe's momentum. */
+        private const val INITIAL_MOMENTUM_MS = 250L
     }
 }

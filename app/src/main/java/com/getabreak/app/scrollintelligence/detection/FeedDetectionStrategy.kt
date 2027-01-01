@@ -60,7 +60,8 @@ internal fun evaluatePagerWithRuns(
         packageName = packageName,
         surfaceId = surfaceKey,
         fromIndex = signal.fromIndex,
-        forward = signal.isForward
+        forward = signal.isForward,
+        scrollDeltaY = signal.scrollDeltaY
     )
     return if (snapshot.newVideos > 0) {
         StrategyResult.VideoDetected(
