@@ -4,7 +4,11 @@ import com.getabreak.app.data.DailyGoal
 import com.getabreak.app.scrollintelligence.model.DetectionState
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterConfig
+import com.getabreak.app.scrollintelligence.overlay.FloatingCounterState
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterStateMapper
+import com.getabreak.app.scrollintelligence.overlay.buildFloatingCounterContentDescription
+import com.getabreak.app.scrollintelligence.overlay.floatingCounterFontSize
+import com.getabreak.app.scrollintelligence.overlay.formatFloatingCounterCount
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -179,5 +183,37 @@ class FloatingCounterTest {
         )
         assertEquals(840, x2)
         assertEquals(500, y2)
+    }
+
+    @Test
+    fun `pill formats numbers compactly and shrinks font for 3 and 4 plus digits`() {
+        assertEquals("0", formatFloatingCounterCount(0))
+        assertEquals("8", formatFloatingCounterCount(8))
+        assertEquals("99", formatFloatingCounterCount(99))
+        assertEquals("100", formatFloatingCounterCount(100))
+        assertEquals("999", formatFloatingCounterCount(999))
+        assertEquals("1k", formatFloatingCounterCount(1000))
+        assertEquals("1.2k", formatFloatingCounterCount(1234))
+        assertEquals("12k", formatFloatingCounterCount(12345))
+
+        assertTrue(floatingCounterFontSize("8").value > floatingCounterFontSize("100").value)
+        assertTrue(floatingCounterFontSize("999").value > floatingCounterFontSize("1.2k").value)
+    }
+
+    @Test
+    fun `accessibility description preserves full count target and app name`() {
+        val withTarget = FloatingCounterState(
+            activeAppName = "Instagram",
+            activeAppCount = 8,
+            activeAppTarget = 300
+        )
+        assertEquals("8 of 300 Reels on Instagram", buildFloatingCounterContentDescription(withTarget))
+
+        val withoutTarget = FloatingCounterState(
+            activeAppName = "YouTube",
+            activeAppCount = 45,
+            activeAppTarget = null
+        )
+        assertEquals("45 Reels on YouTube", buildFloatingCounterContentDescription(withoutTarget))
     }
 }

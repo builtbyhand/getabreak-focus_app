@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,20 +39,50 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
 import com.getabreak.app.scrollintelligence.mascot.moodAccentColor
 import com.getabreak.app.scrollintelligence.mascot.moodBackdropColor
 import com.getabreak.app.ui.theme.GetabreakTheme
 
+internal fun formatFloatingCounterCount(count: Int): String {
+    val safe = count.coerceAtLeast(0)
+    return when {
+        safe < 1000 -> safe.toString()
+        safe < 10_000 -> {
+            val thousands = safe / 1000
+            val tenths = (safe % 1000) / 100
+            if (tenths == 0) "${thousands}k" else "$thousands.${tenths}k"
+        }
+        else -> "${safe / 1000}k"
+    }
+}
+
+internal fun floatingCounterFontSize(formattedCount: String): TextUnit = when {
+    formattedCount.length <= 2 -> 14.sp
+    formattedCount.length == 3 -> 12.5.sp
+    else -> 11.sp
+}
+
+internal fun buildFloatingCounterContentDescription(state: FloatingCounterState): String {
+    val targetPart = state.activeAppTarget?.let { " of $it" } ?: ""
+    val appPart = state.activeAppName?.let { " on $it" } ?: ""
+    return "${state.activeAppCount}$targetPart Reels$appPart"
+}
+
 /**
  * Draggable floating counter overlay for Scroll Intelligence.
  *
  * - [FloatingCounterSize.LARGE]: Filled mood-tinted circle holding Pip (zoomed in on the face)
- *   with an overlapping outlined rounded pill counter beneath its bottom edge.
- * - [FloatingCounterSize.SMALL]: Compact outlined pill counter only.
+ *   with an overlapping number-only pill no wider than the circle beneath its bottom edge.
+ * - [FloatingCounterSize.SMALL]: Compact number-only pill.
  */
 @Composable
 fun FloatingCounterOverlayContent(
@@ -74,15 +106,16 @@ fun FloatingCounterOverlayContent(
             label = "floatingCounterMoodBackdrop"
         )
 
-        val primaryCountText = if (state.activeAppTarget != null && state.showDailyTargetProgress) {
-            "${state.activeAppCount} / ${state.activeAppTarget}"
-        } else {
-            "${state.activeAppCount}"
-        }
+        val primaryCountText = formatFloatingCounterCount(state.activeAppCount)
+        val countFontSize = floatingCounterFontSize(primaryCountText)
+        val accessibilityText = buildFloatingCounterContentDescription(state)
 
         Layout(
             modifier = modifier
                 .alpha(state.opacity.coerceIn(0.45f, 1.0f))
+                .semantics(mergeDescendants = true) {
+                    contentDescription = accessibilityText
+                }
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragEnd = onDragEnd,
@@ -112,9 +145,14 @@ fun FloatingCounterOverlayContent(
                 }
             }
 
+            val pillWidthModifier = if (state.isExpanded) {
+                Modifier.widthIn(min = 64.dp, max = 168.dp)
+            } else {
+                Modifier.width(64.dp)
+            }
+
             Surface(
-                modifier = Modifier
-                    .widthIn(min = 84.dp, max = 216.dp)
+                modifier = pillWidthModifier
                     .clickable(onClick = onToggleExpand),
                 shape = RoundedCornerShape(24.dp),
                 color = colors.surfaceContainerHigh,
@@ -128,37 +166,39 @@ fun FloatingCounterOverlayContent(
                             color = moodAccent.copy(alpha = 0.75f),
                             shape = RoundedCornerShape(24.dp)
                         )
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(
+                            horizontal = if (state.isExpanded) 12.dp else 6.dp,
+                            vertical = 6.dp
+                        ),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.Center
                     ) {
                         if (state.size == FloatingCounterSize.SMALL) {
                             Box(
                                 modifier = Modifier
-                                    .size(8.dp)
+                                    .size(6.dp)
                                     .clip(CircleShape)
                                     .background(moodAccent)
                             )
+                            Spacer(modifier = Modifier.width(4.dp))
                         }
                         Text(
                             text = primaryCountText,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontSize = countFontSize,
+                                fontFeatureSettings = "tnum"
+                            ),
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface,
-                            maxLines = 1
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip
                         )
-                        state.activeAppName?.let { appName ->
-                            Text(
-                                text = appName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
                     }
 
                     AnimatedVisibility(
