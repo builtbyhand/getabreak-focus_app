@@ -372,25 +372,32 @@ fun PipCanvas(
                     )
                 }
 
-                // Shoulder-mounted paddle flippers
-                drawWing(
-                    path = paths.leftWing,
-                    rimPath = paths.leftWingRim,
-                    pivot = Offset(144f, 324f),
-                    raiseY = pose.leftWingRaiseY,
-                    rotationRad = pose.leftWingRotationRad,
-                    outlineStroke = outlineStroke,
-                    silhouetteOnly = silhouetteOnly
-                )
-                drawWing(
-                    path = paths.rightWing,
-                    rimPath = paths.rightWingRim,
-                    pivot = Offset(368f, 324f),
-                    raiseY = pose.rightWingRaiseY,
-                    rotationRad = pose.rightWingRotationRad,
-                    outlineStroke = outlineStroke,
-                    silhouetteOnly = silhouetteOnly
-                )
+                val leftInFront = pose.leftWingRotationRad > 0.35f && !silhouetteOnly
+                val rightInFront = pose.rightWingRotationRad < -0.35f && !silhouetteOnly
+
+                // Shoulder-mounted paddle flippers (behind body when outward/downward)
+                if (!leftInFront) {
+                    drawWing(
+                        path = paths.leftWing,
+                        rimPath = paths.leftWingRim,
+                        pivot = Offset(144f, 324f),
+                        raiseY = pose.leftWingRaiseY,
+                        rotationRad = pose.leftWingRotationRad,
+                        outlineStroke = outlineStroke,
+                        silhouetteOnly = silhouetteOnly
+                    )
+                }
+                if (!rightInFront) {
+                    drawWing(
+                        path = paths.rightWing,
+                        rimPath = paths.rightWingRim,
+                        pivot = Offset(368f, 324f),
+                        raiseY = pose.rightWingRaiseY,
+                        rotationRad = pose.rightWingRotationRad,
+                        outlineStroke = outlineStroke,
+                        silhouetteOnly = silhouetteOnly
+                    )
+                }
 
                 // Body + belly with soft inner shade at the bottom
                 drawPath(paths.body, color = if (silhouetteOnly) PipOutlineDark else PipCharcoalBody)
@@ -411,6 +418,30 @@ fun PipCanvas(
                         bunchScale = pose.scarfBunchScale,
                         outlineStroke = outlineStroke,
                         showEmblem = showScarfEmblem
+                    )
+                }
+
+                // Inward-tucked flippers (Curious chin, Sleepy belly, Nervous cheeks)
+                if (leftInFront) {
+                    drawWing(
+                        path = paths.leftWing,
+                        rimPath = paths.leftWingRim,
+                        pivot = Offset(144f, 324f),
+                        raiseY = pose.leftWingRaiseY,
+                        rotationRad = pose.leftWingRotationRad,
+                        outlineStroke = outlineStroke,
+                        silhouetteOnly = false
+                    )
+                }
+                if (rightInFront) {
+                    drawWing(
+                        path = paths.rightWing,
+                        rimPath = paths.rightWingRim,
+                        pivot = Offset(368f, 324f),
+                        raiseY = pose.rightWingRaiseY,
+                        rotationRad = pose.rightWingRotationRad,
+                        outlineStroke = outlineStroke,
+                        silhouetteOnly = false
                     )
                 }
 

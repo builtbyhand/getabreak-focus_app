@@ -82,6 +82,9 @@ data class PipPose(
     val tearStrength: Float = 0f,
     val sweatStrength: Float = 0f,
     val sparkleStrength: Float = 0f,
+    val sparkLineStrength: Float = 0f,
+    val rainTickStrength: Float = 0f,
+    val trembleLinesStrength: Float = 0f,
     val confettiStrength: Float = 0f,
     val sleepZzzStrength: Float = 0f,
     val snoreBubbleStrength: Float = 0f,
@@ -102,18 +105,19 @@ data class PipPose(
         leftWingRotationRad, rightWingRotationRad, leftWingRaiseY, rightWingRaiseY,
         leftFootLiftY, rightFootLiftY, scarfTailSwingRad, scarfBunchScale,
         angerMarkStrength, steamStrength, tearStrength, sweatStrength,
-        sparkleStrength, confettiStrength, sleepZzzStrength, snoreBubbleStrength,
+        sparkleStrength, sparkLineStrength, rainTickStrength, trembleLinesStrength,
+        confettiStrength, sleepZzzStrength, snoreBubbleStrength,
         questionMarkStrength, exclamationStrength
     ).all { it.isFinite() }
 
     /**
      * Resolves the RGB components of the cream face lobes after applying the bounded
-     * face tint (`<= 8%`) over `#FFF8EA`.
+     * face tint (`<= 8%`) over `#FFF6E6`.
      */
     fun resolvedFaceRgb(): Triple<Float, Float, Float> {
         val baseR = 1.0f
-        val baseG = 248f / 255f
-        val baseB = 234f / 255f
+        val baseG = 246f / 255f
+        val baseB = 230f / 255f
         val a = faceTintAlpha.coerceIn(0f, 0.08f)
         return Triple(
             baseR + (faceTintR - baseR) * a,
@@ -259,6 +263,9 @@ data class PipPose(
                 tearStrength = f(a.tearStrength, b.tearStrength),
                 sweatStrength = f(a.sweatStrength, b.sweatStrength),
                 sparkleStrength = f(a.sparkleStrength, b.sparkleStrength),
+                sparkLineStrength = f(a.sparkLineStrength, b.sparkLineStrength),
+                rainTickStrength = f(a.rainTickStrength, b.rainTickStrength),
+                trembleLinesStrength = f(a.trembleLinesStrength, b.trembleLinesStrength),
                 confettiStrength = f(a.confettiStrength, b.confettiStrength),
                 sleepZzzStrength = f(a.sleepZzzStrength, b.sleepZzzStrength),
                 snoreBubbleStrength = f(a.snoreBubbleStrength, b.snoreBubbleStrength),
@@ -282,7 +289,8 @@ object PipPoses {
             rightBrowOpacity = 0.0f,
             mouthCurve = 0.45f,
             mouthOpen = 0.0f,
-            blushAlpha = 0.35f
+            blushAlpha = 0.38f,
+            sparkleStrength = 0.85f
         )
 
         PipMood.HAPPY -> PipPose(
@@ -301,25 +309,25 @@ object PipPoses {
             beakScaleX = 1.05f,
             beakScaleY = 0.92f,
             mouthCurve = 0.95f,
-            mouthOpen = 0.65f,
+            mouthOpen = 0.72f,
             mouthWidthScale = 1.15f,
             tongueAlpha = 1.0f,
-            blushAlpha = 0.85f,
+            blushAlpha = 0.88f,
             faceTintR = 1.0f,
             faceTintG = 0.86f,
             faceTintB = 0.82f,
-            faceTintAlpha = 0.06f,
+            faceTintAlpha = 0.05f,
             flushR = 0.97f,
             flushG = 0.66f,
-            flushB = 0.63f,
+            flushB = 0.69f,
             flushAlpha = 0.14f,
             headTiltRad = -0.04f,
             bodyOffsetY = -6f,
-            leftWingRotationRad = -0.65f,
-            rightWingRotationRad = 0.65f,
+            leftWingRotationRad = -0.55f,
+            rightWingRotationRad = 0.55f,
             leftWingRaiseY = -4f,
             rightWingRaiseY = -4f,
-            sparkleStrength = 0.65f
+            sparkLineStrength = 0.65f
         )
 
         PipMood.EXCITED -> PipPose(
@@ -350,9 +358,9 @@ object PipPoses {
             flushR = 0.98f,
             flushG = 0.68f,
             flushB = 0.60f,
-            flushAlpha = 0.18f,
-            bodyScaleX = 0.99f,
-            bodyScaleY = 1.02f,
+            flushAlpha = 0.16f,
+            bodyScaleX = 0.98f,
+            bodyScaleY = 1.03f,
             bodyOffsetY = -10f,
             leftWingRotationRad = -1.95f,
             rightWingRotationRad = 1.95f,
@@ -360,16 +368,16 @@ object PipPoses {
             rightWingRaiseY = -6f,
             leftFootLiftY = -12f,
             rightFootLiftY = -12f,
-            sparkleStrength = 1.0f,
-            confettiStrength = 1.0f
+            scarfTailSwingRad = -0.22f,
+            sparkLineStrength = 1.0f
         )
 
         PipMood.SAD -> PipPose(
-            leftEyeScaleX = 1.15f,
-            leftEyeScaleY = 1.15f,
-            rightEyeScaleX = 1.15f,
-            rightEyeScaleY = 1.15f,
-            pupilScale = 1.15f,
+            leftEyeScaleX = 1.12f,
+            leftEyeScaleY = 1.12f,
+            rightEyeScaleX = 1.12f,
+            rightEyeScaleY = 1.12f,
+            pupilScale = 1.12f,
             pupilOffsetY = 0.12f,
             highlightScale = 1.35f,
             lowerLidWaterAlpha = 1.0f,
@@ -384,7 +392,7 @@ object PipPoses {
             mouthCurve = -0.85f,
             mouthOpen = 0.18f,
             mouthWidthScale = 0.78f,
-            blushAlpha = 0.15f,
+            blushAlpha = 0.08f,
             blushR = 0.65f,
             blushG = 0.78f,
             blushB = 0.94f,
@@ -395,17 +403,18 @@ object PipPoses {
             flushR = 0.56f,
             flushG = 0.76f,
             flushB = 0.96f,
-            flushAlpha = 0.18f,
-            headTiltRad = -0.09f,
-            headOffsetY = 10f,
-            bodyScaleX = 1.04f,
-            bodyScaleY = 0.94f,
-            bodyOffsetY = 6f,
+            flushAlpha = 0.16f,
+            headTiltRad = -0.08f,
+            headOffsetY = 14f,
+            bodyScaleX = 1.05f,
+            bodyScaleY = 0.92f,
+            bodyOffsetY = 12f,
             leftWingRotationRad = 0.14f,
             rightWingRotationRad = -0.14f,
             leftWingRaiseY = 6f,
             rightWingRaiseY = 6f,
-            tearStrength = 1.0f
+            tearStrength = 1.0f,
+            rainTickStrength = 1.0f
         )
 
         PipMood.ANGRY -> PipPose(
@@ -429,9 +438,9 @@ object PipPoses {
             beakScaleY = 0.76f,
             mouthCurve = -0.95f,
             mouthOpen = 0.65f,
-            mouthWidthScale = 1.32f,
+            mouthWidthScale = 1.25f,
             teethAlpha = 1.0f,
-            blushAlpha = 0.72f,
+            blushAlpha = 0.78f,
             blushR = 0.94f,
             blushG = 0.36f,
             blushB = 0.30f,
@@ -442,15 +451,16 @@ object PipPoses {
             flushR = 0.94f,
             flushG = 0.36f,
             flushB = 0.28f,
-            flushAlpha = 0.24f,
+            flushAlpha = 0.22f,
             headTiltRad = 0.05f,
             headOffsetY = 6f,
-            bodyScaleX = 1.07f,
+            bodyScaleX = 1.06f,
             bodyScaleY = 0.96f,
             leftWingRotationRad = -0.22f,
             rightWingRotationRad = 0.22f,
-            leftWingRaiseY = 4f,
-            rightWingRaiseY = 4f,
+            leftWingRaiseY = 6f,
+            rightWingRaiseY = 6f,
+            scarfBunchScale = 1.16f,
             angerMarkStrength = 1.0f,
             steamStrength = 1.0f
         )
@@ -460,8 +470,8 @@ object PipPoses {
             leftEyeScaleY = 1.18f,
             rightEyeScaleX = 1.16f,
             rightEyeScaleY = 1.18f,
-            pupilScale = 1.0f,
-            highlightScale = 1.3f,
+            pupilScale = 0.42f,
+            highlightScale = 1.15f,
             leftBrowOpacity = 1.0f,
             rightBrowOpacity = 1.0f,
             leftBrowYOffset = -16f,
@@ -473,12 +483,12 @@ object PipPoses {
             mouthCurve = 0.0f,
             mouthOpen = 0.95f,
             mouthWidthScale = 0.65f,
-            blushAlpha = 0.25f,
+            blushAlpha = 0.28f,
             bodyScaleX = 0.98f,
             bodyScaleY = 1.03f,
             bodyOffsetY = -8f,
-            leftWingRotationRad = -1.25f,
-            rightWingRotationRad = 1.25f,
+            leftWingRotationRad = -1.45f,
+            rightWingRotationRad = 1.45f,
             leftWingRaiseY = -4f,
             rightWingRaiseY = -4f,
             exclamationStrength = 1.0f
@@ -511,22 +521,25 @@ object PipPoses {
             flushG = 0.74f,
             flushB = 0.94f,
             flushAlpha = 0.12f,
-            headTiltRad = 0.12f,
-            headOffsetY = 8f,
-            bodyScaleX = 1.03f,
-            bodyScaleY = 0.96f,
-            leftWingRotationRad = -0.1f,
-            rightWingRotationRad = 0.1f,
+            headTiltRad = 0.14f,
+            headOffsetY = 18f,
+            bodyScaleX = 1.07f,
+            bodyScaleY = 0.88f,
+            bodyOffsetY = 22f,
+            leftWingRotationRad = 0.55f,
+            rightWingRotationRad = -0.55f,
+            leftWingRaiseY = -6f,
+            rightWingRaiseY = -6f,
             sleepZzzStrength = 1.0f,
             snoreBubbleStrength = 1.0f
         )
 
         PipMood.CURIOUS -> PipPose(
-            leftEyeScaleX = 1.14f,
-            leftEyeScaleY = 1.14f,
-            rightEyeScaleX = 0.88f,
-            rightEyeScaleY = 0.88f,
-            pupilScale = 0.88f,
+            leftEyeScaleX = 1.12f,
+            leftEyeScaleY = 1.12f,
+            rightEyeScaleX = 0.90f,
+            rightEyeScaleY = 0.90f,
+            pupilScale = 0.85f,
             pupilOffsetX = 0.25f,
             pupilOffsetY = -0.22f,
             highlightScale = 1.05f,
@@ -542,20 +555,20 @@ object PipPoses {
             mouthOpen = 0.0f,
             mouthWidthScale = 0.82f,
             mouthCrookedTilt = 0.35f,
-            blushAlpha = 0.22f,
-            headTiltRad = 0.26f,
-            bodyRotationRad = 0.06f,
-            leftWingRotationRad = 0.08f,
-            rightWingRotationRad = 1.65f,
-            rightWingRaiseY = -6f,
+            blushAlpha = 0.26f,
+            headTiltRad = 0.24f,
+            bodyRotationRad = 0.05f,
+            leftWingRotationRad = 1.95f,
+            rightWingRotationRad = -0.06f,
+            leftWingRaiseY = -12f,
             questionMarkStrength = 1.0f
         )
 
         PipMood.NERVOUS -> PipPose(
-            leftEyeScaleX = 1.16f,
-            leftEyeScaleY = 1.16f,
-            rightEyeScaleX = 1.16f,
-            rightEyeScaleY = 1.16f,
+            leftEyeScaleX = 1.14f,
+            leftEyeScaleY = 1.14f,
+            rightEyeScaleX = 1.14f,
+            rightEyeScaleY = 1.14f,
             pupilScale = 0.45f,
             pupilOffsetX = -0.25f,
             highlightScale = 0.9f,
@@ -580,14 +593,15 @@ object PipPoses {
             flushG = 0.88f,
             flushB = 0.86f,
             flushAlpha = 0.14f,
-            headOffsetY = 5f,
-            bodyScaleX = 0.91f,
-            bodyScaleY = 0.95f,
-            leftWingRotationRad = -1.15f,
-            rightWingRotationRad = 1.15f,
+            headOffsetY = 6f,
+            bodyScaleX = 0.92f,
+            bodyScaleY = 0.96f,
+            leftWingRotationRad = 0.95f,
+            rightWingRotationRad = -0.95f,
             leftWingRaiseY = -12f,
             rightWingRaiseY = -12f,
-            sweatStrength = 1.0f
+            sweatStrength = 1.0f,
+            trembleLinesStrength = 1.0f
         )
     }
 }
