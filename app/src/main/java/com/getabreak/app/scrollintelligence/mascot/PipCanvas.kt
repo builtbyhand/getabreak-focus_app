@@ -305,6 +305,7 @@ fun PipCanvas(
         val showScarfEmblem = sizeDp >= 48f
         val outlineMultiplier = if (isCompactOrSmall) 1.4f else 1f
         val detailMultiplier = if (isCompactOrSmall) 1.5f else 1f
+        val effectMultiplier = if (isCompactOrSmall) 2.0f else 1.5f
         val eyeBoost = if (isCompactOrSmall) 1.15f else 1f
         val showFineDetails = sizeDp >= 48f
         val zoomFactor = if (zoomFace) 1.55f else 1f
@@ -576,7 +577,7 @@ fun PipCanvas(
                             pivot = Offset(HEAD_CENTER_X, HEAD_CENTER_Y)
                         )
                     }) {
-                        drawPipEffects(pose, effectPhase, detailMultiplier, paths)
+                        drawPipEffects(pose, effectPhase, effectMultiplier, paths)
                     }
                 }
             }
@@ -1024,24 +1025,25 @@ private fun DrawScope.drawPipEffects(
     if (pose.steamStrength > 0.05f) {
         val alpha = pose.steamStrength.coerceIn(0f, 1f) * (1f - p * 0.45f)
         val rise = p * 18f
-        val steamOutline = Stroke(width = 3f * detailMultiplier)
-        for (sideX in listOf(84f, 428f)) {
+        val steamOutline = Stroke(width = 3.2f * detailMultiplier)
+        for (sideX in listOf(74f, 438f)) {
             val cy = 204f - rise
             val sign = if (sideX < 256f) -1f else 1f
             for ((dx, dy, rad) in listOf(
-                Triple(0f, 0f, 13f),
-                Triple(sign * 10f, -8f, 10f),
-                Triple(-sign * 8f, -6f, 9f)
+                Triple(0f, 0f, 20f),
+                Triple(sign * 16f, -11f, 16f),
+                Triple(-sign * 13f, -9f, 15f)
             )) {
+                val center = Offset(sideX + dx * detailMultiplier, cy + dy * detailMultiplier)
                 drawCircle(
                     color = Color.White.copy(alpha = alpha * 0.95f),
                     radius = rad * detailMultiplier,
-                    center = Offset(sideX + dx, cy + dy)
+                    center = center
                 )
                 drawCircle(
-                    color = Color(0xFF9AA0A6).copy(alpha = alpha * 0.7f),
+                    color = Color(0xFF9AA0A6).copy(alpha = alpha * 0.72f),
                     radius = rad * detailMultiplier,
-                    center = Offset(sideX + dx, cy + dy),
+                    center = center,
                     style = steamOutline
                 )
             }
@@ -1056,14 +1058,14 @@ private fun DrawScope.drawPipEffects(
                 color = PipTearBlue.copy(alpha = alpha * 0.92f),
                 start = Offset(tx, 210f),
                 end = Offset(tx, 314f),
-                strokeWidth = 11f * detailMultiplier,
+                strokeWidth = 12.5f * detailMultiplier,
                 cap = StrokeCap.Round
             )
             drawLine(
                 color = PipTearCore.copy(alpha = alpha * 0.85f),
                 start = Offset(tx, 214f),
                 end = Offset(tx, 308f),
-                strokeWidth = 4.5f * detailMultiplier,
+                strokeWidth = 5f * detailMultiplier,
                 cap = StrokeCap.Round
             )
             val dropY = 318f + p * 22f
@@ -1118,14 +1120,14 @@ private fun DrawScope.drawPipEffects(
     if (pose.trembleLinesStrength > 0.05f) {
         val alpha = pose.trembleLinesStrength.coerceIn(0f, 1f) * 0.75f
         val tStroke = Stroke(width = 4.5f * detailMultiplier, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        for (sideX in listOf(96f, 416f)) {
+        for (sideX in listOf(88f, 424f)) {
             val tp = paths.effectPath
             tp.reset()
-            tp.moveTo(sideX, 312f)
-            tp.lineTo(sideX - 5f, 326f)
-            tp.lineTo(sideX + 5f, 340f)
-            tp.lineTo(sideX - 5f, 354f)
-            tp.lineTo(sideX, 368f)
+            tp.moveTo(sideX, 310f)
+            tp.lineTo(sideX - 7f, 325f)
+            tp.lineTo(sideX + 7f, 340f)
+            tp.lineTo(sideX - 7f, 355f)
+            tp.lineTo(sideX, 370f)
             drawPath(tp, color = PipOutlineDark.copy(alpha = alpha), style = tStroke)
         }
     }
