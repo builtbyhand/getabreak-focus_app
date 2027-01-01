@@ -156,6 +156,18 @@ abstract class OverlayService(private val overlayContent: OverlayContent) : Life
             .onFailure { Timber.w(it, "Failed to update overlay window position") }
     }
 
+    /** Updates the overlay window position and dimensions in a single WindowManager layout pass. */
+    protected fun updateWindowBounds(x: Int, y: Int, width: Int, height: Int) {
+        if (dismissed || !::contentView.isInitialized || !::windowLayoutParams.isInitialized) return
+        windowLayoutParams.x = x
+        windowLayoutParams.y = y
+        windowLayoutParams.width = width
+        windowLayoutParams.height = height
+        val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
+        kotlin.runCatching { windowManager.updateViewLayout(contentView, windowLayoutParams) }
+            .onFailure { Timber.w(it, "Failed to update overlay window bounds") }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // get the package name of the app that is currently running in the foreground
         runningAppPackageName = intent?.getStringExtra(EXTRA_RUNNING_APP_PACKAGE_NAME) ?: ""

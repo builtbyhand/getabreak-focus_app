@@ -4,8 +4,10 @@ import com.getabreak.app.data.DailyGoal
 import com.getabreak.app.scrollintelligence.model.DetectionState
 import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterConfig
+import com.getabreak.app.scrollintelligence.overlay.FloatingCounterSize
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterState
 import com.getabreak.app.scrollintelligence.overlay.FloatingCounterStateMapper
+import com.getabreak.app.scrollintelligence.overlay.FloatingCounterWindowMath
 import com.getabreak.app.scrollintelligence.overlay.buildFloatingCounterContentDescription
 import com.getabreak.app.scrollintelligence.overlay.floatingCounterFontSize
 import com.getabreak.app.scrollintelligence.overlay.formatFloatingCounterCount
@@ -215,5 +217,48 @@ class FloatingCounterTest {
             activeAppTarget = null
         )
         assertEquals("45 Reels on YouTube", buildFloatingCounterContentDescription(withoutTarget))
+    }
+
+    @Test
+    fun `window math keeps centered overlay unshifted and clamps near edges with offset`() {
+        // Centered on 1080px screen with 528px expanded window -> x = 276, offset = 0
+        val centered = FloatingCounterWindowMath.computeWindowBounds(
+            anchorCenterX = 540,
+            screenWidthPx = 1080,
+            windowWidthPx = 528,
+            windowHeightPx = 420
+        )
+        assertEquals(276, centered.x)
+        assertEquals(0, centered.contentOffsetXPx)
+
+        // Near left edge (anchorCenterX = 99) -> x clamped to 0, offset = -165 so circle stays at 99
+        val leftEdge = FloatingCounterWindowMath.computeWindowBounds(
+            anchorCenterX = 99,
+            screenWidthPx = 1080,
+            windowWidthPx = 528,
+            windowHeightPx = 420
+        )
+        assertEquals(0, leftEdge.x)
+        assertEquals(-165, leftEdge.contentOffsetXPx)
+
+        // Near right edge (anchorCenterX = 981) -> x clamped to 552, offset = +165
+        val rightEdge = FloatingCounterWindowMath.computeWindowBounds(
+            anchorCenterX = 981,
+            screenWidthPx = 1080,
+            windowWidthPx = 528,
+            windowHeightPx = 420
+        )
+        assertEquals(552, rightEdge.x)
+        assertEquals(165, rightEdge.contentOffsetXPx)
+    }
+
+    @Test
+    fun `window math uses fixed collapsed and expanded dimensions`() {
+        assertEquals(66, FloatingCounterWindowMath.windowWidthDp(isExpanded = false))
+        assertEquals(176, FloatingCounterWindowMath.windowWidthDp(isExpanded = true))
+        assertEquals(92, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.LARGE, isExpanded = false))
+        assertEquals(140, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.LARGE, isExpanded = true))
+        assertEquals(36, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.SMALL, isExpanded = false))
+        assertEquals(96, FloatingCounterWindowMath.windowHeightDp(FloatingCounterSize.SMALL, isExpanded = true))
     }
 }

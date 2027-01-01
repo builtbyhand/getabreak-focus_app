@@ -1,19 +1,12 @@
 package com.getabreak.app.scrollintelligence.overlay
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,8 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascot
 import com.getabreak.app.scrollintelligence.mascot.PenguinMascotState
 import com.getabreak.app.scrollintelligence.mascot.PipMood
@@ -88,6 +83,50 @@ internal fun buildFloatingCounterContentDescription(state: FloatingCounterState)
     return "${state.activeAppCount}$targetPart Reels$appPart"
 }
 
+internal data class FloatingCounterWindowBounds(
+    val x: Int,
+    val widthPx: Int,
+    val heightPx: Int,
+    val contentOffsetXPx: Int
+)
+
+internal object FloatingCounterWindowMath {
+    const val COLLAPSED_WIDTH_DP = 66
+    const val COLLAPSED_HEIGHT_LARGE_DP = 92
+    const val COLLAPSED_HEIGHT_SMALL_DP = 36
+    const val EXPANDED_WIDTH_DP = 176
+    const val EXPANDED_HEIGHT_LARGE_DP = 140
+    const val EXPANDED_HEIGHT_SMALL_DP = 96
+    const val EXPAND_DURATION_MS = 280
+
+    fun windowWidthDp(isExpanded: Boolean): Int =
+        if (isExpanded) EXPANDED_WIDTH_DP else COLLAPSED_WIDTH_DP
+
+    fun windowHeightDp(size: FloatingCounterSize, isExpanded: Boolean): Int = when {
+        isExpanded && size == FloatingCounterSize.LARGE -> EXPANDED_HEIGHT_LARGE_DP
+        isExpanded && size == FloatingCounterSize.SMALL -> EXPANDED_HEIGHT_SMALL_DP
+        !isExpanded && size == FloatingCounterSize.LARGE -> COLLAPSED_HEIGHT_LARGE_DP
+        else -> COLLAPSED_HEIGHT_SMALL_DP
+    }
+
+    fun computeWindowBounds(
+        anchorCenterX: Int,
+        screenWidthPx: Int,
+        windowWidthPx: Int,
+        windowHeightPx: Int
+    ): FloatingCounterWindowBounds {
+        val maxX = (screenWidthPx - windowWidthPx).coerceAtLeast(0)
+        val idealX = anchorCenterX - windowWidthPx / 2
+        val clampedX = idealX.coerceIn(0, maxX)
+        return FloatingCounterWindowBounds(
+            x = clampedX,
+            widthPx = windowWidthPx,
+            heightPx = windowHeightPx,
+            contentOffsetXPx = idealX - clampedX
+        )
+    }
+}
+
 /**
  * Draggable floating counter overlay for Scroll Intelligence.
  *
@@ -102,7 +141,8 @@ fun FloatingCounterOverlayContent(
     onHide: () -> Unit,
     onDragDelta: (dx: Float, dy: Float) -> Unit,
     onDragEnd: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentOffsetXPx: Int = 0
 ) {
     GetabreakTheme {
         val colors = MaterialTheme.colorScheme
@@ -157,24 +197,44 @@ fun FloatingCounterOverlayContent(
             }
 
             val skipMotion = state.mascotState.reducedMotion
-            val expandSpec = if (skipMotion) {
+            val expandTransition = updateTransition(
+                targetState = state.isExpanded,
+                label = "floatingCounterExpand"
+            )
+            val dpSpec = if (skipMotion) {
                 snap<androidx.compose.ui.unit.Dp>()
             } else {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
+                tween(
+                    durationMillis = FloatingCounterWindowMath.EXPAND_DURATION_MS,
+                    easing = FastOutSlowInEasing
                 )
             }
-            val pillWidth by animateDpAsState(
-                targetValue = if (state.isExpanded) 168.dp else 64.dp,
-                animationSpec = expandSpec,
+            val floatSpec = if (skipMotion) {
+                snap<Float>()
+            } else {
+                tween(
+                    durationMillis = FloatingCounterWindowMath.EXPAND_DURATION_MS,
+                    easing = FastOutSlowInEasing
+                )
+            }
+            val pillWidth by expandTransition.animateDp(
+                transitionSpec = { dpSpec },
                 label = "floatingCounterPillWidth"
-            )
-            val pillHorizontalPadding by animateDpAsState(
-                targetValue = if (state.isExpanded) 12.dp else 6.dp,
-                animationSpec = expandSpec,
+            ) { expanded ->
+                if (expanded) 168.dp else 64.dp
+            }
+            val pillHorizontalPadding by expandTransition.animateDp(
+                transitionSpec = { dpSpec },
                 label = "floatingCounterPillPadding"
-            )
+            ) { expanded ->
+                if (expanded) 12.dp else 6.dp
+            }
+            val detailsProgress by expandTransition.animateFloat(
+                transitionSpec = { floatSpec },
+                label = "floatingCounterDetailsProgress"
+            ) { expanded ->
+                if (expanded) 1f else 0f
+            }
 
             Surface(
                 modifier = Modifier
@@ -183,7 +243,7 @@ fun FloatingCounterOverlayContent(
                 shape = RoundedCornerShape(24.dp),
                 color = colors.surfaceContainerHigh,
                 tonalElevation = 4.dp,
-                shadowElevation = 6.dp
+                shadowElevation = 0.dp
             ) {
                 Column(
                     modifier = Modifier
@@ -227,36 +287,20 @@ fun FloatingCounterOverlayContent(
                         )
                     }
 
-                    AnimatedVisibility(
-                        visible = state.isExpanded,
-                        enter = if (skipMotion) {
-                            EnterTransition.None
-                        } else {
-                            fadeIn(tween(durationMillis = 200, delayMillis = 40)) +
-                                expandVertically(
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMediumLow
-                                    ),
-                                    expandFrom = Alignment.Top
-                                )
-                        },
-                        exit = if (skipMotion) {
-                            ExitTransition.None
-                        } else {
-                            fadeOut(tween(durationMillis = 130)) +
-                                shrinkVertically(
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium
-                                    ),
-                                    shrinkTowards = Alignment.Top
-                                )
-                        }
-                    ) {
+                    if (detailsProgress > 0.01f) {
+                        val detailsAlpha = ((detailsProgress - 0.15f) / 0.85f).coerceIn(0f, 1f)
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clipToBounds()
+                                .layout { measurable, constraints ->
+                                    val placeable = measurable.measure(constraints)
+                                    val revealedHeight = (placeable.height * detailsProgress).roundToInt()
+                                    layout(placeable.width, revealedHeight) {
+                                        placeable.placeRelative(0, 0)
+                                    }
+                                }
+                                .alpha(detailsAlpha)
                                 .padding(top = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -307,7 +351,12 @@ fun FloatingCounterOverlayContent(
         ) { measurables, constraints ->
             val overlapPx = if (state.size == FloatingCounterSize.LARGE) 12.dp.roundToPx() else 0
             val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-            val width = placeables.maxOfOrNull { it.width } ?: 0
+            val contentWidth = placeables.maxOfOrNull { it.width } ?: 0
+            val width = if (constraints.hasBoundedWidth) {
+                constraints.maxWidth.coerceAtLeast(contentWidth)
+            } else {
+                contentWidth
+            }
             val totalHeight = if (placeables.size == 2) {
                 (placeables[0].height + placeables[1].height - overlapPx).coerceAtLeast(0)
             } else {
@@ -317,7 +366,9 @@ fun FloatingCounterOverlayContent(
                 if (placeables.size == 2) {
                     val circle = placeables[0]
                     val pill = placeables[1]
-                    circle.placeRelative((width - circle.width) / 2, 0)
+                    val circleX = ((width - circle.width) / 2 + contentOffsetXPx)
+                        .coerceIn(0, (width - circle.width).coerceAtLeast(0))
+                    circle.placeRelative(circleX, 0)
                     pill.placeRelative((width - pill.width) / 2, (circle.height - overlapPx).coerceAtLeast(0))
                 } else if (placeables.size == 1) {
                     val pill = placeables[0]
