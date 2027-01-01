@@ -298,13 +298,15 @@ fun PenguinMascot(
                                 bodyScaleX = base.bodyScaleX - hop * 0.04f,
                                 bodyScaleY = base.bodyScaleY + hop * 0.05f,
                                 leftFootLiftY = -hop * 14f,
-                                rightFootLiftY = -hop * 14f
+                                rightFootLiftY = -hop * 14f,
+                                scarfTailSwingRad = base.scarfTailSwingRad - hop * 0.28f
                             )
                         }
                         PipMood.HAPPY -> base.copy(
                             bodyRotationRad = base.bodyRotationRad + slowWave * 0.045f,
                             leftWingRotationRad = base.leftWingRotationRad + slowWave * 0.14f,
-                            rightWingRotationRad = base.rightWingRotationRad - slowWave * 0.14f
+                            rightWingRotationRad = base.rightWingRotationRad - slowWave * 0.14f,
+                            scarfTailSwingRad = base.scarfTailSwingRad + slowWave * 0.10f
                         )
                         PipMood.SAD -> base.copy(
                             headTiltRad = base.headTiltRad + slowWave * 0.035f

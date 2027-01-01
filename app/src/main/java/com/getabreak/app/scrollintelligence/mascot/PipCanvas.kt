@@ -1,6 +1,5 @@
 package com.getabreak.app.scrollintelligence.mascot
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,10 +11,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -281,10 +280,11 @@ fun PipCanvas(
     zoomFace: Boolean = false,
     silhouetteOnly: Boolean = false
 ) {
-    val paths = remember { PipPaths() }
-
-    Canvas(modifier = modifier) {
-        val pose = poseProvider()
+    Box(
+        modifier = modifier.drawWithCache {
+            val paths = PipPaths()
+            onDrawBehind {
+                val pose = poseProvider()
         faceTintProvider()
         val bodyYOffset = bodyYOffsetProvider()
         val bodyScaleX = bodyScaleXProvider()
@@ -562,7 +562,9 @@ fun PipCanvas(
                 }
             }
         }
-    }
+            }
+        }
+    )
 }
 
 private fun DrawScope.drawPipScarf(
