@@ -363,4 +363,35 @@ class ScrollIntelligenceDetectionTest {
         assertTrue(fbRes is StrategyResult.VideoDetected)
         assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.FACEBOOK))
     }
+
+    @Test
+    fun `uncertain scroll triggers throttled content-tree probe safety net`() {
+        com.getabreak.app.scrollintelligence.detection.ContentTreeProbe.resetCooldowns()
+        val (coordinator, _) = createCoordinator()
+        coordinator.onForegroundApp(SupportedAppsRegistry.YOUTUBE, "WatchWhileActivity")
+
+        var probeCalls = 0
+        // Ambiguous scroll event (no pager class, fromIndex = -1) -> triggers probe
+        val res1 = coordinator.onScrollEvent(
+            signal = signal(SupportedAppsRegistry.YOUTUBE, viewId = null, className = "android.view.ViewGroup", fromIndex = -1, toIndex = -1, itemCount = -1),
+            probeShortFeedId = {
+                probeCalls++
+                "${SupportedAppsRegistry.YOUTUBE}:id/reel_player_container"
+            }
+        )
+        assertTrue(res1 is StrategyResult.VideoDetected)
+        assertEquals(1, probeCalls)
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.YOUTUBE))
+
+        // Within 1500ms cooldown -> does not re-probe
+        elapsedMs += 500
+        coordinator.onScrollEvent(
+            signal = signal(SupportedAppsRegistry.YOUTUBE, viewId = null, className = "android.view.ViewGroup", fromIndex = -1, toIndex = -1, itemCount = -1),
+            probeShortFeedId = {
+                probeCalls++
+                null
+            }
+        )
+        assertEquals(1, probeCalls)
+    }
 }

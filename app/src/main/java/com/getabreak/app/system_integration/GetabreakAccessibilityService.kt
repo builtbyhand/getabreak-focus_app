@@ -500,7 +500,18 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                             timestampMs = System.currentTimeMillis()
                         ),
                         sourceViewId = ownSourceViewId,
-                        ancestorIds = ancestorIds
+                        ancestorIds = ancestorIds,
+                        probeShortFeedId = {
+                            val metrics = resources.displayMetrics
+                            val known = com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
+                                .findByPackage(pkg)?.knownPagerIds.orEmpty()
+                            com.getabreak.app.scrollintelligence.detection.ContentTreeProbe.probeRoot(
+                                root = rootInActiveWindow,
+                                screenWidthPx = metrics.widthPixels,
+                                screenHeightPx = metrics.heightPixels,
+                                knownIds = known
+                            )
+                        }
                     )
                     val siState = detectionCoordinator.state.value
                     com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(

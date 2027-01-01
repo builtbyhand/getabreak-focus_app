@@ -6,6 +6,7 @@ import com.getabreak.app.data.repository.ScrollIntelligenceSink
 import com.getabreak.app.scrollintelligence.model.CustomAppPreset
 import com.getabreak.app.scrollintelligence.model.DetectionConfidence
 import com.getabreak.app.scrollintelligence.model.DetectionDiagnostics
+import com.getabreak.app.scrollintelligence.model.DetectionSource
 import com.getabreak.app.scrollintelligence.model.DetectionState
 import com.getabreak.app.scrollintelligence.model.FeedVisibility
 import com.getabreak.app.scrollintelligence.model.PackageDiagnostics
@@ -205,7 +206,8 @@ class DetectionCoordinator(
         signal: ScrollSignal,
         estimatedDistancePx: Int = 0,
         sourceViewId: String? = signal.viewIdResourceName,
-        ancestorIds: List<String> = emptyList()
+        ancestorIds: List<String> = emptyList(),
+        probeShortFeedId: (() -> String?)? = null
     ): StrategyResult? {
         rollOverDateIfNeededLocked(todayProvider())
         if (isTrackingPaused) return null
@@ -231,7 +233,37 @@ class DetectionCoordinator(
         updatePackageDiagnosticsLocked(pkg) { it.copy(eventsReceived = it.eventsReceived + 1) }
 
         val prevVisibility = feedVisibilityByPackage[pkg] ?: FeedVisibility.UNKNOWN
-        val result = strategy.evaluateScroll(signal, shortVideoRuns, prevVisibility)
+        var result = strategy.evaluateScroll(signal, shortVideoRuns, prevVisibility)
+        var effectiveSurfaceId = signal.viewIdResourceName
+
+        if (result is StrategyResult.UncertainOrNonShortFeed &&
+            result.feedVisibility == FeedVisibility.UNKNOWN &&
+            probeShortFeedId != null &&
+            ContentTreeProbe.canProbe(pkg, elapsedNow)
+        ) {
+            val probedId = probeShortFeedId()
+            if (probedId != null) {
+                effectiveSurfaceId = "probe:$probedId"
+                feedVisibilityByPackage[pkg] = FeedVisibility.IN_SHORT_FEED_ESTIMATED
+                val probeSnap = shortVideoRuns.onScrollEvent(
+                    packageName = pkg,
+                    surfaceId = effectiveSurfaceId,
+                    fromIndex = -1,
+                    forward = signal.isForward,
+                    scrollDeltaY = signal.scrollDeltaY
+                )
+                result = if (probeSnap.newVideos > 0) {
+                    StrategyResult.VideoDetected(
+                        confidence = DetectionConfidence.ESTIMATED,
+                        source = DetectionSource.HEURISTIC_SCROLL,
+                        feedVisibility = FeedVisibility.IN_SHORT_FEED_ESTIMATED
+                    )
+                } else {
+                    StrategyResult.DuplicateOrMomentumSuppressed(FeedVisibility.IN_SHORT_FEED_ESTIMATED)
+                }
+            }
+        }
+
         if (result.feedVisibility != FeedVisibility.UNKNOWN) {
             feedVisibilityByPackage[pkg] = result.feedVisibility
         }
@@ -291,7 +323,7 @@ class DetectionCoordinator(
                     packageName = pkg,
                     className = signal.className,
                     sourceViewId = sourceViewId,
-                    matchedSurfaceId = signal.viewIdResourceName,
+                    matchedSurfaceId = effectiveSurfaceId,
                     ancestorIds = ancestorIds,
                     fromIndex = signal.fromIndex,
                     toIndex = signal.toIndex,
