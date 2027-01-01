@@ -529,8 +529,8 @@ fun ScrollIntelligenceBlockingSection(
     if (showCombinedLimitDialog) {
         NumberPickerDialog(
             titleText = "Combined Daily Reel Limit",
-            initialValue = config.combinedDailyLimit.coerceIn(5, 500),
-            range = (5..500 step 5),
+            initialValue = config.combinedDailyLimit.coerceIn(5, 2000),
+            range = (5..2000 step 5),
             label = { "$it Reels" },
             onValueSelected = { parsed ->
                 if (parsed > config.combinedDailyLimit && decision.isBlocked) {

@@ -916,8 +916,8 @@ private fun EditNumberLimitDialog(
 ) {
     com.getabreak.app.ui.widgets.NumberPickerDialog(
         titleText = title,
-        initialValue = initialValue.coerceIn(0, 500),
-        range = (0..500 step 5),
+        initialValue = initialValue.coerceIn(0, 2000),
+        range = (0..2000 step 5),
         label = { if (it == 0) "No limit" else "$it Reels" },
         onValueSelected = onSave,
         onDismissRequest = onDismiss

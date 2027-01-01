@@ -145,8 +145,8 @@ fun BlockingScreen(
     if (showTargetPicker) {
         NumberPickerDialog(
             titleText = "Combined Daily Target",
-            initialValue = (state.combinedDailyTarget ?: 100).coerceIn(5, 500),
-            range = (5..500 step 5),
+            initialValue = (state.combinedDailyTarget ?: 100).coerceIn(5, 2000),
+            range = (5..2000 step 5),
             label = { "$it Reels" },
             onValueSelected = { viewModel.updateCombinedDailyTarget(it) },
             onDismissRequest = { showTargetPicker = false }
@@ -156,8 +156,8 @@ fun BlockingScreen(
     editingApp?.let { app ->
         NumberPickerDialog(
             titleText = "${app.displayName} Daily Limit",
-            initialValue = (app.dailyLimit ?: 30).coerceIn(0, 300),
-            range = (0..300 step 5),
+            initialValue = (app.dailyLimit ?: 30).coerceIn(0, 2000),
+            range = (0..2000 step 5),
             label = { if (it == 0) "No limit" else "$it Reels" },
             onValueSelected = { picked ->
                 viewModel.updatePerAppLimit(app.packageName, picked.takeIf { it > 0 })
