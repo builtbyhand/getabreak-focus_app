@@ -465,6 +465,13 @@ open class GetabreakAccessibilityService : AccessibilityService() {
             // the short-video pager a known app scrolls inside of counts as the surface, where
             // there is one, so a break on it is scoped to it (see ScrollSurfaces). Only looked
             // for while a group breaks up scrolling at all: the look costs calls into the app.
+            val tracing = com.getabreak.app.scrollintelligence.detection.DetectionTraceRecorder.isEnabled()
+            val ownSourceViewId = if (tracing) source?.viewIdResourceName else null
+            val ancestorIds = if (tracing && source != null) {
+                ScrollSurfaces.collectAncestorIds(source, maxDepth = 6)
+            } else {
+                emptyList()
+            }
             val viewIdResourceName = if (source != null) {
                 val found = ScrollSurfaces.surfaceOf(
                     this, pkg, source,
@@ -481,7 +488,7 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                 UsageStatsTracker.onScrollEvent(accessibilityEvent)
                 if (com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry.isSupported(pkg)) {
                     detectionCoordinator.onScrollEvent(
-                        com.getabreak.app.scrollintelligence.model.ScrollSignal(
+                        signal = com.getabreak.app.scrollintelligence.model.ScrollSignal(
                             packageName = pkg,
                             className = accessibilityEvent.className?.toString().orEmpty(),
                             viewIdResourceName = viewIdResourceName,
@@ -491,7 +498,9 @@ open class GetabreakAccessibilityService : AccessibilityService() {
                             scrollDeltaY = AccessibilityEventUtil.getScrollDeltaY(accessibilityEvent),
                             isForward = AccessibilityEventUtil.isDownScrollEvent(accessibilityEvent),
                             timestampMs = System.currentTimeMillis()
-                        )
+                        ),
+                        sourceViewId = ownSourceViewId,
+                        ancestorIds = ancestorIds
                     )
                     val siState = detectionCoordinator.state.value
                     com.getabreak.app.scrollintelligence.overlay.FloatingCounterController.syncVisibility(

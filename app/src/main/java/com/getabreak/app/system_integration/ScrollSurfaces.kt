@@ -82,6 +82,25 @@ object ScrollSurfaces {
         return null
     }
 
+    /**
+     * Collects up to [maxDepth] non-null ancestor view resource IDs above [source] for
+     * on-demand detection tracing. Only called while tracing is enabled.
+     */
+    fun collectAncestorIds(source: AccessibilityNodeInfo, maxDepth: Int = 6): List<String> {
+        val ids = ArrayList<String>(maxDepth)
+        var node = runCatching { source.parent }.getOrNull()
+        var depth = 0
+        while (depth < maxDepth) {
+            val current = node ?: break
+            current.viewIdResourceName?.let { ids.add(it) }
+            node = runCatching { current.parent }.getOrNull()
+            current.recycle()
+            depth++
+        }
+        node?.recycle()
+        return ids
+    }
+
     /** Whether [surfaceId] is a short-video pager of [packageName]. */
     fun isShortVideoPager(context: Context, packageName: String, surfaceId: String?): Boolean =
         surfaceId != null && tableOf(context)[packageName]?.contains(surfaceId) == true

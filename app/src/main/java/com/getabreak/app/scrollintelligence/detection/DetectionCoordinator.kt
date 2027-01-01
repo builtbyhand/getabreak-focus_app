@@ -201,7 +201,12 @@ class DetectionCoordinator(
      * is supported and tracking is active, or null otherwise.
      */
     @Synchronized
-    fun onScrollEvent(signal: ScrollSignal, estimatedDistancePx: Int = 0): StrategyResult? {
+    fun onScrollEvent(
+        signal: ScrollSignal,
+        estimatedDistancePx: Int = 0,
+        sourceViewId: String? = signal.viewIdResourceName,
+        ancestorIds: List<String> = emptyList()
+    ): StrategyResult? {
         rollOverDateIfNeededLocked(todayProvider())
         if (isTrackingPaused) return null
         if (!isPackageTracked(signal.packageName)) return null
@@ -269,6 +274,34 @@ class DetectionCoordinator(
                     )
                 }
             }
+        }
+
+        if (DetectionTraceRecorder.isEnabled()) {
+            val (category, reason) = when (result) {
+                is StrategyResult.VideoDetected ->
+                    result.confidence.name to "${result.source.name}"
+                is StrategyResult.DuplicateOrMomentumSuppressed ->
+                    "DUPLICATE" to "momentum_or_same_index"
+                is StrategyResult.UncertainOrNonShortFeed ->
+                    "UNCERTAIN" to "unmatched_or_excluded"
+            }
+            DetectionTraceRecorder.record(
+                DetectionTraceEntry(
+                    timestampMs = signal.timestampMs,
+                    packageName = pkg,
+                    className = signal.className,
+                    sourceViewId = sourceViewId,
+                    matchedSurfaceId = signal.viewIdResourceName,
+                    ancestorIds = ancestorIds,
+                    fromIndex = signal.fromIndex,
+                    toIndex = signal.toIndex,
+                    itemCount = signal.itemCount,
+                    scrollDeltaY = signal.scrollDeltaY,
+                    resultCategory = category,
+                    reason = reason,
+                    feedVisibility = (feedVisibilityByPackage[pkg] ?: result.feedVisibility).name
+                )
+            )
         }
 
         publishState()

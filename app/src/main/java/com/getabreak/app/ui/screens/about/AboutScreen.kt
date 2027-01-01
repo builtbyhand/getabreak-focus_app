@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -53,7 +55,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import com.getabreak.app.scrollintelligence.detection.DetectionTraceRecorder
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -330,6 +335,63 @@ fun AboutScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                }
+                            }
+                        }
+                    }
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    val traceState by DetectionTraceRecorder.state.collectAsState()
+                    val clipboardManager = LocalClipboardManager.current
+                    ListItem(
+                        headlineContent = { Text("Detection trace") },
+                        supportingContent = {
+                            Text("Records last 200 scroll events in memory only (auto-off after 10 min; no text captured)")
+                        },
+                        trailingContent = {
+                            Switch(
+                                checked = traceState.enabled,
+                                onCheckedChange = { DetectionTraceRecorder.setEnabled(it) }
+                            )
+                        }
+                    )
+                    if (traceState.enabled || traceState.entries.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            val summaries = DetectionTraceRecorder.summarizeByApp(traceState.entries)
+                            if (summaries.isEmpty()) {
+                                Text(
+                                    text = "No events recorded yet. Scroll Reels/Shorts in a supported app.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                summaries.forEach { s ->
+                                    Text(
+                                        text = "${s.packageName}: ${s.total} events (CONFIRMED=${s.confirmed}, EST=${s.estimated}, DUP=${s.duplicate}, UNC=${s.uncertain})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        clipboardManager.setText(AnnotatedString(DetectionTraceRecorder.formatReport()))
+                                        Toast.makeText(context, "Detection trace copied", Toast.LENGTH_SHORT).show()
+                                    },
+                                    enabled = traceState.entries.isNotEmpty()
+                                ) {
+                                    Text("Copy trace")
+                                }
+                                OutlinedButton(
+                                    onClick = { DetectionTraceRecorder.clear() },
+                                    enabled = traceState.entries.isNotEmpty()
+                                ) {
+                                    Text("Clear")
                                 }
                             }
                         }
