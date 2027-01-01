@@ -76,7 +76,7 @@ class FloatingCounterOverlayService :
     private fun defaultCenterX(): Int {
         val metrics = resources.displayMetrics
         val (measuredW, _) = overlayViewDimensions()
-        val estW = if (measuredW > 0) measuredW else (120 * metrics.density).roundToInt()
+        val estW = if (measuredW > 0) measuredW else (66 * metrics.density).roundToInt()
         return ((metrics.widthPixels - estW) / 2).coerceAtLeast(0)
     }
 
@@ -213,8 +213,8 @@ class FloatingCounterOverlayService :
     fun onDragDelta(dx: Float, dy: Float) {
         val metrics = resources.displayMetrics
         val (measuredW, measuredH) = overlayViewDimensions()
-        val viewWidth = if (measuredW > 0) measuredW else 240
-        val viewHeight = if (measuredH > 0) measuredH else 120
+        val viewWidth = if (measuredW > 0) measuredW else (66 * metrics.density).roundToInt()
+        val viewHeight = if (measuredH > 0) measuredH else (86 * metrics.density).roundToInt()
         val (clampedX, clampedY) = FloatingCounterStateMapper.clampPosition(
             x = (currentX + dx).roundToInt(),
             y = (currentY + dy).roundToInt(),
