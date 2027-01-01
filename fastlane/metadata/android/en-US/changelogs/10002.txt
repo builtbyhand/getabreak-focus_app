@@ -1,0 +1,12 @@
+### Release v1.0.2
+
+✨ New Features
+- raise daily Reel limit max from 300/500 to 2000
+- improve short-form detection fallbacks and custom app tracking
+- switch all mascot call sites to native PenguinMascot
+
+🐛 Bug Fixes
+- keep overlay window size fixed to eliminate expand/collapse shift
+- animate floating counter inside pre-sized window without relayout
+- keep floating counter centered while expanding
+- improve YouTube Shorts and Reels single-item pager detection
