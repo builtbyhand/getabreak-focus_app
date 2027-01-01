@@ -1,0 +1,4 @@
+### Release v1.0.3
+
+✨ New Features
+- add Sign in with publik, usage telemetry, and Report a Bug
