@@ -1024,15 +1024,15 @@ private fun DrawScope.drawPipEffects(
 
     if (pose.steamStrength > 0.05f) {
         val alpha = pose.steamStrength.coerceIn(0f, 1f) * (1f - p * 0.45f)
-        val rise = p * 18f
+        val rise = p * 16f
         val steamOutline = Stroke(width = 3.2f * detailMultiplier)
-        for (sideX in listOf(74f, 438f)) {
-            val cy = 204f - rise
+        for (sideX in listOf(92f, 420f)) {
+            val cy = 196f - rise
             val sign = if (sideX < 256f) -1f else 1f
             for ((dx, dy, rad) in listOf(
-                Triple(0f, 0f, 20f),
-                Triple(sign * 16f, -11f, 16f),
-                Triple(-sign * 13f, -9f, 15f)
+                Triple(0f, 0f, 18f),
+                Triple(sign * 13f, -10f, 14f),
+                Triple(-sign * 11f, -8f, 13f)
             )) {
                 val center = Offset(sideX + dx * detailMultiplier, cy + dy * detailMultiplier)
                 drawCircle(
