@@ -112,13 +112,13 @@ data class PipPose(
 
     /**
      * Resolves the RGB components of the cream face lobes after applying the bounded
-     * face tint (`<= 8%`) over `#FFF6E6`.
+     * face tint (`<= 5%`) over `#FFF6E6`.
      */
     fun resolvedFaceRgb(): Triple<Float, Float, Float> {
         val baseR = 1.0f
         val baseG = 246f / 255f
         val baseB = 230f / 255f
-        val a = faceTintAlpha.coerceIn(0f, 0.08f)
+        val a = faceTintAlpha.coerceIn(0f, 0.05f)
         return Triple(
             baseR + (faceTintR - baseR) * a,
             baseG + (faceTintG - baseG) * a,
@@ -354,7 +354,7 @@ object PipPoses {
             faceTintR = 1.0f,
             faceTintG = 0.88f,
             faceTintB = 0.78f,
-            faceTintAlpha = 0.06f,
+            faceTintAlpha = 0.05f,
             flushR = 0.98f,
             flushG = 0.68f,
             flushB = 0.60f,
@@ -399,7 +399,7 @@ object PipPoses {
             faceTintR = 0.75f,
             faceTintG = 0.86f,
             faceTintB = 0.98f,
-            faceTintAlpha = 0.07f,
+            faceTintAlpha = 0.05f,
             flushR = 0.56f,
             flushG = 0.76f,
             flushB = 0.96f,
@@ -447,7 +447,7 @@ object PipPoses {
             faceTintR = 0.98f,
             faceTintG = 0.76f,
             faceTintB = 0.70f,
-            faceTintAlpha = 0.07f,
+            faceTintAlpha = 0.05f,
             flushR = 0.94f,
             flushG = 0.36f,
             flushB = 0.28f,
@@ -588,7 +588,7 @@ object PipPoses {
             faceTintR = 0.80f,
             faceTintG = 0.94f,
             faceTintB = 0.90f,
-            faceTintAlpha = 0.07f,
+            faceTintAlpha = 0.05f,
             flushR = 0.65f,
             flushG = 0.88f,
             flushB = 0.86f,

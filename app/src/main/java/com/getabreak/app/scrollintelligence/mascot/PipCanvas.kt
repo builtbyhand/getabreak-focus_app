@@ -297,8 +297,8 @@ fun PipCanvas(
             green = pose.faceTintG.coerceIn(0f, 1f),
             blue = pose.faceTintB.coerceIn(0f, 1f)
         )
-        // Face lobes stay near-white cream (#FFF8EA), shifted at most 8% toward the mood colour
-        val facePatchColor = lerp(PipCreamFace, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.08f))
+        // Face lobes stay near-white cream (#FFF6E6), shifted at most 5% toward the mood colour
+        val facePatchColor = lerp(PipCreamFace, poseTintColor, pose.faceTintAlpha.coerceIn(0f, 0.05f))
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
         val sizeDp = size.minDimension / density
         val isCompactOrSmall = sizeDp <= 48f
