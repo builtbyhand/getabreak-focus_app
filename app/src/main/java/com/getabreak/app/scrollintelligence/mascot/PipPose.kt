@@ -73,6 +73,8 @@ data class PipPose(
     val rightWingRaiseY: Float = 0f,
     val leftFootLiftY: Float = 0f,
     val rightFootLiftY: Float = 0f,
+    val scarfTailSwingRad: Float = 0f,
+    val scarfBunchScale: Float = 1f,
 
     // Effect strengths (0..1)
     val angerMarkStrength: Float = 0f,
@@ -98,7 +100,7 @@ data class PipPose(
         headTiltRad, headOffsetY,
         bodyRotationRad, bodyScaleX, bodyScaleY, bodyOffsetY,
         leftWingRotationRad, rightWingRotationRad, leftWingRaiseY, rightWingRaiseY,
-        leftFootLiftY, rightFootLiftY,
+        leftFootLiftY, rightFootLiftY, scarfTailSwingRad, scarfBunchScale,
         angerMarkStrength, steamStrength, tearStrength, sweatStrength,
         sparkleStrength, confettiStrength, sleepZzzStrength, snoreBubbleStrength,
         questionMarkStrength, exclamationStrength
@@ -250,6 +252,8 @@ data class PipPose(
                 rightWingRaiseY = f(a.rightWingRaiseY, b.rightWingRaiseY),
                 leftFootLiftY = f(a.leftFootLiftY, b.leftFootLiftY),
                 rightFootLiftY = f(a.rightFootLiftY, b.rightFootLiftY),
+                scarfTailSwingRad = f(a.scarfTailSwingRad, b.scarfTailSwingRad),
+                scarfBunchScale = f(a.scarfBunchScale, b.scarfBunchScale),
                 angerMarkStrength = f(a.angerMarkStrength, b.angerMarkStrength),
                 steamStrength = f(a.steamStrength, b.steamStrength),
                 tearStrength = f(a.tearStrength, b.tearStrength),

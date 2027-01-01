@@ -195,6 +195,41 @@ private class PipPaths {
         close()
     }
 
+    // Purple scarf band wrapping the neck + right-side tail + tiny mountain emblem
+    val scarfBand = Path().apply {
+        moveTo(162f, 268f)
+        cubicTo(192f, 280f, 320f, 280f, 350f, 268f)
+        cubicTo(358f, 280f, 358f, 296f, 348f, 304f)
+        cubicTo(318f, 314f, 194f, 314f, 164f, 304f)
+        cubicTo(154f, 296f, 154f, 280f, 162f, 268f)
+        close()
+    }
+
+    val scarfStripe = Path().apply {
+        moveTo(170f, 284f)
+        cubicTo(202f, 294f, 310f, 294f, 342f, 284f)
+    }
+
+    val scarfTail = Path().apply {
+        moveTo(292f, 296f)
+        cubicTo(314f, 294f, 328f, 296f, 330f, 308f)
+        lineTo(334f, 360f)
+        cubicTo(334f, 368f, 326f, 372f, 316f, 372f)
+        lineTo(296f, 372f)
+        cubicTo(288f, 372f, 284f, 366f, 286f, 358f)
+        lineTo(292f, 296f)
+        close()
+    }
+
+    val scarfEmblem = Path().apply {
+        // Tiny mountain emblem on the scarf tail
+        moveTo(298f, 354f)
+        lineTo(306f, 340f)
+        lineTo(312f, 348f)
+        lineTo(318f, 336f)
+        lineTo(324f, 354f)
+    }
+
     val eyeClipLeft = Path()
     val eyeClipRight = Path()
     val starHighlight = Path()
@@ -267,6 +302,7 @@ fun PipCanvas(
         val baseScale = minOf(size.width, size.height) / PIP_ARTBOARD_SIZE
         val sizeDp = size.minDimension / density
         val isCompactOrSmall = sizeDp <= 48f
+        val showScarfEmblem = sizeDp >= 48f
         val outlineMultiplier = if (isCompactOrSmall) 1.4f else 1f
         val detailMultiplier = if (isCompactOrSmall) 1.5f else 1f
         val eyeBoost = if (isCompactOrSmall) 1.12f else 1f
@@ -368,6 +404,14 @@ fun PipCanvas(
                             size = Size(208f, 64f)
                         )
                     }
+                    // Purple scarf with swinging tail & mountain emblem (>=48dp)
+                    drawPipScarf(
+                        paths = paths,
+                        tailSwingRad = pose.scarfTailSwingRad,
+                        bunchScale = pose.scarfBunchScale,
+                        outlineStroke = outlineStroke,
+                        showEmblem = showScarfEmblem
+                    )
                 }
 
                 // Head group (independent headOffsetY + headTiltRad)
@@ -487,6 +531,46 @@ fun PipCanvas(
                 }
             }
         }
+    }
+}
+
+private fun DrawScope.drawPipScarf(
+    paths: PipPaths,
+    tailSwingRad: Float,
+    bunchScale: Float,
+    outlineStroke: Stroke,
+    showEmblem: Boolean
+) {
+    val scarfOutline = Stroke(
+        width = outlineStroke.width * 0.85f,
+        cap = StrokeCap.Round,
+        join = StrokeJoin.Round
+    )
+    // Swinging scarf tail on viewer's right
+    withTransform({
+        rotate(degrees = tailSwingRad * RAD_TO_DEG, pivot = Offset(310f, 298f))
+    }) {
+        drawPath(paths.scarfTail, color = PipScarfPurple)
+        drawPath(paths.scarfTail, color = PipOutlineDark, style = scarfOutline)
+        if (showEmblem) {
+            drawPath(
+                paths.scarfEmblem,
+                color = Color(0xFFE9E2FF),
+                style = Stroke(width = 3.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+        }
+    }
+    // Wrapped neck band (bunches slightly when Angry)
+    withTransform({
+        scale(scaleX = 1f, scaleY = bunchScale.coerceIn(0.9f, 1.25f), pivot = Offset(256f, 286f))
+    }) {
+        drawPath(paths.scarfBand, color = PipScarfPurple)
+        drawPath(
+            paths.scarfStripe,
+            color = PipScarfStripe,
+            style = Stroke(width = 7f, cap = StrokeCap.Round)
+        )
+        drawPath(paths.scarfBand, color = PipOutlineDark, style = scarfOutline)
     }
 }
 
