@@ -9,6 +9,8 @@ import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
 import com.getabreak.app.data.repository.ScrollIntelligenceRepository
@@ -67,6 +69,7 @@ class FloatingCounterOverlayService :
 
     private var currentX: Int = 0
     private var currentY: Int = 0
+    private var lastOverlayWidthPx: Int = 0
 
     private fun statusBarHeightPx(): Int {
         val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
@@ -212,6 +215,17 @@ class FloatingCounterOverlayService :
         }
     }
 
+    fun onOverlayWidthChanged(newWidthPx: Int) {
+        if (newWidthPx <= 0) return
+        val previous = lastOverlayWidthPx
+        lastOverlayWidthPx = newWidthPx
+        if (previous <= 0 || previous == newWidthPx) return
+        val metrics = resources.displayMetrics
+        val maxX = (metrics.widthPixels - newWidthPx).coerceAtLeast(0)
+        currentX = (currentX - (newWidthPx - previous) / 2).coerceIn(0, maxX)
+        updateWindowPosition(currentX, currentY)
+    }
+
     fun onDragDelta(dx: Float, dy: Float) {
         val metrics = resources.displayMetrics
         val (measuredW, measuredH) = overlayViewDimensions()
@@ -255,6 +269,7 @@ private fun FloatingCounterOverlayHost() {
 
     FloatingCounterOverlayContent(
         state = state,
+        modifier = Modifier.onSizeChanged { service.onOverlayWidthChanged(it.width) },
         onToggleExpand = { FloatingCounterSettings.toggleExpanded() },
         onHide = {
             FloatingCounterSettings.updateVisible(false)
