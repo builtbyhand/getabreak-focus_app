@@ -57,13 +57,20 @@ class FacebookLiteDetectionStrategy(
             )
         }
 
+        if (viewId != null) {
+            val lowerId = viewId.lowercase()
+            if ("feed" in lowerId || "comment" in lowerId || "chat" in lowerId || "message" in lowerId) {
+                return StrategyResult.UncertainOrNonShortFeed(FeedVisibility.NOT_IN_SHORT_FEED)
+            }
+        }
+
         val lowerClass = signal.className.lowercase()
-        val isPagerLike = "viewpager" in lowerClass || "pager" in lowerClass ||
-            (signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1)
+        val isSingleItemPager = signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1
+        val isPagerLike = "viewpager" in lowerClass || "pager" in lowerClass || isSingleItemPager
         val inReelsWindow = currentVisibility == FeedVisibility.IN_SHORT_FEED_ESTIMATED ||
             currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED
 
-        if (isPagerLike && (inReelsWindow || (viewId == null && signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1))) {
+        if (isPagerLike && (inReelsWindow || isSingleItemPager)) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = "fb_lite_pager",

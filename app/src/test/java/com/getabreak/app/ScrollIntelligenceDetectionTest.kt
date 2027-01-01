@@ -338,4 +338,29 @@ class ScrollIntelligenceDetectionTest {
             SupportedAppsRegistry.unregisterCustom(morphePkg)
         }
     }
+
+    @Test
+    fun `unrecognized non-null viewId falls back to single-item RecyclerView pager while excluded ids stay uncounted`() {
+        val (coordinator, _) = createCoordinator()
+
+        // Instagram with obfuscated non-null viewId on RecyclerView single-item pager -> ESTIMATED
+        coordinator.onForegroundApp(SupportedAppsRegistry.INSTAGRAM, "MainActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/obfuscated_pager_99", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 0, toIndex = 0, itemCount = 10))
+        elapsedMs += 2_000
+        val igRes = coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/obfuscated_pager_99", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 1, toIndex = 1, itemCount = 10))
+        assertTrue(igRes is StrategyResult.VideoDetected)
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.INSTAGRAM))
+
+        // Instagram excluded home feed id must still not count even with single-item index
+        val igExcluded = coordinator.onScrollEvent(signal(SupportedAppsRegistry.INSTAGRAM, "${SupportedAppsRegistry.INSTAGRAM}:id/recycler_view", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 2, toIndex = 2, itemCount = 10))
+        assertTrue(igExcluded is StrategyResult.UncertainOrNonShortFeed)
+
+        // Facebook with obfuscated non-null viewId on RecyclerView single-item pager -> ESTIMATED
+        coordinator.onForegroundApp(SupportedAppsRegistry.FACEBOOK, "MainActivity")
+        coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK, "${SupportedAppsRegistry.FACEBOOK}:id/unknown_reels_container", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 0, toIndex = 0, itemCount = 8))
+        elapsedMs += 2_000
+        val fbRes = coordinator.onScrollEvent(signal(SupportedAppsRegistry.FACEBOOK, "${SupportedAppsRegistry.FACEBOOK}:id/unknown_reels_container", className = "androidx.recyclerview.widget.RecyclerView", fromIndex = 1, toIndex = 1, itemCount = 8))
+        assertTrue(fbRes is StrategyResult.VideoDetected)
+        assertEquals(1, coordinator.state.value.countFor(SupportedAppsRegistry.FACEBOOK))
+    }
 }

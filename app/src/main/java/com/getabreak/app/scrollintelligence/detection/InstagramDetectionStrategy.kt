@@ -56,14 +56,15 @@ class InstagramDetectionStrategy(
                 feedVisibility = FeedVisibility.IN_SHORT_FEED_CONFIRMED
             )
         }
-        if (viewId != null && viewId in nonShortFeedIds) {
+        if (viewId != null && (viewId in nonShortFeedIds || "comment" in viewId.lowercase() || "direct" in viewId.lowercase())) {
             return StrategyResult.UncertainOrNonShortFeed(FeedVisibility.NOT_IN_SHORT_FEED)
         }
-        // If window state confirmed we are in Clips/Reels, or a single-item ViewPager without ID scrolled
+        // If window state confirmed we are in Clips/Reels, or a single-item ViewPager/RecyclerView scrolled
         val lowerClass = signal.className.lowercase()
         val isPagerLike = "viewpager" in lowerClass || "pager" in lowerClass
         val isSingleItemPager = signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1
-        if (viewId == null && isPagerLike && (currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED || isSingleItemPager)) {
+        val isSingleItemRecycler = "recycler" in lowerClass && isSingleItemPager
+        if ((isPagerLike || isSingleItemRecycler) && (currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED || isSingleItemPager)) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = "ig_clips_viewpager_fallback",

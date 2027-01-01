@@ -51,10 +51,17 @@ class FacebookDetectionStrategy(
                 feedVisibility = FeedVisibility.IN_SHORT_FEED_CONFIRMED
             )
         }
+        if (viewId != null) {
+            val lowerId = viewId.lowercase()
+            if ("feed" in lowerId || "comment" in lowerId || "messenger" in lowerId) {
+                return StrategyResult.UncertainOrNonShortFeed(FeedVisibility.NOT_IN_SHORT_FEED)
+            }
+        }
         val lowerClass = signal.className.lowercase()
         val isPagerLike = "viewpager" in lowerClass || "pager" in lowerClass
         val isSingleItemPager = signal.fromIndex >= 0 && signal.toIndex == signal.fromIndex && signal.itemCount > 1
-        if (viewId == null && isPagerLike && (currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED || isSingleItemPager)) {
+        val isSingleItemRecycler = "recycler" in lowerClass && isSingleItemPager
+        if ((isPagerLike || isSingleItemRecycler) && (currentVisibility == FeedVisibility.IN_SHORT_FEED_CONFIRMED || isSingleItemPager)) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = "fb_reels_viewpager_fallback",

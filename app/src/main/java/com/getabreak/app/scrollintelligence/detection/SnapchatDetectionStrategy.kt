@@ -85,7 +85,7 @@ class SnapchatDetectionStrategy(
             )
         }
 
-        if (viewId == null && "opera" in lowerClass && isSingleItemPager) {
+        if (("opera" in lowerClass || "pager" in lowerClass || "recycler" in lowerClass) && isSingleItemPager) {
             return evaluatePagerWithRuns(
                 packageName = packageName,
                 surfaceKey = "snap_spotlight_fallback",
