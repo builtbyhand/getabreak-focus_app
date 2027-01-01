@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import com.getabreak.app.scrollintelligence.model.SupportedAppsRegistry
 import com.getabreak.app.system_integration.GetabreakAccessibilityService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,6 +89,9 @@ object FloatingCounterController {
             if (stopPermanently) {
                 cancelPendingHide()
                 hide(context, stopService = true)
+            } else if (activePackage == null || !SupportedAppsRegistry.isSupported(activePackage) || !config.isVisible) {
+                cancelPendingHide()
+                hide(context, stopService = false)
             } else {
                 scheduleDebouncedHide(context)
             }

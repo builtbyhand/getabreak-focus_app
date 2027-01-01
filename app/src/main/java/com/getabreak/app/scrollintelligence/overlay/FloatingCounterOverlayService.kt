@@ -205,7 +205,9 @@ class FloatingCounterOverlayService :
                     isBlocked = isBlocked
                 )
             }.collect { mapped ->
-                _uiState.value = mapped
+                if (mapped.isSupportedAppActive) {
+                    _uiState.value = mapped
+                }
             }
         }
     }
